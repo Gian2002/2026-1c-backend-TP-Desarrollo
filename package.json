@@ -1,0 +1,31 @@
+{
+  "name": "2026-1c-backend-mn-grupo-14",
+  "version": "1.0.0",
+  "description": "[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/Hp1cF9Q4)\r # 2026 1C - TP BACKEND",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddsw-mn/2026-1c-backend-mn-grupo-14.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "express": "^5.2.1",
+    "zod": "^4.3.6",
+    "dotenv": "^17.4.1"
+  },
+  "bugs": {
+    "url": "https://github.com/ddsw-mn/2026-1c-backend-mn-grupo-14/issues"
+  },
+  "homepage": "https://github.com/ddsw-mn/2026-1c-backend-mn-grupo-14#readme",
+  "devDependencies": {
+    "babel-jest": "^30.1.2",
+    "jest": "^30.1.3"
+  }
+}

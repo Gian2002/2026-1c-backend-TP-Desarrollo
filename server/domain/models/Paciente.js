@@ -21,13 +21,6 @@ class Paciente {
     this.obraSocial = obraSocial;
     this.plan = plan;
     this.usuario = usuario;
-  }
-
-
-validarDNI(dni) {
-    if (!/^\d{8}$/.test(dni)){
-      throw new UnprocessableEntityError("La longitud del DNI no es la correcta");
-    }
-}}
+  }}
 
 module.exports = Paciente;

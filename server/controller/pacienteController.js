@@ -20,18 +20,29 @@ class PacienteController {
 
     crearPaciente(req, res) {
         return this.pacienteService.crearPaciente(req.body)
-            .then(paciente => res.status(200).json(paciente));
-    }
+            .then(paciente => res.status(200).json({
+            message: `Paciente con DNI ${paciente.dni} creado correctamente`,
+            data: paciente
+        }));
+}
 
     actualizarPacientePorId(req, res) {
         return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)
-            .then(paciente => res.status(200).json(paciente));
-    }
+            .then(paciente => res.status(200).json({
+          message: paciente
+            `Paciente con DNI ${paciente.dni} actualizado correctamente`,
+            data: paciente
+        }));
+}
 
     eliminarPacientePorId(req, res)
     { return this.pacienteService.eliminarPacientePorId(req.params.id)
-            .then(paciente => res.status(200).json(paciente));}  
-    
+            .then(paciente => res.status(200).json({
+            message: `Paciente con DNI ${paciente.dni} eliminado correctamente`,
+            data: paciente
+        }));
+    }
+
     static instance() {
     this._instance ||= new this();
 

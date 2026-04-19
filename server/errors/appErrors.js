@@ -1,15 +1,9 @@
 class AppError extends Error {
-    constructor(message) {
-        super(message)
-        this.timestamp = new Date().toISOString()
-    }
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+    this.name = this.constructor.name;
+  }
 }
 
-export class ErrorSolicitudInvalida extends AppError {}
-
-export class ErrorNoEncontrado extends AppError {}
-
-export class ErrorEntidadNoProcesable extends AppError {}
-
-export class ErrorYaExiste extends AppError {}
-
+module.exports = AppError;

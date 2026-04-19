@@ -1,4 +1,10 @@
-class Turno {
+import { Medico } from './Medico.js';
+import { Paciente } from './Paciente.js';
+import { Practica } from './Practica.js';
+import { Sede } from './Sede.js';
+import { CambioEstadoTurno } from './CambioEstadoTurno.js';
+
+export class Turno {
   /**
    * @param {string} id
    * @param {import('./Medico')} medico
@@ -11,32 +17,30 @@ class Turno {
    */
   constructor(id, medico, paciente, fechaHora, practica, estado, sede, costo) {
     /** @type {string} */
-    this.id = id;
-    /** @type {import('./Medico')} */
-    this.medico = medico;
-    /** @type {import('./Paciente')} */
-    this.paciente = paciente;
+    this.#id = id;
+    /** @type {Medico} */
+    this.#medico = medico;
+    /** @type {Paciente} */
+    this.#paciente = paciente;
     /** @type {Date} */
-    this.fechaHora = fechaHora;
-    /** @type {import('./Practica')} */
-    this.practica = practica;
+    this.#fechaHora = fechaHora;
+    /** @type {Practica} */
+    this.#practica = practica;
     /** @type {string} EstadoTurno */
-    this.estado = estado;
-    /** @type {import('./Sede')} */
-    this.sede = sede;
-    /** @type {import('./CambioEstadoTurno')[]} */
-    this.historialEstados = [];
+    this.#estado = estado;
+    /** @type {Sede} */
+    this.#sede = sede;
+    /** @type {CambioEstadoTurno[]} */
+    this.#historialEstados = [];
     /** @type {number} */
-    this.costo = costo;
+    this.#costo = costo;
   }
 
   /**
    * @param {string} nuevoEstado - EstadoTurno enum value
-   * @param {import('./Usuario')} quien
+   * @param {Usuario} quien
    * @param {string} motivo
    * @returns {void}
    */
   actualizarEstado(nuevoEstado, quien, motivo) {}
 }
-
-module.exports = Turno;

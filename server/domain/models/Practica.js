@@ -1,4 +1,4 @@
-class Practica {
+export class Practica {
   /**
    * @param {string} id
    * @param {string} codigo
@@ -8,16 +8,14 @@ class Practica {
    */
   constructor(id, codigo, nombre, duracionTurnoEnMins, costo) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {string} */
-    this.codigo = codigo;
+    this.#codigo = codigo;
     /** @type {string} */
-    this.nombre = nombre;
+    this.#nombre = nombre;
     /** @type {number} */
-    this.duracionTurnoEnMins = duracionTurnoEnMins;
+    this.#duracionTurnoEnMins = duracionTurnoEnMins;
     /** @type {number} */
-    this.costo = costo;
+    this.#costo = costo;
   }
 }
-
-module.exports = Practica;

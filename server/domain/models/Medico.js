@@ -1,37 +1,40 @@
-const Usuario = require('./Usuario');
+import { Especialidad } from './Especialidad.js';
+import { Practica } from './Practica.js';
+import { Sede } from './Sede.js';
+import { DisponibilidadHoraria } from './DisponibilidadHoraria.js';
 
-class Medico {
+export class Medico {
   /**
    * @param {string} id
    * @param {Usuario} usuario
    * @param {string} matricula
    * @param {string} nombre
-   * @param {import('./Especialidad')[]} especialidades
-   * @param {import('./Practica')[]} practicas
-   * @param {import('./Sede')[]} sedes
-   * @param {import('./DisponibilidadHoraria')[]} disponibilidades
+   * @param {Especialidad[]} especialidades
+   * @param {Practica[]} practicas
+   * @param {Sede[]} sedes
+   * @param {DisponibilidadHoraria[]} disponibilidades
    */
   constructor(id, usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {Usuario} */
-    this.usuario = usuario;
+    this.#usuario = usuario;
     /** @type {string} */
-    this.matricula = matricula;
+    this.#matricula = matricula;
     /** @type {string} */
-    this.nombre = nombre;
-    /** @type {import('./Especialidad')[]} */
-    this.especialidades = especialidades;
-    /** @type {import('./Practica')[]} */
-    this.practicas = practicas;
-    /** @type {import('./Sede')[]} */
-    this.sedes = sedes;
-    /** @type {import('./DisponibilidadHoraria')[]} */
-    this.disponibilidades = disponibilidades;
+    this.#nombre = nombre;
+    /** @type {Especialidad[]} */
+    this.#especialidades = especialidades;
+    /** @type {Practica[]} */
+    this.#practicas = practicas;
+    /** @type {Sede[]} */
+    this.#sedes = sedes;
+    /** @type {DisponibilidadHoraria[]} */
+    this.#disponibilidades = disponibilidades;
   }
 
   /**
-   * @param {import('./DisponibilidadHoraria')} disponibilidad
+   * @param {DisponibilidadHoraria} disponibilidad
    * @returns {void}
    */
 
@@ -39,5 +42,3 @@ class Medico {
     
   }
 }
-
-module.exports = Medico;

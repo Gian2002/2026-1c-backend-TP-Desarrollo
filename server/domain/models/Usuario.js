@@ -1,4 +1,4 @@
-class Usuario {
+export class Usuario {
   /**
    * @param {string} id
    * @param {string} nombreUsuario
@@ -6,12 +6,10 @@ class Usuario {
    */
   constructor(id, nombreUsuario, password) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {string} */
-    this.nombreUsuario = nombreUsuario;
+    this.#nombreUsuario = nombreUsuario;
     /** @type {string} */
-    this.password = password;
+    this.#password = password;
   }
 }
-
-module.exports = Usuario;

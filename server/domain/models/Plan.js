@@ -1,4 +1,5 @@
-const { CoberturaEspecialidad, CoberturaPractica } = require('./Cobertura');
+const { CoberturaEspecialidad } = require('./CoberturaEspecialidad');
+const { CoberturaPractica } = require('./CoberturaPractica');
 
 class Plan {
   /**

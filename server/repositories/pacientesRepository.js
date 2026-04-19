@@ -117,6 +117,10 @@ eliminarPorId(id) {
   return new Promise((resolve) => {
     asincronico(() => {
 
+        const eliminado = this.pacientes.find(
+        p => String(p.id) === String(id)
+      );
+
       this.pacientes = this.pacientes.filter(
         p => String(p.id) !== String(id)
       );

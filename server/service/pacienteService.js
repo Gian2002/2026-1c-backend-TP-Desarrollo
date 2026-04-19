@@ -21,12 +21,7 @@ export class PacienteService
 
     obtenerPacientePorId(id) {
         return this.pacientesRepository.buscarPorId(id)
-        .then( paciente => {
-            if (!paciente) {
-                throw new ErrorNoEncontrado(id);
-            }
-            return paciente;
-        });
+        .then(paciente => this.validarExistencia(id, paciente));
     }
 
     crearPaciente(paciente) {
@@ -41,8 +36,20 @@ export class PacienteService
         });
     }
 
-    //ELIMINAR POR ID
+    eliminarPacientePorId(id) {
+        return this.pacientesRepository.eliminarPorId(id, paciente)
+            .then(paciente.validarExistencia(id, paciente));
+    }  
 
-    //ACTUALIZAR POR CODIGO
-    
+    actualizarPacientePorId(id, paciente) {
+        return this.pacientesRepository.actualizarPorId(id, paciente)
+            .then(paciente => this.validarExistencia(id, paciente));
+    }
+
+    validarExistencia(id, paciente) {
+        if (!paciente) {
+            throw new ErrorNoEncontrado(id);
+        }
+        return paciente;
+    }
 }

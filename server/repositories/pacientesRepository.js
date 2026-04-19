@@ -2,7 +2,10 @@ const Paciente = require('.domain/models/Paciente.js');
 
 export class PacientesRepository {
     constructor() {
-        this.pacientes = [];
+        this.pacientes = [new Paciente( null, "Leo Messi", "35123456", new Date("1995-04-12"),
+    null, null),
+  new Paciente( null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"),
+    null, null),];
         this.nextId = 1;
     }
 

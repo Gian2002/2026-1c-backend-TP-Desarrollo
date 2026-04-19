@@ -1,0 +1,40 @@
+const pacienteService = require('../service/pacienteService');
+
+class PacienteController {
+
+    constructor({
+        pacienteService = PacienteService.instance()
+    } = {}) {
+        this.pacienteService = pacienteService;
+    }
+
+    obtenerPacientes(req, res) {
+        return this.pacienteService.obtenerPacientes(req.params.id)
+            .then(pacientes => res.status(200).json(pacientes));
+    }
+
+    obtenerPacientePorId(req, res) {
+        return this.pacienteService.obtenerPacientePorId(req.params.id)
+            .then(paciente => res.status(200).json(paciente));
+    }
+
+    crearPaciente(req, res) {
+        return this.pacienteService.crearPaciente(req.params.id)
+            .then(paciente => res.status(200).json(paciente));
+    }
+
+    actualizarPacientePorId(req, res) {
+        return this.pacienteService.actualizarPacientePorId(req.params.id)
+            .then(paciente => res.status(200).json(paciente));
+    }
+
+    eliminarPacientePorId(req, res)
+    { return this.pacienteService.eliminarPacientePorId(req.params.id)
+            .then(paciente => res.status(200).json(paciente));}  
+    
+    static instance() {
+    this._instance ||= new this();
+
+    return this._instance;
+    }
+}

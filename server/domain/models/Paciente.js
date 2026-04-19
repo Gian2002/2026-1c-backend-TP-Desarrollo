@@ -25,21 +25,19 @@ class Paciente {
     this.obraSocial = obraSocial;
     /** @type {import('./Plan')} */
     this.plan = plan;
-    /** @type {import('./CambioEstadoTurno')[]} */
-    this.historialEstados = [];
   }
 
   constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {
-    this.usuario = usuario;
     this.nombre = nombre;
     this.dni = dni;
     this.fechaNacimiento = fechaNacimiento;
+    
+    //puede ser null
     this.obraSocial = obraSocial;
     this.plan = plan;
-
-    //puede ser null
-    this.historialEstados = historialEstados ?? [];
+    this.usuario = usuario;
   }
+
 
 validarDNI(dni) {
     if (!/^\d{8}$/.test(dni)){

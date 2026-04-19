@@ -2,10 +2,10 @@
   "name": "2026-1c-backend-mn-grupo-14",
   "version": "1.0.0",
   "description": "[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/Hp1cF9Q4)\r # 2026 1C - TP BACKEND",
-  "main": "index.js",
+  "main": "server/server.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js"
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
   },
   "repository": {
     "type": "git",
@@ -18,7 +18,8 @@
   "dependencies": {
     "express": "^5.2.1",
     "zod": "^4.3.6",
-    "dotenv": "^17.4.1"
+    "dotenv": "^17.4.1",
+    "cors": "^2.8.6"
   },
   "bugs": {
     "url": "https://github.com/ddsw-mn/2026-1c-backend-mn-grupo-14/issues"

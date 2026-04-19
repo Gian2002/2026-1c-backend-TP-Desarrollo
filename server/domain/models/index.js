@@ -1,0 +1,15 @@
+module.exports = {
+  Usuario: require('./Usuario'),
+  Especialidad: require('./Especialidad'),
+  Practica: require('./Practica'),
+  Sede: require('./Sede'),
+  DisponibilidadHoraria: require('./DisponibilidadHoraria'),
+  Medico: require('./Medico'),
+  ...require('./Cobertura'),
+  Plan: require('./Plan'),
+  ObraSocial: require('./ObraSocial'),
+  Paciente: require('./Paciente'),
+  CambioEstadoTurno: require('./CambioEstadoTurno'),
+  Turno: require('./Turno'),
+  Notificacion: require('./Notificacion'),
+};

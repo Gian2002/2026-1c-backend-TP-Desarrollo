@@ -1,4 +1,4 @@
-const pacienteService = require('../service/pacienteService');
+const PacienteService = require('../service/pacienteService');
 
 class PacienteController {
 
@@ -19,12 +19,12 @@ class PacienteController {
     }
 
     crearPaciente(req, res) {
-        return this.pacienteService.crearPaciente(req.params.id)
+        return this.pacienteService.crearPaciente(req.body)
             .then(paciente => res.status(200).json(paciente));
     }
 
     actualizarPacientePorId(req, res) {
-        return this.pacienteService.actualizarPacientePorId(req.params.id)
+        return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)
             .then(paciente => res.status(200).json(paciente));
     }
 
@@ -38,3 +38,5 @@ class PacienteController {
     return this._instance;
     }
 }
+
+module.exports = PacienteController;

@@ -7,10 +7,10 @@ app.get("/v1/healthcheck", (req, res) => {
   res.json({
     status: "ok",
   });
-});
+})
 
 app.listen(PORT, HOST, () => {
-  console.log("El servidor inicializo correctamente en el puerto http://localhost:" + puerto);
+  console.log("El servidor inicializo correctamente en el puerto http://localhost:" + PORT);
   console.log("Endpoints:");
-  console.log( "GET http://localhost:" + puerto + "/v1/healthcheck");
+  console.log( "GET http://localhost:" + PORT + "/v1/healthcheck");
 });

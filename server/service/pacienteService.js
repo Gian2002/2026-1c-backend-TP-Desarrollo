@@ -1,13 +1,12 @@
-import { PacientesRepository } from "../repositories/pacientesRepository.js";
-import { Paciente } from "../domain/Paciente.js";
-import { 
-    ErrorEntidadNoProcesable,
-    ErrorNoEncontrado,
-    ErrorPacienteCamposFaltantes,
-    ErrorPacienteYaExiste
-} from '../errors/pacienteErrors.js';
+const PacientesRepository = require('../repositories/pacientesRepository');
 
-export class PacienteService
+const {
+  ErrorPacienteCamposFaltantes,
+  ErrorPacienteYaExiste,
+  ErrorPacienteNoEncontrado
+} = require('../errors/pacienteErrors');
+
+class PacienteService
 {
    constructor({
         pacientesRepository = new PacientesRepository()
@@ -25,20 +24,26 @@ export class PacienteService
     }
 
     crearPaciente(paciente) {
-        if (!paciente || !paciente.usuario || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento || !paciente.obraSocial || !paciente.plan) {
+    
+        if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento) {
             return Promise.reject(new ErrorPacienteCamposFaltantes(paciente));
         }
-        return this.pacientesRepository.crear(paciente)
-        .then(nuevoPaciente => {
-             if (!nuevoPaciente) {
-                throw new ErrorPacienteYaExiste('El paciente ya existe');
+
+        return this.pacientesRepository.buscarPorDni(paciente.dni)
+        .then(existente => {
+            if (existente) {
+                throw new ErrorPacienteYaExiste(paciente.dni);
             }
+
+            return this.pacientesRepository.crear(paciente);
         });
     }
 
     eliminarPacientePorId(id) {
-        return this.pacientesRepository.eliminarPorId(id, paciente)
-            .then(paciente.validarExistencia(id, paciente));
+        return this.pacientesRepository.buscarPorId(id).then((paciente) => {
+        this.validarExistencia(id, paciente);
+        return this.pacientesRepository.eliminarPorId(paciente.id);
+    });
     }  
 
     actualizarPacientePorId(id, paciente) {
@@ -48,8 +53,16 @@ export class PacienteService
 
     validarExistencia(id, paciente) {
         if (!paciente) {
-            throw new ErrorNoEncontrado(id);
+            throw new ErrorPacienteNoEncontrado(id);
         }
         return paciente;
     }
+
+    static instance() {
+    this._instance ||= new this();
+    return this._instance;
+    }
+    
 }
+
+module.exports = PacienteService;

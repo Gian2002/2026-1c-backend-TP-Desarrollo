@@ -14,13 +14,13 @@ class ErrorPacienteNoEncontrado extends UserError {
 
 class ErrorPacienteYaExiste extends UserError {
   constructor(code) {
-    super(409, `Ya existe un paciente con código ${code}`);
+    super(409, `Ya existe un paciente con dni ${code}`);
   }
 }
 
 class ErrorPacienteCamposFaltantes extends UserError {
   constructor(payload) {
-    const fields = ['code', 'mail', 'name'].filter(field => !payload[field]);
+    const fields = ['nombre', 'dni', 'fechaNacimiento'].filter(field => !payload[field]);
     super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
   }
 }

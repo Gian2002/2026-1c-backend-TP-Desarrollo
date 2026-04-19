@@ -1,4 +1,4 @@
-export class AppError extends Error {
+class AppError extends Error {
     constructor(message) {
         super(message)
         this.timestamp = new Date().toISOString()

@@ -1,10 +1,10 @@
-const Paciente = require('.domain/models/Paciente.js');
+const Paciente = require('../domain/models/Paciente.js');
 
-export class PacientesRepository {
+class PacientesRepository {
     constructor() {
-        this.pacientes = [new Paciente( null, "Leo Messi", "35123456", new Date("1995-04-12"),
+        this.pacientes = [new Paciente( 13, null, "Leo Messi", "35123456", new Date("1995-04-12"),
     null, null),
-  new Paciente( null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"),
+  new Paciente( 14, null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"),
     null, null),];
         this.nextId = 1;
     }
@@ -29,6 +29,9 @@ obtenerTodos() {
     crear(paciente) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
+                
+
+
                 const nuevoPaciente = {
                     id: this.nextId++,
                     usuario: paciente.usuario,
@@ -47,7 +50,7 @@ obtenerTodos() {
     buscarPorId(id) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                resolve(this.pacientes.find(p => p.id === id) ?? null);
+                resolve(this.pacientes.find(p => String(p.id) === String(id)) ?? null);
             });
         });
     }
@@ -60,43 +63,29 @@ obtenerTodos() {
         });
     }
 
-    actualizarPorId(id, paciente) {
-        return new Promise((resolve, reject) => {
-            asincronico(() => {
-                const index = this.pacientes.findIndex(p => p.id === id);
+    actualizarPorId(id, datos) {
+          return new Promise((resolve) => {
+    asincronico(() => {
 
-                if (index === -1) {
-                    resolve(null);
-                } else {
-                    if (paciente.nombre){
-                        this.pacientes[index].nombre = paciente.nombre;
-                    }
-                
+      this.buscarPorId(id).then(paciente => {
 
-                if (paciente.usuario){
-                        this.pacientes[index].usuario = paciente.usuario;
-                    }
+        if (!paciente || !datos) {
+          return resolve(null);
+        }
 
-                if (paciente.dni){
-                        this.pacientes[index].dni = paciente.dni;
-                    }
+        if (datos.nombre) paciente.nombre = datos.nombre;
+        if (datos.usuario) paciente.usuario = datos.usuario;
+        if (datos.dni) paciente.dni = datos.dni;
+        if (datos.fechaNacimiento) paciente.fechaNacimiento = datos.fechaNacimiento;
+        if (datos.obraSocial) paciente.obraSocial = datos.obraSocial;
+        if (datos.plan) paciente.plan = datos.plan;
 
-                if (paciente.fechaNacimiento){
-                        this.pacientes[index].fechaNacimiento = paciente.fechaNacimiento;
-                    }
+        resolve(paciente);
+      });
 
-                if (paciente.obraSocial){
-                        this.pacientes[index].obraSocial = paciente.obraSocial;
-                    }
-
-                if (paciente.plan){
-                        this.pacientes[index].plan = paciente.plan;
-                    }
-
-                resolve(this.pacientes[index]);
-                }
-        });
     });
+  });
+  
 }
     /*
     #validarPaciente(paciente) {
@@ -123,9 +112,24 @@ eliminarPorDni(dni) {
     });
   });
 }
+
+eliminarPorId(id) {
+  return new Promise((resolve) => {
+    asincronico(() => {
+
+      this.pacientes = this.pacientes.filter(
+        p => String(p.id) !== String(id)
+      );
+
+      resolve(true);
+    });
+  });
+}
 }
 
 //MOCK PARA PRUEBAS INICIALES :)
    function asincronico(callback) {
   setTimeout(callback, 500);
   }
+
+  module.exports = PacientesRepository;

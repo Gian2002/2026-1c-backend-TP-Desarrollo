@@ -9,13 +9,11 @@ class Plan {
    * @param {CoberturaPractica[]} coberturasPractica
    */
   constructor(id, nombre, coberturasEspecialidad = [], coberturasPractica = []) {
-    /** @type {string} */
     this.id = id;
-    /** @type {string} */
     this.nombre = nombre;
-    /** @type {CoberturaEspecialidad[]} */
+
+    //puede ser null
     this.coberturasEspecialidad = coberturasEspecialidad;
-    /** @type {CoberturaPractica[]} */
     this.coberturasPractica = coberturasPractica;
   }
 

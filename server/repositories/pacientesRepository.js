@@ -16,22 +16,10 @@ obtenerTodos() {
     });
   });}
 
-/*
-   * @param {string} id
-   * @param {Usuario} usuario
-   * @param {string} nombre
-   * @param {string} dni
-   * @param {Date} fechaNacimiento
-   * @param {import('./ObraSocial')} obraSocial
-   * @param {import('./Plan')} plan
-*/
-
     crear(paciente) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
                 
-
-
                 const nuevoPaciente = {
                     id: this.nextId++,
                     usuario: paciente.usuario,
@@ -104,7 +92,7 @@ eliminarPorDni(dni) {
           return resolve(null);
         }
 
-        const index = this.pacientes.findIndex(p => p.dni === dni);
+        const index = this.pacientes.findIndex(p => String(p.dni) === String(dni));
         const eliminado = this.pacientes.splice(index, 1)[0];
 
         resolve(eliminado);
@@ -125,7 +113,7 @@ eliminarPorId(id) {
         p => String(p.id) !== String(id)
       );
 
-      resolve(true);
+      resolve(eliminado);
     });
   });
 }

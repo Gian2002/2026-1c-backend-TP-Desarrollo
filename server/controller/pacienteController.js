@@ -29,8 +29,7 @@ class PacienteController {
     actualizarPacientePorId(req, res) {
         return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)
             .then(paciente => res.status(200).json({
-          message: paciente
-            `Paciente con DNI ${paciente.dni} actualizado correctamente`,
+          message: `Paciente con DNI ${paciente.dni} actualizado correctamente`,
             data: paciente
         }));
 }

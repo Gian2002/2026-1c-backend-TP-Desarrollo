@@ -1,5 +1,4 @@
-const { Medico } = require('../domain/models/Medico');
-const MedicoService = require('../service/medicoService');
+const MedicoService = require('../service/MedicoService');
 
 class MedicoController {
   constructor({
@@ -10,27 +9,36 @@ class MedicoController {
 
   obtenerMedicos(req, res) {
     return this.medicoService.obtenerMedicos()
-      .then(medicos => res.status(200).json({}));
+      .then(medicos => res.status(200).json(medicos));
   }
 
   obtenerMedicoPorId(req, res) {
     return this.medicoService.obtenerMedicoPorId(req.params.id)
-      .then(medico => res.status(200).json({}));
+      .then(medico => res.status(200).json(medico));
   }
 
   crearMedico(req, res) {
     return this.medicoService.crearMedico(req.body)
-      .then(medico => res.status(201).json({}));
+      .then(medico => res.status(201).json({
+        message: `Medico con matricula ${medico.matricula} creado correctamente`,
+        data: medico
+      }));
   }
 
-  actualizarMedico(req, res) {
-    return this.medicoService.actualizarMedico(req.params.id, req.body)
-      .then(medico => res.status(200).json({}));
+  actualizarMedicoPorId(req, res) {
+    return this.medicoService.actualizarMedicoPorId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+        message: `Medico con matricula ${medico.matricula} actualizado correctamente`,
+        data: medico
+      }));
   }
 
-  eliminarMedico(req, res) {
-    return this.medicoService.eliminarMedico(req.params.id)
-      .then(() => res.status(204).send());
+  eliminarMedicoPorId(req, res) {
+    return this.medicoService.eliminarMedicoPorId(req.params.id)
+      .then(medico => res.status(200).json({
+        message: `Medico con matricula ${medico.matricula} eliminado correctamente`,
+        data: medico
+      }));
   }
 
   static instance() {

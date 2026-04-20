@@ -1,7 +1,8 @@
 const express = require('express');
 const MedicoController = require('../controller/medicoController');
 
-const medicoController = MedicoController().instance();
+const medicoController = MedicoController.instance();
+
 const router = express.Router();
 
 router.route('/')
@@ -10,7 +11,7 @@ router.route('/')
 
 router.route('/:id')
   .get((req, res) => medicoController.obtenerMedicoPorId(req, res))
-  .put((req, res) => medicoController.actualizarMedico(req, res))
-  .delete((req, res) => medicoController.eliminarMedico(req, res))
+  .put((req, res) => medicoController.actualizarMedicoPorId(req, res))
+  .delete((req, res) => medicoController.eliminarMedicoPorId(req, res))
 
 module.exports = router;

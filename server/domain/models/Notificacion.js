@@ -1,8 +1,19 @@
+import Usuario from './Usuario.js';
+
 class Notificacion {
+  #id;
+  #destinatario;
+  #remitente;
+  #mensaje;
+  #fechaHoraCreacion;
+  #fechaHoraLeida;
+  
+  #leida;
+
   /**
    * @param {string} id
-   * @param {import('./Usuario')} destinatario
-   * @param {import('./Usuario')} remitente
+   * @param {Usuario} destinatario
+   * @param {Usuario} remitente
    * @param {string} mensaje
    * @param {Date} fechaHoraCreacion
    * @param {Date|null} fechaHoraLeida
@@ -10,19 +21,19 @@ class Notificacion {
    */
   constructor(id, destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida = null, leida = false) {
     /** @type {string} */
-    this.id = id;
-    /** @type {import('./Usuario')} */
-    this.destinatario = destinatario;
-    /** @type {import('./Usuario')} */
-    this.remitente = remitente;
+    this.#id = id;
+    /** @type {Usuario} */
+    this.#destinatario = destinatario;
+    /** @type {Usuario} */
+    this.#remitente = remitente;
     /** @type {string} */
-    this.mensaje = mensaje;
+    this.#mensaje = mensaje;
     /** @type {Date} */
-    this.fechaHoraCreacion = fechaHoraCreacion;
+    this.#fechaHoraCreacion = fechaHoraCreacion;
     /** @type {Date|null} */
-    this.fechaHoraLeida = fechaHoraLeida;
+    this.#fechaHoraLeida = fechaHoraLeida;
     /** @type {boolean} */
-    this.leida = leida;
+    this.#leida = leida;
   }
 
   /**
@@ -31,4 +42,4 @@ class Notificacion {
   marcarComoLeida() {}
 }
 
-module.exports = Notificacion;
+export default Notificacion;

@@ -1,7 +1,13 @@
-const { CoberturaEspecialidad } = require('./CoberturaEspecialidad');
-const { CoberturaPractica } = require('./CoberturaPractica');
+import CoberturaEspecialidad from './CoberturaEspecialidad.js';
+import CoberturaPractica from './CoberturaPractica.js';
 
 class Plan {
+  
+  #id;
+  #nombre;
+  #coberturasEspecialidad;
+  #coberturasPractica;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -9,25 +15,27 @@ class Plan {
    * @param {CoberturaPractica[]} coberturasPractica
    */
   constructor(id, nombre, coberturasEspecialidad = [], coberturasPractica = []) {
-    this.id = id;
-    this.nombre = nombre;
-
-    //puede ser null
-    this.coberturasEspecialidad = coberturasEspecialidad;
-    this.coberturasPractica = coberturasPractica;
+    /** @type {string} */
+    this.#id = id;
+    /** @type {string} */
+    this.#nombre = nombre;
+    /** @type {CoberturaEspecialidad[]} */
+    this.#coberturasEspecialidad = coberturasEspecialidad;
+    /** @type {CoberturaPractica[]} */
+    this.#coberturasPractica = coberturasPractica;
   }
 
   /**
-   * @param {import('./Especialidad')} especialidad
+   * @param {Especialidad} especialidad
    * @returns {string} NivelCobertura
    */
   obtenerCobertura(especialidad) {}
 
   /**
-   * @param {import('./Practica')} practica
+   * @param {Practica} practica
    * @returns {string} NivelCobertura
    */
   obtenerCoberturaP(practica) {}
 }
 
-module.exports = Plan;
+export default Plan;

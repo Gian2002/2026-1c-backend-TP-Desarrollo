@@ -4,5 +4,4 @@ function pageNotFoundHandler(_req, res) {
   });
 }
 
-module.exports = 
-  pageNotFoundHandler
+export default pageNotFoundHandler;

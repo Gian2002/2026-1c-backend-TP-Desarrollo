@@ -1,0 +1,57 @@
+import EspecialidadService from '../service/especialidadService.js';
+
+class EspecialidadController {
+    static _instance;
+
+    constructor({
+        especialidadService = EspecialidadService.instance()
+    } = {}) {
+        this.especialidadService = especialidadService;
+    }
+
+    obtenerEspecialidades(req, res) {
+        return this.especialidadService.obtenerEspecialidades()
+            .then(especialidades => res.status(200).json(especialidades));
+    }
+
+    obtenerEspecialidadPorId(req, res) {
+        return this.especialidadService.obtenerEspecialidadPorId(req.params.id)
+            .then(especialidad => res.status(200).json(especialidad));
+    }
+
+    obtenerEspecialidadPorNombre(req, res) {
+        return this.especialidadService.obtenerEspecialidadPorNombre(req.params.nombre)
+            .then(especialidad => res.status(200).json(especialidad));
+    }
+
+    crearEspecialidad(req, res) {
+        return this.especialidadService.crearEspecialidad(req.body)
+            .then(especialidad => res.status(200).json({
+                message: `Especialidad con nombre ${especialidad.nombre} creada correctamente`,
+                data: especialidad
+            }));
+    }
+
+    actualizarEspecialidadPorId(req, res) {
+        return this.especialidadService.actualizarEspecialidadPorId(req.params.id, req.body)
+            .then(especialidad => res.status(200).json({
+                message: `Especialidad con nombre ${especialidad.nombre} actualizada correctamente`,
+                data: especialidad
+            }));
+    }
+
+    eliminarEspecialidadPorId(req, res) {
+        return this.especialidadService.eliminarEspecialidadPorId(req.params.id)
+            .then(especialidad => res.status(200).json({
+                message: `Especialidad con id ${especialidad.id} eliminada correctamente`,
+                data: especialidad
+            }));
+    }
+
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
+    }
+}
+
+export default EspecialidadController;

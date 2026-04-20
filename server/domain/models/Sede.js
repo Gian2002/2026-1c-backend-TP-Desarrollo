@@ -1,4 +1,9 @@
 class Sede {
+  
+  #id;
+  #nombre;
+  #direccion;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -6,12 +11,12 @@ class Sede {
    */
   constructor(id, nombre, direccion) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {string} */
-    this.nombre = nombre;
+    this.#nombre = nombre;
     /** @type {string} */
-    this.direccion = direccion;
+    this.#direccion = direccion;
   }
 }
 
-module.exports = Sede;
+export default Sede;

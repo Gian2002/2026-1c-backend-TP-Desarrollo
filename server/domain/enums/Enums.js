@@ -32,4 +32,8 @@ const DiaSemana = Object.freeze({
   DOMINGO: 'DOMINGO',
 });
 
-module.exports = { EstadoTurno, NivelCobertura, DiaSemana };
+export {
+  EstadoTurno,
+  NivelCobertura,
+  DiaSemana,
+};

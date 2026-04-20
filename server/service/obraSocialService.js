@@ -1,14 +1,14 @@
-const ObraSocialRepository = require('../repositories/obraSocialRepository');
+import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import {
+    ErrorObraSocialCamposFaltantes,
+    ErrorObraSocialYaExiste,
+    ErrorObraSocialNoEncontrado
+} from '../errors/obraSocialErrors.js';
 
-const {
-  ErrorObraSocialCamposFaltantes,
-  ErrorObraSocialYaExiste,
-  ErrorObraSocialNoEncontrado
-} = require('../errors/obraSocialErrors');
+class obraSocialService {
+    static _instance;
 
-class obraSocialService
-{
-   constructor({
+    constructor({
         obraSocialRepository = new ObraSocialRepository()
     } = {}) {
         this.obraSocialRepository = obraSocialRepository;
@@ -20,32 +20,32 @@ class obraSocialService
 
     obtenerObraSocialPorId(id) {
         return this.obraSocialRepository.buscarPorId(id)
-        .then(os => this.validarExistencia(id, os));
+            .then(os => this.validarExistencia(id, os));
     }
 
- 
+
     crearObraSocial(obraSocial) {
-    
+
         if (!obraSocial || !obraSocial.nombre || !obraSocial.planes) {
             return Promise.reject(new ErrorObraSocialCamposFaltantes(obraSocial));
         }
 
         return this.obraSocialRepository.buscarPorId(obraSocial.id)
-        .then(existente => {
-            if (existente) {
-                throw new ErrorObraSocialYaExiste(obraSocial.id);
-            }
+            .then(existente => {
+                if (existente) {
+                    throw new ErrorObraSocialYaExiste(obraSocial.id);
+                }
 
-            return this.obraSocialRepository.crear(obraSocial);
-        });
+                return this.obraSocialRepository.crear(obraSocial);
+            });
     }
 
     eliminarObraSocialPorId(id) {
         return this.obraSocialRepository.buscarPorId(id).then((obraSocial) => {
-        this.validarExistencia(id, obraSocial);
-        return this.obraSocialRepository.eliminarPorId(obraSocial.id);
-    });
-    }  
+            this.validarExistencia(id, obraSocial);
+            return this.obraSocialRepository.eliminarPorId(obraSocial.id);
+        });
+    }
 
     actualizarObraSocialPorId(id, obraSocial) {
         return this.obraSocialRepository.actualizarPorId(id, obraSocial)
@@ -60,10 +60,10 @@ class obraSocialService
     }
 
     static instance() {
-    this._instance ||= new this();
-    return this._instance;
+        this._instance ||= new this();
+        return this._instance;
     }
-    
+
 }
 
-module.exports = obraSocialService;
+export default obraSocialService;

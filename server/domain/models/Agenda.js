@@ -1,25 +1,28 @@
-const Turno = require('../models/Turno');
+import Turno from '../models/Turno.js';
+import Especialidad from '../models/Especialidad.js';
+import Practica from '../models/Practica.js';
+import Medico from '../models/Medico.js';
 
 class Agenda {
   /**
-   * @param {import('../models/Especialidad')} especialidad
-   * @param {import('../models/Medico')} medico
+   * @param {Especialidad} especialidad
+   * @param {Medico} medico
    * @returns {Turno[]}
    */
   static generarTurnosPara(especialidad, medico) {}
 
   /**
-   * @param {import('../models/Practica')} practica
-   * @param {import('../models/Medico')} medico
+   * @param {Practica} practica
+   * @param {Medico} medico
    * @returns {Turno[]}
    */
   static generarTurnosParaPractica(practica, medico) {}
 
   /**
-   * @param {import('../models/Medico')} medico
+   * @param {Medico} medico
    * @returns {Turno[]}
    */
   static refrescarTurnosSegunDisponibilidadDel(medico) {}
 }
 
-module.exports = Agenda;
+export default Agenda;

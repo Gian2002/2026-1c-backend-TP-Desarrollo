@@ -1,14 +1,16 @@
-const Usuario = require('./Usuario');
-
-class Paciente {
+import { Usuario } from './Usuario.js';
+import { ObraSocial } from './ObraSocial.js';
+import { Plan } from './Plan.js';
+import { CambioEstadoTurno } from './CambioEstadoTurno.js';
+export class Paciente {
   /**
    * @param {string} id
    * @param {Usuario} usuario
    * @param {string} nombre
    * @param {string} dni
    * @param {Date} fechaNacimiento
-   * @param {import('./ObraSocial')} obraSocial
-   * @param {import('./Plan')} plan
+   * @param {ObraSocial} obraSocial
+   * @param {Plan} plan
    */
 
   constructor(id, usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {

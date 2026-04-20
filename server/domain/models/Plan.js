@@ -10,23 +10,23 @@ class Plan {
    */
   constructor(id, nombre, coberturasEspecialidad = [], coberturasPractica = []) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {string} */
-    this.nombre = nombre;
+    this.#nombre = nombre;
     /** @type {CoberturaEspecialidad[]} */
-    this.coberturasEspecialidad = coberturasEspecialidad;
+    this.#coberturasEspecialidad = coberturasEspecialidad;
     /** @type {CoberturaPractica[]} */
-    this.coberturasPractica = coberturasPractica;
+    this.#coberturasPractica = coberturasPractica;
   }
 
   /**
-   * @param {import('./Especialidad')} especialidad
+   * @param {Especialidad} especialidad
    * @returns {string} NivelCobertura
    */
   obtenerCobertura(especialidad) {}
 
   /**
-   * @param {import('./Practica')} practica
+   * @param {Practica} practica
    * @returns {string} NivelCobertura
    */
   obtenerCoberturaP(practica) {}

@@ -1,4 +1,4 @@
-class Especialidad {
+export class Especialidad {
   /**
    * @param {string} id
    * @param {string} nombre
@@ -7,14 +7,12 @@ class Especialidad {
    */
   constructor(id, nombre, duracionTurnoEnMins, costoConsulta) {
     /** @type {string} */
-    this.id = id;
+    this.#id = id;
     /** @type {string} */
-    this.nombre = nombre;
+    this.#nombre = nombre;
     /** @type {number} */
-    this.duracionTurnoEnMins = duracionTurnoEnMins;
+    this.#duracionTurnoEnMins = duracionTurnoEnMins;
     /** @type {number} */
-    this.costoConsulta = costoConsulta;
+    this.#costoConsulta = costoConsulta;
   }
 }
-
-module.exports = Especialidad;

@@ -1,12 +1,13 @@
-const PacientesRepository = require('../repositories/pacientesRepository');
-
-const {
+import PacientesRepository from '../repositories/pacientesRepository.js';
+import {
     ErrorPacienteCamposFaltantes,
     ErrorPacienteYaExiste,
     ErrorPacienteNoEncontrado
-} = require('../errors/pacienteErrors');
+} from '../errors/pacienteErrors.js';
 
 class PacienteService {
+    static _instance;
+
     constructor({
         pacientesRepository = new PacientesRepository()
     } = {}) {
@@ -64,4 +65,4 @@ class PacienteService {
 
 }
 
-module.exports = PacienteService;
+export default PacienteService;

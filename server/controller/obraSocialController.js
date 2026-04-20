@@ -1,6 +1,7 @@
-const ObraSocialService = require('../service/obraSocialService');
+import ObraSocialService from '../service/obraSocialService.js';
 
 class obraSocialController {
+    static _instance;
 
     constructor({
         obraSocialService = ObraSocialService.instance()
@@ -50,4 +51,4 @@ class obraSocialController {
     }
 }
 
-module.exports = obraSocialController;
+export default obraSocialController;

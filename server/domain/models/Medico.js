@@ -1,7 +1,7 @@
-const { Especialidad } = require('./Especialidad');
-const { Practica } = require('./Practica');
-const { Sede } = require('./Sede');
-const { DisponibilidadHoraria } = require('./DisponibilidadHoraria');
+import Especialidad from './Especialidad.js';
+import Practica from './Practica.js';
+import Sede from './Sede.js';
+import DisponibilidadHoraria from './DisponibilidadHoraria.js';
 
 class Medico {
   
@@ -52,5 +52,4 @@ class Medico {
   
 }
 
-module.exports = Medico;
-module.exports.Medico = Medico;
+export default Medico;

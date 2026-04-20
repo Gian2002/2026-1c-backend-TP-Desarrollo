@@ -1,4 +1,4 @@
-const { DiaSemana } = require('../enums/Enums');
+import { DiaSemana } from '../enums/Enums.js';
 
 class DisponibilidadHoraria {
   
@@ -21,5 +21,4 @@ class DisponibilidadHoraria {
   }
 }
 
-module.exports = DisponibilidadHoraria;
-module.exports.DisponibilidadHoraria = DisponibilidadHoraria;
+export default DisponibilidadHoraria;

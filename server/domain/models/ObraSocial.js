@@ -1,4 +1,4 @@
-const { Plan } = require('./Plan');
+import Plan from './Plan.js';
 
 class ObraSocial {
   
@@ -21,5 +21,4 @@ class ObraSocial {
   }
 }
 
-module.exports = ObraSocial;
-module.exports.ObraSocial = ObraSocial;
+export default ObraSocial;

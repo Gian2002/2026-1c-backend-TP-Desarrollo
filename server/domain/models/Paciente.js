@@ -1,7 +1,6 @@
-const { Usuario } = require('./Usuario');
-const { ObraSocial } = require('./ObraSocial');
-const { Plan } = require('./Plan');
-const { CambioEstadoTurno } = require('./CambioEstadoTurno');
+import Usuario from './Usuario.js';
+import ObraSocial from './ObraSocial.js';
+import Plan from './Plan.js';
 
 class Paciente {
   
@@ -38,5 +37,4 @@ class Paciente {
   }
 }
 
-module.exports = Paciente;
-module.exports.Paciente = Paciente;
+export default Paciente;

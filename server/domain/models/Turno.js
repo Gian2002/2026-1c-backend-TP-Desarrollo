@@ -1,8 +1,8 @@
-const { Medico } = require('./Medico');
-const { Paciente } = require('./Paciente');
-const { Practica } = require('./Practica');
-const { Sede } = require('./Sede');
-const { CambioEstadoTurno } = require('./CambioEstadoTurno');
+import Medico from './Medico.js';
+import Paciente from './Paciente.js';
+import Practica from './Practica.js';
+import Sede from './Sede.js';
+import CambioEstadoTurno from './CambioEstadoTurno.js';
 
 class Turno {
   
@@ -56,5 +56,4 @@ class Turno {
   actualizarEstado(nuevoEstado, quien, motivo) {}
 }
 
-module.exports = Turno;
-module.exports.Turno = Turno;
+export default Turno;

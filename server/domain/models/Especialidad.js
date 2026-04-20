@@ -23,5 +23,4 @@ class Especialidad {
   }
 }
 
-module.exports = Especialidad;
-module.exports.Especialidad = Especialidad;
+export default Especialidad;

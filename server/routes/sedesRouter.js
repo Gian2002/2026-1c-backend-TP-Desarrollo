@@ -1,5 +1,5 @@
-const express = require('express');
-const SedeController = require('../controller/pacienteController');
+import express from 'express';
+import SedeController from '../controller/sedeController.js';
 
 const sedeController = SedeController.instance();
 
@@ -14,4 +14,4 @@ router.route("/:id")
   .put((req, res) => sedeController.actualizarSedePorId(req, res))
   .delete((req, res) => sedeController.eliminarSedePorId(req, res));
 
-module.exports = router;
+export default router;

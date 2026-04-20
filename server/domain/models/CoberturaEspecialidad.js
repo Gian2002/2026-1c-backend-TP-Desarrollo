@@ -1,4 +1,4 @@
-const { Especialidad } = require('./Especialidad');
+import Especialidad from './Especialidad.js';
 
 class CoberturaEspecialidad {
   
@@ -17,5 +17,4 @@ class CoberturaEspecialidad {
   }
 }
 
-module.exports = CoberturaEspecialidad;
-module.exports.CoberturaEspecialidad = CoberturaEspecialidad;
+export default CoberturaEspecialidad;

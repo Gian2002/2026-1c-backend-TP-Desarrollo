@@ -19,5 +19,4 @@ class Sede {
   }
 }
 
-module.exports = Sede;
-module.exports.Sede = Sede;
+export default Sede;

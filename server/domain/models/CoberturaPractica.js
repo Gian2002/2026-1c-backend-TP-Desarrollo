@@ -1,4 +1,4 @@
-const { Practica } = require('./Practica');
+import Practica from './Practica.js';
 
 class CoberturaPractica {
   
@@ -17,5 +17,4 @@ class CoberturaPractica {
   }
 }
 
-module.exports = CoberturaPractica;
-module.exports.CoberturaPractica = CoberturaPractica;
+export default CoberturaPractica;

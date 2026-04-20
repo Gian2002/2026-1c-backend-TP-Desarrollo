@@ -1,5 +1,5 @@
-const express = require('express');
-const PracticaController = require('../controller/practicaController');
+import express from 'express';
+import PracticaController from '../controller/practicaController.js';
 
 const practicaControler = PracticaController.instance();
 
@@ -17,4 +17,4 @@ router.route("/:id")
 router.route("/codigo/:codigo")
     .get((req, res) => practicaControler.obtenerPracticaPorCodigo(req, res))
 
-module.exports = router;
+export default router;

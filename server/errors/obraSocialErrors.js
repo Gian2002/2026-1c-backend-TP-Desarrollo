@@ -1,4 +1,4 @@
-const AppError = require("./appErrors");
+import AppError from './appErrors.js';
 
 class ObraSocialError extends AppError {
   constructor(status, message) {
@@ -25,7 +25,7 @@ class ErrorObraSocialCamposFaltantes extends ObraSocialError {
   }
 }
 
-module.exports = {
+export {
   ObraSocialError,
   ErrorObraSocialNoEncontrado,
   ErrorObraSocialYaExiste,

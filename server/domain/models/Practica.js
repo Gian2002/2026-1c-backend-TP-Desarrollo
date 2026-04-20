@@ -27,5 +27,4 @@ class Practica {
   }
 }
 
-module.exports = Practica;
-module.exports.Practica = Practica;
+export default Practica;

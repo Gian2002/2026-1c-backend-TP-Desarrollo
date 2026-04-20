@@ -1,4 +1,4 @@
-const ObraSocial = require('../domain/models/ObraSocial.js');
+import ObraSocial from '../domain/models/ObraSocial.js';
 
 class obraSocialRepository {
     constructor() {
@@ -84,4 +84,4 @@ function asincronico(callback) {
     setTimeout(callback, 500);
 }
 
-module.exports = obraSocialRepository;
+export default obraSocialRepository;

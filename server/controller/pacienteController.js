@@ -1,6 +1,7 @@
-const PacienteService = require('../service/pacienteService');
+import PacienteService from '../service/pacienteService.js';
 
 class PacienteController {
+    static _instance;
 
     constructor({
         pacienteService = PacienteService.instance()
@@ -29,7 +30,7 @@ class PacienteController {
     actualizarPacientePorId(req, res) {
         return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)
             .then(paciente => res.status(200).json({
-                message: paciente
+                message:
                     `Paciente con DNI ${paciente.dni} actualizado correctamente`,
                 data: paciente
             }));
@@ -50,4 +51,4 @@ class PacienteController {
     }
 }
 
-module.exports = PacienteController;
+export default PacienteController;

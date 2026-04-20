@@ -1,4 +1,4 @@
-const AppError = require("../errors/appErrors");
+import AppError from '../errors/appErrors.js';
 
 function errorHandler(error, _req, res, next) {
 
@@ -20,4 +20,4 @@ function errorHandler(error, _req, res, next) {
   });
 }
 
-module.exports = errorHandler;
+export default errorHandler;

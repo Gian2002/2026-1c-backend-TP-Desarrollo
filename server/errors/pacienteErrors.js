@@ -1,4 +1,4 @@
-const AppError = require("./appErrors");
+import AppError from './appErrors.js';
 
 class PacienteError extends AppError {
   constructor(status, message) {
@@ -25,7 +25,7 @@ class ErrorPacienteCamposFaltantes extends PacienteError {
   }
 }
 
-module.exports = {
+export {
   PacienteError,
   ErrorPacienteNoEncontrado,
   ErrorPacienteYaExiste,

@@ -1,7 +1,7 @@
-const { Turno } = require('../models/Turno');
-const { Especialidad } = require('../models/Especialidad');
-const { Practica } = require('../models/Practica');
-const { Medico } = require('../models/Medico');
+import Turno from '../models/Turno.js';
+import Especialidad from '../models/Especialidad.js';
+import Practica from '../models/Practica.js';
+import Medico from '../models/Medico.js';
 
 class Agenda {
   /**
@@ -25,5 +25,4 @@ class Agenda {
   static refrescarTurnosSegunDisponibilidadDel(medico) {}
 }
 
-module.exports = Agenda;
-module.exports.Agenda = Agenda;
+export default Agenda;

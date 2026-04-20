@@ -1,23 +1,24 @@
-const Medico = require('../domain/models/Medico.js');
+import Medico from '../domain/models/Medico.js';
 
-class MedicosRepository{
-    constructor(){
-        this.medicos = [new Medico(15, null, 12345, "Dr.House", null, null, null, null), 
+class MedicosRepository {
+    constructor() {
+        this.medicos = [new Medico(15, null, 12345, "Dr.House", null, null, null, null),
         new Medico(16, null, 12346, "Dr.Gray", null, null, null, null)];
         this.nextId = 1;
     }
 
-    obtenerTodos(){
+    obtenerTodos() {
         return new Promise((resolve, reject) => {
             asincronico(() => {
                 resolve(this.medicos);
             });
-    });}
+        });
+    }
 
     crear(medico) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                
+
                 const nuevoMedico = {
                     id: this.nextId++,
                     usuario: medico.usuario,
@@ -73,7 +74,7 @@ class MedicosRepository{
 
             });
         });
-    
+
     }
 
     eliminarPorId(id) {
@@ -81,24 +82,24 @@ class MedicosRepository{
             asincronico(() => {
 
                 const eliminado = this.medicos.find(
-                m => String(m.id) === String(id)
+                    m => String(m.id) === String(id)
                 );
 
                 this.medicos = this.medicos.filter(
-                m => String(m.id) !== String(id)
+                    m => String(m.id) !== String(id)
                 );
 
                 resolve(eliminado);
             });
         });
-    } 
-
-    
-}
-
-    //MOCK PARA PRUEBAS INICIALES :)
-    function asincronico(callback) {
-    setTimeout(callback, 500);
     }
 
-module.exports = MedicosRepository
+
+}
+
+//MOCK PARA PRUEBAS INICIALES :)
+function asincronico(callback) {
+    setTimeout(callback, 500);
+}
+
+export default MedicosRepository

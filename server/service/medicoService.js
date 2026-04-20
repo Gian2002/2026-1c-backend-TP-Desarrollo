@@ -1,10 +1,9 @@
-const MedicosRepository = require('../repositories/MedicosRepository');
-
-const {
+import MedicosRepository from '../repositories/medicoRepository.js';
+import {
   ErrorMedicoCamposFaltantes,
   ErrorMedicoYaExiste,
   ErrorMedicoNoEncontrado
-} = require('../errors/medicoErrors');
+} from '../errors/medicoErrors.js';
 
 class MedicoService {
   constructor({
@@ -61,4 +60,4 @@ class MedicoService {
   }
 }
 
-module.exports = MedicoService;
+export default MedicoService;

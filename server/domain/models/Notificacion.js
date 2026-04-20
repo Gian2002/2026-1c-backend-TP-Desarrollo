@@ -1,4 +1,4 @@
-const { Usuario } = require('./Usuario');
+import Usuario from './Usuario.js';
 
 class Notificacion {
   #id;
@@ -42,5 +42,4 @@ class Notificacion {
   marcarComoLeida() {}
 }
 
-module.exports = Notificacion;
-module.exports.Notificacion = Notificacion;
+export default Notificacion;

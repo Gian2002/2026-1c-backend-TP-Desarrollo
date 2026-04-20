@@ -1,5 +1,5 @@
-const { Notificacion } = require('../models/Notificacion');
-const { Turno } = require('../models/Turno');
+import Notificacion from '../models/Notificacion.js';
+import Turno from '../models/Turno.js';
 
 class FactoryNotificacion {
   /**
@@ -9,5 +9,4 @@ class FactoryNotificacion {
   static crearSegunEstadoTurno(turno) {}
 }
 
-module.exports = FactoryNotificacion;
-module.exports.FactoryNotificacion = FactoryNotificacion;
+export default FactoryNotificacion;

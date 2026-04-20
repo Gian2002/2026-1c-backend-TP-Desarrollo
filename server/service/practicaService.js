@@ -1,13 +1,14 @@
-const PracticaRepository = require('../repositories/PracticaRepository');
-
-const {
+import PracticaRepository from '../repositories/practicaRepository.js';
+import {
     ErrorPracticaCamposFaltantes,
     ErrorPracticaYaExiste,
     ErrorPracticaNoEncontradaCodigo,
     ErrorPracticaNoEncontradaId
-} = require('../errors/practicaErrors');
+} from '../errors/practicaErrors.js';
 
 class PracticaService {
+    static _instance;
+
     constructor({
         practicaRepository = new PracticaRepository()
     } = {}) {
@@ -83,4 +84,4 @@ class PracticaService {
 
 }
 
-module.exports = PracticaService;
+export default PracticaService;

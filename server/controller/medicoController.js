@@ -1,4 +1,4 @@
-const MedicoService = require('../service/MedicoService');
+import MedicoService from '../service/MedicoService.js';
 
 class MedicoController {
   constructor({
@@ -47,4 +47,4 @@ class MedicoController {
   }
 }
 
-module.exports = MedicoController;
+export default MedicoController;

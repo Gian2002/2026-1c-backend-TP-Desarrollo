@@ -1,6 +1,7 @@
-const PracticaService = require('../service/practicaService');
+import PracticaService from '../service/practicaService.js';
 
 class PracticaController {
+    static _instance;
 
     constructor({
         practicaService = PracticaService.instance()
@@ -56,4 +57,4 @@ class PracticaController {
     }
 }
 
-module.exports = PracticaController;
+export default PracticaController;

@@ -1,4 +1,4 @@
-const Paciente = require('../domain/models/Paciente.js');
+import Paciente from '../domain/models/Paciente.js';
 
 class PacientesRepository {
   constructor() {
@@ -137,4 +137,4 @@ function asincronico(callback) {
   setTimeout(callback, 500);
 }
 
-module.exports = PacientesRepository;
+export default PacientesRepository;

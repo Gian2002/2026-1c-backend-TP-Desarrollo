@@ -1,4 +1,4 @@
-const Practica = require('../domain/models/Practica.js');
+import Practica from '../domain/models/Practica.js';
 
 class PracticaRepository {
     constructor() {
@@ -112,4 +112,4 @@ function asincronico(callback) {
     setTimeout(callback, 500);
 }
 
-module.exports = PracticaRepository;
+export default PracticaRepository;

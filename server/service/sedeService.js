@@ -1,52 +1,53 @@
-const SedeRepository = require('../repositories/sedeRepository');
-
-const {
+import SedeRepository from '../repositories/sedeRepository.js';
+import {
     ErrorSedeCamposFaltantes,
     ErrorSedeYaExiste,
     ErrorSedeNoEncontrada
-} = require('../errors/sedeErrors');
+} from '../errors/sedeErrors.js';
 
 class SedeService {
+    static _instance;
+
     constructor({
-        sedesRepository = new SedeRepository()
+        sedeRepository = new SedeRepository()
     } = {}) {
-        this.sedesRepository = sedesRepository;
+        this.sedeRepository = sedeRepository;
     }
 
     obtenerSedes() {
-        return this.sedesRepository.obtenerTodos();
+        return this.sedeRepository.obtenerTodos();
     }
 
     obtenerSedePorId(id) {
-        return this.sedesRepository.buscarPorId(id)
+        return this.sedeRepository.buscarPorId(id)
             .then(sede => this.validarExistencia(id, sede));
     }
 
     crearSede(sede) {
-
-        if (!sede || !sede.nombre || !sede.codigo) {
+        if (!sede || !sede.nombre || !sede.direccion) {
             return Promise.reject(new ErrorSedeCamposFaltantes(sede));
         }
 
-        return this.sedesRepository.buscarPorCodigo(sede.codigo)
+        return this.sedeRepository.obtenerTodos()
             .then(existente => {
-                if (existente) {
-                    throw new ErrorSedeYaExiste(sede.codigo);
+                const yaExiste = existente.some(s => s.nombre === sede.nombre);
+                if (yaExiste) {
+                    throw new ErrorSedeYaExiste(sede.nombre);
                 }
 
-                return this.sedesRepository.crear(sede);
+                return this.sedeRepository.crear(sede);
             });
     }
 
     eliminarSedePorId(id) {
-        return this.sedesRepository.buscarPorId(id).then((sede) => {
+        return this.sedeRepository.buscarPorId(id).then((sede) => {
             this.validarExistencia(id, sede);
-            return this.sedesRepository.eliminarPorId(sede.id);
+            return this.sedeRepository.eliminarPorId(sede.id);
         });
     }
 
     actualizarSedePorId(id, sede) {
-        return this.sedesRepository.actualizarPorId(id, sede)
+        return this.sedeRepository.actualizarPorId(id, sede)
             .then(sede => this.validarExistencia(id, sede));
     }
 
@@ -64,4 +65,4 @@ class SedeService {
 
 }
 
-module.exports = SedeService;
+export default SedeService;

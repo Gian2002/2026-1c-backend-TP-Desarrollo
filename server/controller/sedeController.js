@@ -1,6 +1,7 @@
-const SedeService = require('../service/sedeService');
+import SedeService from '../service/sedeService.js';
 
 class SedeController {
+    static _instance;
 
     constructor({
         sedeService = SedeService.instance()
@@ -18,15 +19,10 @@ class SedeController {
             .then(sede => res.status(200).json(sede));
     }
 
-    obtenerSedePorCodigo(req, res) {
-        return this.sedeService.obtenerSedePorCodigo(req.params.codigo)
-            .then(sede => res.status(200).json(sede));
-    }
-
     crearSede(req, res) {
         return this.sedeService.crearSede(req.body)
             .then(sede => res.status(200).json({
-                message: `Sede con codigo ${sede.codigo} creada correctamente`,
+                message: `Sede con nombre ${sede.nombre} creada correctamente`,
                 data: sede
             }));
     }
@@ -35,7 +31,7 @@ class SedeController {
         return this.sedeService.actualizarSedePorId(req.params.id, req.body)
             .then(sede => res.status(200).json({
                 message:
-                    `Sede con codigo ${sede.codigo} actualizada correctamente`,
+                    `Sede con nombre ${sede.nombre} actualizada correctamente`,
                 data: sede
             }));
     }
@@ -55,4 +51,4 @@ class SedeController {
     }
 }
 
-module.exports = SedeController;
+export default SedeController;

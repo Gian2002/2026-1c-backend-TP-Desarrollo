@@ -1,5 +1,5 @@
-const { CoberturaEspecialidad } = require('./CoberturaEspecialidad');
-const { CoberturaPractica } = require('./CoberturaPractica');
+import CoberturaEspecialidad from './CoberturaEspecialidad.js';
+import CoberturaPractica from './CoberturaPractica.js';
 
 class Plan {
   
@@ -38,5 +38,4 @@ class Plan {
   obtenerCoberturaP(practica) {}
 }
 
-module.exports = Plan;
-module.exports.Plan = Plan;
+export default Plan;

@@ -1,5 +1,5 @@
-const express = require('express');
-const MedicoController = require('../controller/medicoController');
+import express from 'express';
+import MedicoController from '../controller/medicoController.js';
 
 const medicoController = MedicoController.instance();
 
@@ -14,4 +14,4 @@ router.route('/:id')
   .put((req, res) => medicoController.actualizarMedicoPorId(req, res))
   .delete((req, res) => medicoController.eliminarMedicoPorId(req, res))
 
-module.exports = router;
+export default router;

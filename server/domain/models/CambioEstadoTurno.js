@@ -1,5 +1,5 @@
-const { Turno } = require('./Turno');
-const { Usuario } = require('./Usuario');
+import Turno from './Turno.js';
+import Usuario from './Usuario.js';
 
 class CambioEstadoTurno {
   
@@ -31,5 +31,4 @@ class CambioEstadoTurno {
 
 }
 
-module.exports = CambioEstadoTurno;
-module.exports.CambioEstadoTurno = CambioEstadoTurno;
+export default CambioEstadoTurno;

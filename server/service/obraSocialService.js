@@ -1,12 +1,13 @@
-const ObraSocialRepository = require('../repositories/obraSocialRepository');
-
-const {
+import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
     ErrorObraSocialNoEncontrado
-} = require('../errors/obraSocialErrors');
+} from '../errors/obraSocialErrors.js';
 
 class obraSocialService {
+    static _instance;
+
     constructor({
         obraSocialRepository = new ObraSocialRepository()
     } = {}) {
@@ -65,4 +66,4 @@ class obraSocialService {
 
 }
 
-module.exports = obraSocialService;
+export default obraSocialService;

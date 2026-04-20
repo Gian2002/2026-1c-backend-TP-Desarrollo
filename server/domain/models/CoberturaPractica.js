@@ -15,6 +15,28 @@ class CoberturaPractica {
     /** @type {string} NivelCobertura */
     this.#nivel = nivel;
   }
+
+  toJSON() {
+    return {
+      practica: this.#practica,
+      nivel: this.#nivel
+    };
+  }
+  get practica() {
+    return this.#practica;
+  }
+
+  set practica(practica) {
+    this.#practica = practica;
+  }
+
+  get nivel() {
+    return this.#nivel;
+  }
+
+  set nivel(nivel) {
+    this.#nivel = nivel;
+  }
 }
 
 export default CoberturaPractica;

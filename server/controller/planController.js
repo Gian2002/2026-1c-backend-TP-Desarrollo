@@ -1,4 +1,4 @@
-const PlanService = require('../service/planService');
+import PlanService from '../service/planService.js';
 
 class PlanController {
 
@@ -47,6 +47,37 @@ class PlanController {
 
     return this._instance;
     }
+
+    // Métodos para coberturas prácticas
+    
+    obtenerCoberturasPracticaPorPlanId(req, res) {
+        return this.planService.obtenerCoberturasPractica(req.params.id)
+            .then(coberturas => res.status(200).json(coberturas));
+    }
+
+    agregarCoberturaPractica(req, res) {
+        return this.planService.agregarCoberturaPractica(req.params.id, req.body)
+            .then(plan => res.status(200).json({
+                message: `Cobertura práctica agregada correctamente al plan ${plan.id}`,
+                data: plan
+            }));
+    }
+
+    actualizarCoberturaPractica(req, res) {
+        return this.planService.actualizarCoberturaPractica(req.params.id, req.params.practicaId, req.body)
+            .then(cobertura => res.status(200).json({
+                message: `Cobertura práctica ${req.params.practicaId} actualizada correctamente en el plan ${req.params.id}`,
+                data: cobertura
+            }));
+    }
+
+    eliminarCoberturaPractica(req, res) {
+        return this.planService.eliminarCoberturaPractica(req.params.id, req.params.practicaId)
+            .then(cobertura => res.status(200).json({
+                message: `Cobertura práctica ${req.params.practicaId} eliminada correctamente del plan ${req.params.id}`,
+                data: cobertura
+            }));
+    }
 }
 
-module.exports = PlanController;
+export default PlanController;

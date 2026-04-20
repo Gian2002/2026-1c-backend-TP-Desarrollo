@@ -1,31 +1,31 @@
-const AppError = require("./appErrors");
+import AppError from "./appErrors.js";
 
-class PlanError extends AppError {
+export class PlanError extends AppError {
   constructor(status, message) {
     super(status, message);
   }
 }
 
-class ErrorPlanNoEncontrado extends PlanError {
+export class ErrorPlanNoEncontrado extends PlanError {
   constructor(id) {
     super(404, `Plan con código ${id} no encontrado`);
   }
 }
 
-class ErrorPlanYaExiste extends PlanError {
+export class ErrorPlanYaExiste extends PlanError {
   constructor(nombre) {
     super(409, `Ya existe un plan con nombre ${nombre}`);
   }
 }
 
-class ErrorPlanCamposFaltantes extends PlanError {
+export class ErrorPlanCamposFaltantes extends PlanError {
   constructor(payload) {
     const fields = ['nombre'].filter(field => !payload[field]);
     super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
   }
 }
 
-module.exports = {
+export default {
   PlanError,
   ErrorPlanNoEncontrado,
   ErrorPlanYaExiste,

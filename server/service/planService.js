@@ -1,10 +1,14 @@
-const PlanRepository = require('../repositories/planRepository');
+import PlanRepository from '../repositories/planRepository.js';
+import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 
-const {
+import {
+    PlanError,
   ErrorPlanCamposFaltantes,
   ErrorPlanYaExiste,
   ErrorPlanNoEncontrado
-} = require('../errors/planErrors');
+} from '../errors/planErrors.js';
+
+
 
 class PlanService {
   constructor({
@@ -66,6 +70,74 @@ class PlanService {
         return plan;
     }
 
+    // Métodos para coberturas prácticas
+
+    obtenerCoberturasPractica(planId) {
+        return this.planRepository.obtenerCoberturasPractica(planId)
+            .then(coberturas => {
+                if (coberturas === null) {
+                    throw new ErrorPlanNoEncontrado(planId);
+                }
+
+                return coberturas;
+            });
+    }
+
+    agregarCoberturaPractica(planId, coberturaPractica) {
+        if (!coberturaPractica || coberturaPractica.practica === undefined || coberturaPractica.nivel === undefined) {
+            return Promise.reject(new ErrorPlanCamposFaltantes(coberturaPractica ?? {}));
+        }
+
+        return this.planRepository.obtenerCoberturasPractica(planId)
+            .then(coberturas => {
+                if (coberturas === null) {
+                    throw new ErrorPlanNoEncontrado(planId);
+                }
+
+                const existe = coberturas.some(item => String(item?.practica?.id ?? item?.practica) === String(coberturaPractica.practica?.id ?? coberturaPractica.practica));
+
+                if (existe) {
+                    throw new PlanError(
+                        409,
+                        `Ya existe una cobertura practica con id ${coberturaPractica.practica?.id ?? coberturaPractica.practica} en el plan de id ${planId}.`
+                    );
+                }
+
+                const nuevaCobertura = new CoberturaPractica(coberturaPractica.practica, coberturaPractica.nivel);
+                return this.planRepository.agregarCoberturaPractica(planId, nuevaCobertura);
+            });
+    }
+
+    actualizarCoberturaPractica(planId, practicaId, datos) {
+        const practicaIdEnBody = datos?.practica?.id;
+
+        if (practicaIdEnBody !== undefined && String(practicaIdEnBody) !== String(practicaId)) {
+            return Promise.reject(
+                new PlanError(400, `No se puede cambiar el id de la practica.`)
+            );
+        }
+
+        return this.planRepository.actualizarCoberturaPractica(planId, practicaId, datos)
+            .then(cobertura => {
+                if (!cobertura) {
+                    throw new ErrorPlanNoEncontrado(practicaId);
+                }
+
+                return cobertura;
+            });
+    }
+
+    eliminarCoberturaPractica(planId, practicaId) {
+        return this.planRepository.eliminarCoberturaPractica(planId, practicaId)
+            .then(cobertura => {
+                if (!cobertura) {
+                    throw new ErrorPlanNoEncontrado(practicaId);
+                }
+
+                return cobertura;
+            });
+    }
+
     static instance() {
     this._instance ||= new this();
     return this._instance;
@@ -73,4 +145,4 @@ class PlanService {
     
 }
 
-module.exports = PlanService;
+export default PlanService; 

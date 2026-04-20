@@ -1,10 +1,30 @@
-const Plan = require('../domain/models/Plan.js');
+import Plan from '../domain/models/Plan.js';
+// Para hardcodear algunos planes 
+import CoberturaPractica from '../domain/models/CoberturaPractica.js';
+import Practica from '../domain/models/Practica.js';
+import { NivelCobertura } from '../domain/enums/Enums.js';
 
 class PlanRepository {
 
     constructor() {
-        this.planes = [new Plan( 10, "Básico", null, null ),
-        new Plan( 11, "Premium", null, null )];
+        this.planes = [
+            new Plan(
+                10,
+                'Básico',
+                [],
+                [
+                    new CoberturaPractica(
+                        new Practica(10, 'LAB-SANG', 'Extracción para análisis de sangre', 15, 12000),
+                        NivelCobertura.TOTAL
+                    ),
+                    new CoberturaPractica(
+                        new Practica(11, 'OFT-CONTROL', 'Control oftalmológico', 25, 10000),
+                        NivelCobertura.PARCIAL
+                    )
+                ]
+            ),
+            new Plan(11, 'Premium', [], [])
+        ];
         this.nextId = 1;
     }
 
@@ -46,6 +66,7 @@ class PlanRepository {
             });
         });
     }
+
     actualizarPorId(id, datos) {
         return new Promise((resolve) => {
             asincronico(() => {
@@ -83,6 +104,81 @@ class PlanRepository {
         });
     }   
 
+    // Logica para coberturas prácticas
+    
+    obtenerCoberturasPractica(id) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(id)) ?? null;
+                resolve(plan ? (plan.coberturasPractica ?? []) : null);
+            });
+        });
+    }
+
+    agregarCoberturaPractica(planId, coberturaPractica) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                plan.coberturasPractica ??= [];
+                plan.coberturasPractica.push(coberturaPractica);
+
+                resolve(plan);
+            });
+        });
+    }
+
+    actualizarCoberturaPractica(planId, practicaId, datos) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                const coberturas = plan.coberturasPractica ?? [];
+                const cobertura = coberturas.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
+
+                if (!cobertura) {
+                    return resolve(null);
+                }
+
+                if (datos.practica !== undefined) cobertura.practica = datos.practica;
+                if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
+
+                resolve(cobertura);
+            });
+        });
+    }
+
+    eliminarCoberturaPractica(planId, practicaId) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                plan.coberturasPractica ??= [];
+                const cobertura = plan.coberturasPractica.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
+
+                if (!cobertura) {
+                    return resolve(null);
+                }
+
+                plan.coberturasPractica = plan.coberturasPractica.filter(item => String(item?.practica?.id) !== String(practicaId) && String(item?.practica) !== String(practicaId));
+
+                resolve(cobertura);
+            });
+        });
+    }
+
 }
 
 
@@ -91,4 +187,4 @@ function asincronico(callback) {
   setTimeout(callback, 500);
   }
 
-  module.exports = PlanRepository;
+export default PlanRepository;

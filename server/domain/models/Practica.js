@@ -25,6 +25,20 @@ class Practica {
     /** @type {number} */
     this.#costo = costo;
   }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      codigo: this.#codigo,
+      nombre: this.#nombre,
+      duracionTurnoEnMins: this.#duracionTurnoEnMins,
+      costo: this.#costo
+    };
+  }
+
+  get id() {
+    return this.#id;
+  }
 }
 
 export default Practica;

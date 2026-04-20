@@ -1,5 +1,5 @@
-const express = require('express');
-const PlanController = require('../controller/planController');
+import express from 'express';
+import PlanController from '../controller/planController.js';
 
 const planController = PlanController.instance();
 
@@ -14,4 +14,13 @@ router.route("/:id")
 .put((req,res) => planController.actualizarPlanPorId(req,res))
 .delete((req, res) => planController.eliminarPlanPorId(req, res));
 
-module.exports = router;
+// Rutas para coberturas prácticas
+router.route('/:id/coberturas-practica')
+	.get((req, res) => planController.obtenerCoberturasPracticaPorPlanId(req, res))
+	.post((req, res) => planController.agregarCoberturaPractica(req, res));
+
+router.route('/:id/coberturas-practica/:practicaId')
+	.put((req, res) => planController.actualizarCoberturaPractica(req, res))
+	.delete((req, res) => planController.eliminarCoberturaPractica(req, res));
+
+export default router;

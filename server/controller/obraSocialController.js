@@ -1,0 +1,54 @@
+const ObraSocialService = require('../service/obraSocialService');
+
+class obraSocialController {
+
+    constructor({
+        obraSocialService = ObraSocialService.instance()
+    } = {}) {
+        this.obraSocialService = obraSocialService;
+    }
+
+    obtenerObraSocial(req, res) {
+        return this.obraSocialService.obtenerObrasSociales(req.params.id)
+            .then(os => res.status(200).json(os));
+    }
+
+    obtenerObraSocialPorId(req, res) {
+        return this.obraSocialService.obtenerObraSocialPorId(req.params.id)
+            .then(os => res.status(200).json(os));
+    }
+
+    crearObraSocial(req, res) {
+        return this.obraSocialService.crearObraSocial(req.body)
+            .then(os => res.status(200).json({
+            message: `Obra Social con ese id (${os.id}) creada correctamente`,
+            data: os
+        }));
+}
+
+    actualizarObraSocialPorId(req, res) {
+        return this.obraSocialService.actualizarObraSocialPorId(req.params.id, req.body)
+            .then(os => res.status(200).json({
+          message:
+            `Obra Social con nombre ${os.nombre} actualizada correctamente`,
+            data: os
+        }));
+}
+
+    eliminarObraSocialPorId(req, res)
+    { 
+        return this.obraSocialService.eliminarObraSocialPorId(req.params.id)
+            .then(os => res.status(200).json({
+            message: `Obra Social: ${os.nombre} eliminada correctamente`,
+            data: os
+        }));
+    }
+
+    static instance() {
+    this._instance ||= new this();
+
+    return this._instance;
+    }
+}
+
+module.exports = obraSocialController;

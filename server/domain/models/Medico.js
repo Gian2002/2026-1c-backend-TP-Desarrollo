@@ -1,0 +1,44 @@
+import { Especialidad } from './Especialidad.js';
+import { Practica } from './Practica.js';
+import { Sede } from './Sede.js';
+import { DisponibilidadHoraria } from './DisponibilidadHoraria.js';
+
+export class Medico {
+  /**
+   * @param {string} id
+   * @param {Usuario} usuario
+   * @param {string} matricula
+   * @param {string} nombre
+   * @param {Especialidad[]} especialidades
+   * @param {Practica[]} practicas
+   * @param {Sede[]} sedes
+   * @param {DisponibilidadHoraria[]} disponibilidades
+   */
+  constructor(id, usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
+    /** @type {string} */
+    this.#id = id;
+    /** @type {Usuario} */
+    this.#usuario = usuario;
+    /** @type {string} */
+    this.#matricula = matricula;
+    /** @type {string} */
+    this.#nombre = nombre;
+    /** @type {Especialidad[]} */
+    this.#especialidades = especialidades;
+    /** @type {Practica[]} */
+    this.#practicas = practicas;
+    /** @type {Sede[]} */
+    this.#sedes = sedes;
+    /** @type {DisponibilidadHoraria[]} */
+    this.#disponibilidades = disponibilidades;
+  }
+
+  /**
+   * @param {DisponibilidadHoraria} disponibilidad
+   * @returns {void}
+   */
+
+  definirDisponibilidad(disponibilidad) {
+    
+  }
+}

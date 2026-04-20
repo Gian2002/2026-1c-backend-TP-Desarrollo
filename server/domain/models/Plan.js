@@ -1,3 +1,4 @@
+import planErrors from '../../errors/planErrors.js';
 import CoberturaEspecialidad from './CoberturaEspecialidad.js';
 import CoberturaPractica from './CoberturaPractica.js';
 
@@ -36,6 +37,44 @@ class Plan {
    * @returns {string} NivelCobertura
    */
   obtenerCoberturaP(practica) {}
+
+  toJSON() {
+    return {
+      id: this.#id,
+      nombre: this.#nombre,
+      coberturasEspecialidad: this.#coberturasEspecialidad,
+      coberturasPractica: this.#coberturasPractica
+    };
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  get nombre() {
+    return this.#nombre;
+  }
+
+  set nombre(nombre) {
+    this.#nombre = nombre;
+  }
+
+  get coberturasEspecialidad() {
+    return this.#coberturasEspecialidad;
+  }
+
+  set coberturasEspecialidad(coberturasEspecialidad) {
+    this.#coberturasEspecialidad = coberturasEspecialidad;
+  }
+
+  get coberturasPractica() {
+    return this.#coberturasPractica;
+  }
+
+  set coberturasPractica(coberturasPractica) {
+    this.#coberturasPractica = coberturasPractica;
+  }
+  
 }
 
 export default Plan;

@@ -12,7 +12,7 @@ class Paciente {
   #obraSocial;
   #plan;
   #historialEstados;
-
+  
   /**
    * @param {string} id
    * @param {Usuario} usuario
@@ -34,6 +34,27 @@ class Paciente {
     this.#plan = plan;
     this.#usuario = usuario;
     this.#historialEstados = historialEstados;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      usuario: this.#usuario,
+      nombre: this.#nombre,
+      dni: this.#dni,
+      fechaNacimiento: this.#fechaNacimiento,
+      obraSocial: this.#obraSocial,
+      plan: this.#plan,
+      historialEstados: this.#historialEstados
+    };
+  }
+
+  get id() {
+    return this.#id;
+  }
+ // no se si se usa
+  get dni() {
+    return this.#dni; 
   }
 }
 

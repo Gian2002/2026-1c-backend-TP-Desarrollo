@@ -1,6 +1,11 @@
-import { Plan } from './Plan.js';
+const { Plan } = require('./Plan');
 
-export class ObraSocial {
+class ObraSocial {
+  
+  #id;
+  #nombre;
+  #planes;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -15,3 +20,6 @@ export class ObraSocial {
     this.#planes = planes;
   }
 }
+
+module.exports = ObraSocial;
+module.exports.ObraSocial = ObraSocial;

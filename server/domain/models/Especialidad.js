@@ -1,4 +1,10 @@
-export class Especialidad {
+class Especialidad {
+  
+  #id;
+  #nombre;
+  #duracionTurnoEnMins;
+  #costoConsulta;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -16,3 +22,6 @@ export class Especialidad {
     this.#costoConsulta = costoConsulta;
   }
 }
+
+module.exports = Especialidad;
+module.exports.Especialidad = Especialidad;

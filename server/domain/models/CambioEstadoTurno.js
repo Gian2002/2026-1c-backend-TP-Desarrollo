@@ -1,7 +1,14 @@
-import { Turno } from './Turno.js';
-import { Usuario } from './Usuario.js';
+const { Turno } = require('./Turno');
+const { Usuario } = require('./Usuario');
 
-export class CambioEstadoTurno {
+class CambioEstadoTurno {
+  
+  #fechaHoraIngreso;
+  #estado;
+  #turno;
+  #usuario;
+  #motivo;
+
   /**
    * @param {Date} fechaHoraIngreso
    * @param {string} estado - EstadoTurno enum value
@@ -23,3 +30,6 @@ export class CambioEstadoTurno {
   }
 
 }
+
+module.exports = CambioEstadoTurno;
+module.exports.CambioEstadoTurno = CambioEstadoTurno;

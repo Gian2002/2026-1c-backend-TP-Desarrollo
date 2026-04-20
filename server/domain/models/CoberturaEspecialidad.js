@@ -1,6 +1,10 @@
-import { Especialidad } from './Especialidad.js';
+const { Especialidad } = require('./Especialidad');
 
-export class CoberturaEspecialidad {
+class CoberturaEspecialidad {
+  
+  #especialidad;
+  #nivel;
+
   /**
    * @param {Especialidad} especialidad
    * @param {string} nivel - NivelCobertura enum value
@@ -12,3 +16,6 @@ export class CoberturaEspecialidad {
     this.#nivel = nivel;
   }
 }
+
+module.exports = CoberturaEspecialidad;
+module.exports.CoberturaEspecialidad = CoberturaEspecialidad;

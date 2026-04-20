@@ -1,6 +1,11 @@
-import { DiaSemana } from '../enums/Enums.js';
+const { DiaSemana } = require('../enums/Enums');
 
-export class DisponibilidadHoraria {
+class DisponibilidadHoraria {
+  
+  #diaSemana;
+  #horaDesde;
+  #horaHasta;
+
   /**
    * @param {string} diaSemana - DiaSemana enum value
    * @param {string} horaDesde
@@ -15,3 +20,6 @@ export class DisponibilidadHoraria {
     this.#horaHasta = horaHasta;
   }
 }
+
+module.exports = DisponibilidadHoraria;
+module.exports.DisponibilidadHoraria = DisponibilidadHoraria;

@@ -1,4 +1,11 @@
-export class Practica {
+class Practica {
+  
+  #id;
+  #codigo;
+  #nombre;
+  #duracionTurnoEnMins;
+  #costo;
+
   /**
    * @param {string} id
    * @param {string} codigo
@@ -19,3 +26,6 @@ export class Practica {
     this.#costo = costo;
   }
 }
+
+module.exports = Practica;
+module.exports.Practica = Practica;

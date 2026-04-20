@@ -1,18 +1,18 @@
 const PracticaRepository = require('../repositories/PracticaRepository');
 
 const {
-  ErrorPracticaCamposFaltantes,
-  ErrorPracticaYaExiste,
-  ErrorPracticaNoEncontradaCodigo,
-  ErrorPracticaNoEncontradaId
+    ErrorPracticaCamposFaltantes,
+    ErrorPracticaYaExiste,
+    ErrorPracticaNoEncontradaCodigo,
+    ErrorPracticaNoEncontradaId
 } = require('../errors/practicaErrors');
 
 class PracticaService {
-  constructor({
-    practicaRepository = new PracticaRepository()
-  } = {}) {
-    this.practicaRepository = practicaRepository;
-  }
+    constructor({
+        practicaRepository = new PracticaRepository()
+    } = {}) {
+        this.practicaRepository = practicaRepository;
+    }
 
     obtenerPracticas() {
         return this.practicaRepository.obtenerTodos();
@@ -20,42 +20,42 @@ class PracticaService {
 
     obtenerPracticaPorId(id) {
         return this.practicaRepository.buscarPorId(id)
-        .then(practica => this.validarExistenciaId(id, practica));
+            .then(practica => this.validarExistenciaId(id, practica));
     }
 
     obtenerPracticaPorCodigo(codigo) {
-         return this.practicaRepository.buscarPorCodigo(codigo)
-        .then(practica => this.validarExistenciaCodigo(codigo, practica));
+        return this.practicaRepository.buscarPorCodigo(codigo)
+            .then(practica => this.validarExistenciaCodigo(codigo, practica));
     }
 
     crearPractica(practica) {
 
-    if (
-        !practica ||
-        !practica.codigo ||
-        !practica.nombre ||
-        practica.duracionTurnoEnMins == null ||
-        practica.costo == null
-    ) {
-        return Promise.reject(new Error("Faltan campos obligatorios en la práctica"));
-    }
-
-    return this.practicaRepository.buscarPorCodigo(practica.codigo)
-        .then(existente => {
-        if (existente) {
-            throw new Error(`Ya existe una práctica con código ${practica.codigo}`);
+        if (
+            !practica ||
+            !practica.codigo ||
+            !practica.nombre ||
+            practica.duracionTurnoEnMins == null ||
+            practica.costo == null
+        ) {
+            return Promise.reject(new Error("Faltan campos obligatorios en la práctica"));
         }
 
-        return this.practicaRepository.crear(practica);
-        });
+        return this.practicaRepository.buscarPorCodigo(practica.codigo)
+            .then(existente => {
+                if (existente) {
+                    throw new Error(`Ya existe una práctica con código ${practica.codigo}`);
+                }
+
+                return this.practicaRepository.crear(practica);
+            });
     }
 
     eliminarPracticaPorId(id) {
         return this.practicaRepository.buscarPorId(id).then((practica) => {
-        this.validarExistenciaId(id, practica);
-        return this.practicaRepository.eliminarPorId(practica.id);
-    });
-    }  
+            this.validarExistenciaId(id, practica);
+            return this.practicaRepository.eliminarPorId(practica.id);
+        });
+    }
 
     actualizarPracticaPorId(id, practica) {
         return this.practicaRepository.actualizarPorId(id, practica)
@@ -69,7 +69,7 @@ class PracticaService {
         return practica;
     }
 
-      validarExistenciaCodigo(codigo, practica) {
+    validarExistenciaCodigo(codigo, practica) {
         if (!practica) {
             throw new ErrorPracticaNoEncontradaCodigo(codigo);
         }
@@ -77,10 +77,10 @@ class PracticaService {
     }
 
     static instance() {
-    this._instance ||= new this();
-    return this._instance;
+        this._instance ||= new this();
+        return this._instance;
     }
-    
+
 }
 
 module.exports = PracticaService;

@@ -1,4 +1,9 @@
-export class Sede {
+class Sede {
+  
+  #id;
+  #nombre;
+  #direccion;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -13,3 +18,6 @@ export class Sede {
     this.#direccion = direccion;
   }
 }
+
+module.exports = Sede;
+module.exports.Sede = Sede;

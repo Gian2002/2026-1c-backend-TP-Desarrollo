@@ -27,32 +27,32 @@ class PracticaController {
     crearPractica(req, res) {
         return this.practicaService.crearPractica(req.body)
             .then(practica => res.status(200).json({
-            message: `Practica con codigo ${practica.codigo} creada correctamente`,
-            data: practica
-        }));
-}
+                message: `Practica con codigo ${practica.codigo} creada correctamente`,
+                data: practica
+            }));
+    }
 
     actualizarPracticaPorId(req, res) {
         return this.practicaService.actualizarPracticaPorId(req.params.id, req.body)
             .then(practica => res.status(200).json({
-          message: 
-            `Practica con on codigo ${practica.codigo} actualizada correctamente`,
-            data: practica
-        }));
-}
+                message:
+                    `Practica con on codigo ${practica.codigo} actualizada correctamente`,
+                data: practica
+            }));
+    }
 
-    eliminarPracticaPorId(req, res)
-    { return this.practicaService.eliminarPracticaPorId(req.params.id)
+    eliminarPracticaPorId(req, res) {
+        return this.practicaService.eliminarPracticaPorId(req.params.id)
             .then(practica => res.status(200).json({
-            message: `Practica con id ${practica.id} eliminada correctamente`,
-            data: practica
-        }));
+                message: `Practica con id ${practica.id} eliminada correctamente`,
+                data: practica
+            }));
     }
 
     static instance() {
-    this._instance ||= new this();
+        this._instance ||= new this();
 
-    return this._instance;
+        return this._instance;
     }
 }
 

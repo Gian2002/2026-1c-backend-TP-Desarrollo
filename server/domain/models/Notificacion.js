@@ -1,6 +1,15 @@
-import { Usuario } from './Usuario.js';
+const { Usuario } = require('./Usuario');
 
-export class Notificacion {
+class Notificacion {
+  #id;
+  #destinatario;
+  #remitente;
+  #mensaje;
+  #fechaHoraCreacion;
+  #fechaHoraLeida;
+  
+  #leida;
+
   /**
    * @param {string} id
    * @param {Usuario} destinatario
@@ -34,3 +43,4 @@ export class Notificacion {
 }
 
 module.exports = Notificacion;
+module.exports.Notificacion = Notificacion;

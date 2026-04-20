@@ -1,7 +1,7 @@
 /**
  * @enum {string}
  */
-export const EstadoTurno = Object.freeze({
+const EstadoTurno = Object.freeze({
   DISPONIBLE: 'DISPONIBLE',
   RESERVADO: 'RESERVADO',
   CONFIRMADO: 'CONFIRMADO',
@@ -13,7 +13,7 @@ export const EstadoTurno = Object.freeze({
 /**
  * @enum {string}
  */
-export const NivelCobertura = Object.freeze({
+const NivelCobertura = Object.freeze({
   TOTAL: 'TOTAL',
   PARCIAL: 'PARCIAL',
   NO_CUBIERTA: 'NO_CUBIERTA',
@@ -22,7 +22,7 @@ export const NivelCobertura = Object.freeze({
 /**
  * @enum {string}
  */
-export const DiaSemana = Object.freeze({
+const DiaSemana = Object.freeze({
   LUNES: 'LUNES',
   MARTES: 'MARTES',
   MIERCOLES: 'MIERCOLES',
@@ -31,3 +31,9 @@ export const DiaSemana = Object.freeze({
   SABADO: 'SABADO',
   DOMINGO: 'DOMINGO',
 });
+
+module.exports = {
+  EstadoTurno,
+  NivelCobertura,
+  DiaSemana,
+};

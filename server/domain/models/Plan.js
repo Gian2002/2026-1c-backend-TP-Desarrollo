@@ -2,6 +2,12 @@ const { CoberturaEspecialidad } = require('./CoberturaEspecialidad');
 const { CoberturaPractica } = require('./CoberturaPractica');
 
 class Plan {
+  
+  #id;
+  #nombre;
+  #coberturasEspecialidad;
+  #coberturasPractica;
+
   /**
    * @param {string} id
    * @param {string} nombre
@@ -33,3 +39,4 @@ class Plan {
 }
 
 module.exports = Plan;
+module.exports.Plan = Plan;

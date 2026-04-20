@@ -1,18 +1,29 @@
-import { Medico } from './Medico.js';
-import { Paciente } from './Paciente.js';
-import { Practica } from './Practica.js';
-import { Sede } from './Sede.js';
-import { CambioEstadoTurno } from './CambioEstadoTurno.js';
+const { Medico } = require('./Medico');
+const { Paciente } = require('./Paciente');
+const { Practica } = require('./Practica');
+const { Sede } = require('./Sede');
+const { CambioEstadoTurno } = require('./CambioEstadoTurno');
 
-export class Turno {
+class Turno {
+  
+  #id;
+  #medico;
+  #paciente;
+  #fechaHora;
+  #practica;
+  #estado;
+  #sede;
+  #historialEstados;
+  #costo;
+
   /**
    * @param {string} id
-   * @param {import('./Medico')} medico
-   * @param {import('./Paciente')} paciente
+   * @param {Medico} medico
+   * @param {Paciente} paciente
    * @param {Date} fechaHora
-   * @param {import('./Practica')} practica
+   * @param {Practica} practica
    * @param {string} estado - EstadoTurno enum value
-   * @param {import('./Sede')} sede
+   * @param {Sede} sede
    * @param {number} costo
    */
   constructor(id, medico, paciente, fechaHora, practica, estado, sede, costo) {
@@ -44,3 +55,6 @@ export class Turno {
    */
   actualizarEstado(nuevoEstado, quien, motivo) {}
 }
+
+module.exports = Turno;
+module.exports.Turno = Turno;

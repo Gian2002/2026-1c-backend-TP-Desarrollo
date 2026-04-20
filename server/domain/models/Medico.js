@@ -1,9 +1,19 @@
-import { Especialidad } from './Especialidad.js';
-import { Practica } from './Practica.js';
-import { Sede } from './Sede.js';
-import { DisponibilidadHoraria } from './DisponibilidadHoraria.js';
+const { Especialidad } = require('./Especialidad');
+const { Practica } = require('./Practica');
+const { Sede } = require('./Sede');
+const { DisponibilidadHoraria } = require('./DisponibilidadHoraria');
 
-export class Medico {
+class Medico {
+  
+  #id;
+  #usuario;
+  #matricula;
+  #nombre;
+  #especialidades;
+  #practicas;
+  #sedes;
+  #disponibilidades;
+
   /**
    * @param {string} id
    * @param {Usuario} usuario
@@ -38,7 +48,9 @@ export class Medico {
    * @returns {void}
    */
 
-  definirDisponibilidad(disponibilidad) {
-    
-  }
+  definirDisponibilidad(disponibilidad) {}
+  
 }
+
+module.exports = Medico;
+module.exports.Medico = Medico;

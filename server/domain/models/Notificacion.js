@@ -1,17 +1,18 @@
 import Usuario from './Usuario.js';
 
 class Notificacion {
+  
   #id;
   #destinatario;
   #remitente;
   #mensaje;
   #fechaHoraCreacion;
   #fechaHoraLeida;
-  
   #leida;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Usuario} destinatario
    * @param {Usuario} remitente
    * @param {string} mensaje
@@ -19,9 +20,9 @@ class Notificacion {
    * @param {Date|null} fechaHoraLeida
    * @param {boolean} leida
    */
-  constructor(id, destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida = null, leida = false) {
+  constructor(destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida = null, leida = false) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Notificacion.numId);
     /** @type {Usuario} */
     this.#destinatario = destinatario;
     /** @type {Usuario} */
@@ -34,6 +35,8 @@ class Notificacion {
     this.#fechaHoraLeida = fechaHoraLeida;
     /** @type {boolean} */
     this.#leida = leida;
+
+    Notificacion.numId++;
   }
 
   /**

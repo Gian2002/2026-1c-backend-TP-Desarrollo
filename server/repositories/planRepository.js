@@ -9,42 +9,35 @@ class PlanRepository {
     constructor() {
         this.planes = [
             new Plan(
-                10,
                 'Básico',
                 [],
                 [
                     new CoberturaPractica(
-                        new Practica(10, 'LAB-SANG', 'Extracción para análisis de sangre', 15, 12000),
+                        new Practica('LAB-SANG', 'Extracción para análisis de sangre', 15, 12000),
                         NivelCobertura.TOTAL
                     ),
                     new CoberturaPractica(
-                        new Practica(11, 'OFT-CONTROL', 'Control oftalmológico', 25, 10000),
+                        new Practica('OFT-CONTROL', 'Control oftalmológico', 25, 10000),
                         NivelCobertura.PARCIAL
                     )
                 ]
             ),
-            new Plan(11, 'Premium', [], [])
+            new Plan('Premium', [], [])
         ];
-        this.nextId = 1;
     }
 
     obtenerTodos() {
         return new Promise((resolve, reject) => {
             asincronico(() => {
                 resolve(this.planes);
-    });
-    });}
+            });
+        });
+    }
 
     crear(plan) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                
-                const nuevoPlan = {
-                    id: this.nextId++,
-                    nombre: plan.nombre,
-                    coberturasEspecialidad: plan.coberturasEspecialidad,
-                    coberturasPractica: plan.coberturasPractica
-                };             
+                const nuevoPlan = new Plan(plan.nombre, plan.coberturasEspecialidad, plan.coberturasPractica);
                 this.planes.push(nuevoPlan);
                 resolve(nuevoPlan);
             });
@@ -84,7 +77,7 @@ class PlanRepository {
                     resolve(plan);
                 });
             });
-        });    
+        });
     }
 
     eliminarPorId(id) {
@@ -92,20 +85,20 @@ class PlanRepository {
             asincronico(() => {
 
                 const eliminado = this.planes.find(
-                p => String(p.id) === String(id)
+                    p => String(p.id) === String(id)
                 );
 
                 this.planes = this.planes.filter(
-                p => String(p.id) !== String(id)
+                    p => String(p.id) !== String(id)
                 );
 
                 resolve(eliminado);
             });
         });
-    }   
+    }
 
     // Logica para coberturas prácticas
-    
+
     obtenerCoberturasPractica(id) {
         return new Promise((resolve) => {
             asincronico(() => {
@@ -184,7 +177,7 @@ class PlanRepository {
 
 //MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
-  setTimeout(callback, 500);
-  }
+    setTimeout(callback, 500);
+}
 
 export default PlanRepository;

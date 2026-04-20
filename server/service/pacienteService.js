@@ -26,7 +26,7 @@ class PacienteService {
     crearPaciente(paciente) {
 
         if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento) {
-            return Promise.reject(new ErrorPacienteCamposFaltantes(paciente));
+            throw new ErrorPacienteCamposFaltantes(paciente);
         }
 
         return this.pacientesRepository.buscarPorDni(paciente.dni)

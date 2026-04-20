@@ -3,10 +3,9 @@ import Sede from '../domain/models/Sede.js';
 class SedeRepository {
     constructor() {
         this.sedes = [
-            { id: '10', nombre: 'Sede Centro', direccion: 'Av. Siempreviva 123' },
-            { id: '11', nombre: 'Sede Norte', direccion: 'Calle Falsa 456' }
+            new Sede('Sede Centro', 'Av. Siempreviva 123'),
+            new Sede('Sede Norte', 'Calle Falsa 456')
         ];
-        this.nextId = 1;
     }
 
     obtenerTodos() {
@@ -20,11 +19,7 @@ class SedeRepository {
     crear(sede) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevaSede = {
-                    id: this.nextId++,
-                    nombre: sede.nombre,
-                    direccion: sede.direccion
-                };
+                const nuevaSede = new Sede(sede.nombre, sede.direccion);
                 this.sedes.push(nuevaSede);
                 resolve(nuevaSede);
             });

@@ -25,7 +25,7 @@ class SedeService {
 
     crearSede(sede) {
         if (!sede || !sede.nombre || !sede.direccion) {
-            return Promise.reject(new ErrorSedeCamposFaltantes(sede));
+            throw new ErrorSedeCamposFaltantes(sede);
         }
 
         return this.sedeRepository.obtenerTodos()

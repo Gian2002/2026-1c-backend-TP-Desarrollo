@@ -2,11 +2,10 @@ import Paciente from '../domain/models/Paciente.js';
 
 class PacientesRepository {
   constructor() {
-    this.pacientes = [new Paciente(13, null, "Leo Messi", "35123456", new Date("1995-04-12"),
-      null, null),
-    new Paciente(14, null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"),
-      null, null),];
-    this.nextId = 1;
+    this.pacientes = [
+      new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
+      new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, [])
+    ];
   }
 
   obtenerTodos() {
@@ -14,92 +13,84 @@ class PacientesRepository {
       asincronico(() => {
         resolve(this.pacientes);
       });
-  });}
+    });
+  }
 
   crear(paciente) {
     return new Promise((resolve, reject) => {
       asincronico(() => {
-                
-        const nuevoPaciente = {
-            id: this.nextId++,
-            usuario: paciente.usuario,
-            nombre: paciente.nombre,
-            dni: paciente.dni,
-            fechaNacimiento: paciente.fechaNacimiento,
-            obraSocial: paciente.obraSocial,
-            plan: paciente.plan
-            };
-          this.pacientes.push(nuevoPaciente);
-          resolve(nuevoPaciente);
+        const nuevoPaciente = new Paciente(paciente.usuario, paciente.nombre, paciente.dni, paciente.fechaNacimiento, paciente.obraSocial, paciente.plan, []);
+        this.pacientes.push(nuevoPaciente);
+        resolve(nuevoPaciente);
       });
-  });
+    });
   }
-    
+
   buscarPorId(id) {
-      return new Promise((resolve, reject) => {
-          asincronico(() => {
-              resolve(this.pacientes.find(p => String(p.id) === String(id)) ?? null);
-          });
+    return new Promise((resolve, reject) => {
+      asincronico(() => {
+        resolve(this.pacientes.find(p => String(p.id) === String(id)) ?? null);
       });
+    });
   }
 
   buscarPorDni(dni) {
-      return new Promise((resolve, reject) => {
-          asincronico(() => {
-              resolve(this.pacientes.find(p => p.dni === dni) ?? null);
-          });
+    return new Promise((resolve, reject) => {
+      asincronico(() => {
+        resolve(this.pacientes.find(p => p.dni === dni) ?? null);
       });
+    });
   }
 
   actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-  asincronico(() => {
+    return new Promise((resolve) => {
+      asincronico(() => {
 
-    this.buscarPorId(id).then(paciente => {
+        this.buscarPorId(id).then(paciente => {
 
-      if (!paciente || !datos) {
-        return resolve(null);
-      }
+          if (!paciente || !datos) {
+            return resolve(null);
+          }
 
-      if (datos.nombre) paciente.nombre = datos.nombre;
-      if (datos.usuario) paciente.usuario = datos.usuario;
-      if (datos.dni) paciente.dni = datos.dni;
-      if (datos.fechaNacimiento) paciente.fechaNacimiento = datos.fechaNacimiento;
-      if (datos.obraSocial) paciente.obraSocial = datos.obraSocial;
-      if (datos.plan) paciente.plan = datos.plan;
+          if (datos.nombre) paciente.nombre = datos.nombre;
+          if (datos.usuario) paciente.usuario = datos.usuario;
+          if (datos.dni) paciente.dni = datos.dni;
+          if (datos.fechaNacimiento) paciente.fechaNacimiento = datos.fechaNacimiento;
+          if (datos.obraSocial) paciente.obraSocial = datos.obraSocial;
+          if (datos.plan) paciente.plan = datos.plan;
 
-      resolve(paciente);
-    });
+          resolve(paciente);
+        });
 
-  });
-  });
-  
-}
-    /*
-    #validarPaciente(paciente) {
-        if(!(paciente instanceof Paciente)) {
-            throw new UnprocessableEntityError("El paciente es inválido");
-        }
-    } 
-    */ 
-
-eliminarPorDni(dni) {
-  return new Promise((resolve) => {
-    asincronico(() => {
-      this.buscarPorDni(dni).then((pacienteAEliminar) => {
-
-        if (!pacienteAEliminar) {
-          return resolve(null);
-        }
-
-        const index = this.pacientes.findIndex(p => String(p.dni) === String(dni));
-        const eliminado = this.pacientes.splice(index, 1)[0];
-
-        resolve(eliminado);
       });
     });
-  });
-}
+
+  }
+  /*
+  #validarPaciente(paciente) {
+      if(!(paciente instanceof Paciente)) {
+          throw new UnprocessableEntityError("El paciente es inválido");
+      }
+  } 
+  */
+
+  eliminarPorDni(dni) {
+    return new Promise((resolve) => {
+      asincronico(() => {
+        this.buscarPorDni(dni).then((pacienteAEliminar) => {
+
+          if (!pacienteAEliminar) {
+            return resolve(null);
+          }
+
+          const index = this.pacientes.findIndex(p => String(p.dni) === String(dni));
+          const eliminado = this.pacientes.splice(index, 1)[0];
+
+          resolve(eliminado);
+        });
+      });
+    });
+  }
   /*
      * @param {string} id
      * @param {Usuario} usuario
@@ -113,18 +104,7 @@ eliminarPorDni(dni) {
   crear(paciente) {
     return new Promise((resolve, reject) => {
       asincronico(() => {
-
-
-
-        const nuevoPaciente = {
-          id: this.nextId++,
-          usuario: paciente.usuario,
-          nombre: paciente.nombre,
-          dni: paciente.dni,
-          fechaNacimiento: paciente.fechaNacimiento,
-          obraSocial: paciente.obraSocial,
-          plan: paciente.plan
-        };
+        const nuevoPaciente = new Paciente(paciente.usuario, paciente.nombre, paciente.dni, paciente.fechaNacimiento, paciente.obraSocial, paciente.plan, []);
         this.pacientes.push(nuevoPaciente);
         resolve(nuevoPaciente);
       });
@@ -209,9 +189,9 @@ eliminarPorDni(dni) {
           p => String(p.id) !== String(id)
         );
 
-      resolve(eliminado);
+        resolve(eliminado);
+      });
     });
-  });
   }
 }
 //MOCK PARA PRUEBAS INICIALES :)

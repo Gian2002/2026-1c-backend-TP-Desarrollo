@@ -14,8 +14,9 @@ class Medico {
   #sedes;
   #disponibilidades;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Usuario} usuario
    * @param {string} matricula
    * @param {string} nombre
@@ -24,9 +25,9 @@ class Medico {
    * @param {Sede[]} sedes
    * @param {DisponibilidadHoraria[]} disponibilidades
    */
-  constructor(id, usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
+  constructor(usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Medico.numId);
     /** @type {Usuario} */
     this.#usuario = usuario;
     /** @type {string} */
@@ -41,6 +42,8 @@ class Medico {
     this.#sedes = sedes;
     /** @type {DisponibilidadHoraria[]} */
     this.#disponibilidades = disponibilidades;
+
+    Medico.numId++;
   }
 
   /**

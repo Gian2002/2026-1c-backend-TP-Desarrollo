@@ -22,7 +22,7 @@ class MedicoService {
 
   crearMedico(medico){
     if(!medico || !medico.id || !medico.usuario || !medico.matricula || !medico.nombre){
-      return Promise.reject(new ErrorMedicoCamposFaltantes(medico))
+      throw new ErrorMedicoCamposFaltantes(medico);
     }
 
     return this.medicosRepository.buscarPorMatricula(medico.matricula)

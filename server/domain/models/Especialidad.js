@@ -5,21 +5,25 @@ class Especialidad {
   #duracionTurnoEnMins;
   #costoConsulta;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {string} nombre
    * @param {number} duracionTurnoEnMins
    * @param {number} costoConsulta
    */
-  constructor(id, nombre, duracionTurnoEnMins, costoConsulta) {
+  constructor(nombre, duracionTurnoEnMins, costoConsulta) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Especialidad.numId);
     /** @type {string} */
     this.#nombre = nombre;
     /** @type {number} */
     this.#duracionTurnoEnMins = duracionTurnoEnMins;
     /** @type {number} */
     this.#costoConsulta = costoConsulta;
+
+    Especialidad.numId++;
+
   }
 }
 

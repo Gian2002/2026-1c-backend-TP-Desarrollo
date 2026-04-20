@@ -2,22 +2,10 @@ import Practica from '../domain/models/Practica.js';
 
 class PracticaRepository {
     constructor() {
-        this.practicas = [{
-            "id": "10",
-            "codigo": "LAB-SANG",
-            "nombre": "Extracción para análisis de sangre",
-            "duracionTurnoEnMins": 15,
-            "costo": 12000
-        },
-
-        {
-            "id": "11",
-            "codigo": "OFT-CONTROL",
-            "nombre": "Control oftalmológico",
-            "duracionTurnoEnMins": 25,
-            "costo": 10000
-        }];
-        this.nextId = 1;
+        this.practicas = [
+            new Practica("LAB-SANG", "Extracción para análisis de sangre", 15, 12000),
+            new Practica("OFT-CONTROL", "Control oftalmológico", 25, 10000)
+        ];
     }
 
     obtenerTodos() {
@@ -31,14 +19,7 @@ class PracticaRepository {
     crear(practica) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-
-                const nuevaPractica = {
-                    id: this.nextId++,
-                    codigo: practica.codigo,
-                    nombre: practica.nombre,
-                    duracionTurnoEnMins: practica.duracionTurnoEnMins,
-                    costo: practica.costo
-                };
+                const nuevaPractica = new Practica(practica.codigo, practica.nombre, practica.duracionTurnoEnMins, practica.costo);
                 this.practicas.push(nuevaPractica);
                 resolve(nuevaPractica);
             });

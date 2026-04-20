@@ -3,10 +3,9 @@ import Especialidad from '../domain/models/Especialidad.js';
 class EspecialidadRepository {
     constructor() {
         this.especialidades = [
-            { id: '10', nombre: 'Cardiologia', duracionTurnoEnMins: 20, costoConsulta: 25000 },
-            { id: '11', nombre: 'Pediatria', duracionTurnoEnMins: 25, costoConsulta: 20000 }
+            new Especialidad('Cardiologia', 20, 25000),
+            new Especialidad('Pediatria', 25, 20000)
         ];
-        this.nextId = 1;
     }
 
     obtenerTodos() {
@@ -20,12 +19,7 @@ class EspecialidadRepository {
     crear(especialidad) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevaEspecialidad = {
-                    id: this.nextId++,
-                    nombre: especialidad.nombre,
-                    duracionTurnoEnMins: especialidad.duracionTurnoEnMins,
-                    costoConsulta: especialidad.costoConsulta
-                };
+                const nuevaEspecialidad = new Especialidad(especialidad.nombre, especialidad.duracionTurnoEnMins, especialidad.costoConsulta);
                 this.especialidades.push(nuevaEspecialidad);
                 resolve(nuevaEspecialidad);
             });

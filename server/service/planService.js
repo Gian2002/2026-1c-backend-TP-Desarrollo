@@ -9,7 +9,6 @@ import {
 } from '../errors/planErrors.js';
 
 
-
 class PlanService {
   constructor({
     planRepository = new PlanRepository()

@@ -35,16 +35,16 @@ class PracticaService {
             !practica ||
             !practica.codigo ||
             !practica.nombre ||
-            practica.duracionTurnoEnMins == null ||
-            practica.costo == null
+            practica.duracionTurnoEnMins === null ||
+            practica.costo === null
         ) {
-            return Promise.reject(new Error("Faltan campos obligatorios en la práctica"));
+            throw new ErrorPracticaCamposFaltantes(practica);
         }
 
         return this.practicaRepository.buscarPorCodigo(practica.codigo)
             .then(existente => {
                 if (existente) {
-                    throw new Error(`Ya existe una práctica con código ${practica.codigo}`);
+                    throw new ErrorPracticaYaExiste(practica.codigo);
                 }
 
                 return this.practicaRepository.crear(practica);

@@ -2,9 +2,10 @@ import Medico from '../domain/models/Medico.js';
 
 class MedicosRepository {
     constructor() {
-        this.medicos = [new Medico(15, null, 12345, "Dr.House", null, null, null, null),
-        new Medico(16, null, 12346, "Dr.Gray", null, null, null, null)];
-        this.nextId = 1;
+        this.medicos = [
+            new Medico(null, "12345", "Dr.House", null, null, null, null),
+            new Medico(null, "12346", "Dr.Gray", null, null, null, null)
+        ];
     }
 
     obtenerTodos() {
@@ -18,17 +19,7 @@ class MedicosRepository {
     crear(medico) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-
-                const nuevoMedico = {
-                    id: this.nextId++,
-                    usuario: medico.usuario,
-                    matricula: medico.matricula,
-                    nombre: medico.nombre,
-                    especialidades: medico.especialidades,
-                    practicas: medico.practicas,
-                    sedes: medico.sedes,
-                    disponibilidades: medico.disponibilidades
-                };
+                const nuevoMedico = new Medico(medico.usuario, medico.matricula, medico.nombre, medico.especialidades, medico.practicas, medico.sedes, medico.disponibilidades);
                 this.medicos.push(nuevoMedico);
                 resolve(nuevoMedico);
             });
@@ -46,7 +37,7 @@ class MedicosRepository {
     buscarPorMatricula(matricula) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                resolve(this.medicos.find(m => String(m.matricula) === String(matricula)) ?? null);
+                resolve(this.medicos.find(m => m.matricula === matricula) ?? null);
             });
         });
     }

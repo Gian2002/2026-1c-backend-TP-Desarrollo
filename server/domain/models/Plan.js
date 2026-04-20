@@ -9,21 +9,24 @@ class Plan {
   #coberturasEspecialidad;
   #coberturasPractica;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {string} nombre
    * @param {CoberturaEspecialidad[]} coberturasEspecialidad
    * @param {CoberturaPractica[]} coberturasPractica
    */
-  constructor(id, nombre, coberturasEspecialidad = [], coberturasPractica = []) {
+  constructor(nombre, coberturasEspecialidad = [], coberturasPractica = []) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Plan.numId);
     /** @type {string} */
     this.#nombre = nombre;
     /** @type {CoberturaEspecialidad[]} */
     this.#coberturasEspecialidad = coberturasEspecialidad;
     /** @type {CoberturaPractica[]} */
     this.#coberturasPractica = coberturasPractica;
+
+    Plan.numId++;
   }
 
   /**

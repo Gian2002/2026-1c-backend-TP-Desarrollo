@@ -22,6 +22,7 @@ class CoberturaPractica {
       nivel: this.#nivel
     };
   }
+  
   get practica() {
     return this.#practica;
   }

@@ -27,7 +27,7 @@ class obraSocialService {
     crearObraSocial(obraSocial) {
 
         if (!obraSocial || !obraSocial.nombre || !obraSocial.planes) {
-            return Promise.reject(new ErrorObraSocialCamposFaltantes(obraSocial));
+            throw new ErrorObraSocialCamposFaltantes(obraSocial);
         }
 
         return this.obraSocialRepository.buscarPorId(obraSocial.id)

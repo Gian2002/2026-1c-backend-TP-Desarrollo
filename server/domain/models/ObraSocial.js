@@ -6,18 +6,21 @@ class ObraSocial {
   #nombre;
   #planes;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {string} nombre
    * @param {Plan[]} planes
    */
-  constructor(id, nombre, planes = []) {
+  constructor(nombre, planes = []) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(ObraSocial.numId);
     /** @type {string} */
     this.#nombre = nombre;
     /** @type {Plan[]} */
     this.#planes = planes;
+
+    ObraSocial.numId++;
   }
 }
 

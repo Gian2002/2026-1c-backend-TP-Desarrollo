@@ -16,8 +16,9 @@ class Turno {
   #historialEstados;
   #costo;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Medico} medico
    * @param {Paciente} paciente
    * @param {Date} fechaHora
@@ -26,9 +27,9 @@ class Turno {
    * @param {Sede} sede
    * @param {number} costo
    */
-  constructor(id, medico, paciente, fechaHora, practica, estado, sede, costo) {
+  constructor(medico, paciente, fechaHora, practica, estado, sede, costo) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Turno.numId);
     /** @type {Medico} */
     this.#medico = medico;
     /** @type {Paciente} */
@@ -45,6 +46,8 @@ class Turno {
     this.#historialEstados = [];
     /** @type {number} */
     this.#costo = costo;
+
+    Turno.numId++;
   }
 
   /**

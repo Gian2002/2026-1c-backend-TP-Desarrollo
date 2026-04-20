@@ -31,10 +31,10 @@ class EspecialidadService {
         if (
             !especialidad ||
             !especialidad.nombre ||
-            especialidad.duracionTurnoEnMins == null ||
-            especialidad.costoConsulta == null
+            especialidad.duracionTurnoEnMins === null ||
+            especialidad.costoConsulta === null
         ) {
-            return Promise.reject(new ErrorEspecialidadCamposFaltantes(especialidad));
+            throw new ErrorEspecialidadCamposFaltantes(especialidad);
         }
 
         return this.especialidadRepository.buscarPorNombre(especialidad.nombre)

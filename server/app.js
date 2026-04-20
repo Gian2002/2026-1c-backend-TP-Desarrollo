@@ -8,15 +8,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
-app.get("/v1/healthcheck", (req, res) => {
-  res.json({
-    status: "ok",
-  });
-});
-
 app.use(router);
-
 app.use(errorHandler);
 app.use(pageNotFoundHandler);
 

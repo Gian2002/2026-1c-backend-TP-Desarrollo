@@ -1,4 +1,5 @@
 import express from 'express';
+import healthcheckRouter from './healthcheckRouter.js';
 import pacienteRouter from './pacienteRouter.js';
 import obraSocialRouter from './obraSocialRouter.js';
 import practicaRouter from './practicaRouter.js';
@@ -8,6 +9,7 @@ import medicoRouter from './medicoRouter.js';
 
 const router = express.Router();
 
+router.use('/healthcheck', healthcheckRouter);
 router.use('/pacientes', pacienteRouter);
 router.use('/obrasSociales', obraSocialRouter);
 router.use('/practicas', practicaRouter)

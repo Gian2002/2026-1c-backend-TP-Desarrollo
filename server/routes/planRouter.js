@@ -23,4 +23,12 @@ router.route('/:id/coberturas-practica/:practicaId')
 	.put((req, res) => planController.actualizarCoberturaPractica(req, res))
 	.delete((req, res) => planController.eliminarCoberturaPractica(req, res));
 
+// Rutas para coberturas especialidad
+router.route('/:id/coberturas-especialidad')
+	.get((req, res) => planController.obtenerCoberturasEspecialidadPorPlanId(req, res))
+	.post((req, res) => planController.agregarCoberturaEspecialidad(req, res));
+
+router.route('/:id/coberturas-especialidad/:especialidadId')
+	.put((req, res) => planController.actualizarCoberturaEspecialidad(req, res))
+	.delete((req, res) => planController.eliminarCoberturaEspecialidad(req, res));
 export default router;

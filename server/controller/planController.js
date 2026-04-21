@@ -78,6 +78,37 @@ class PlanController {
                 data: cobertura
             }));
     }
+
+    // Métodos para coberturas de especialidad
+
+    obtenerCoberturasEspecialidadPorPlanId(req, res) {
+        return this.planService.obtenerCoberturasEspecialidad(req.params.id)
+            .then(coberturas => res.status(200).json(coberturas));
+    }
+
+    agregarCoberturaEspecialidad(req, res) {
+        return this.planService.agregarCoberturaEspecialidad(req.params.id, req.body)
+            .then(plan => res.status(200).json({
+                message: `Cobertura especialidad agregada correctamente al plan ${plan.id}`,
+                data: plan
+            }));
+    }
+
+    actualizarCoberturaEspecialidad(req, res) {
+        return this.planService.actualizarCoberturaEspecialidad(req.params.id, req.params.especialidadId, req.body)
+            .then(cobertura => res.status(200).json({
+                message: `Cobertura especialidad ${req.params.especialidadId} actualizada correctamente en el plan ${req.params.id}`,
+                data: cobertura
+            }));
+    }
+
+    eliminarCoberturaEspecialidad(req, res) {
+        return this.planService.eliminarCoberturaEspecialidad(req.params.id, req.params.especialidadId)
+            .then(cobertura => res.status(200).json({
+                message: `Cobertura especialidad ${req.params.especialidadId} eliminada correctamente del plan ${req.params.id}`,
+                data: cobertura
+            }));
+    }
 }
 
 export default PlanController;

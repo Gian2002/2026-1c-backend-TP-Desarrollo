@@ -21,6 +21,20 @@ class Especialidad {
     /** @type {number} */
     this.#costoConsulta = costoConsulta;
   }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      nombre: this.#nombre,
+      duracionTurnoEnMins: this.#duracionTurnoEnMins,
+      costo: this.#costoConsulta
+    };
+  }
+
+  get id() {
+    return this.#id;
+  }
+
 }
 
 export default Especialidad;

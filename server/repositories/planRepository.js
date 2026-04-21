@@ -2,6 +2,8 @@ import Plan from '../domain/models/Plan.js';
 // Para hardcodear algunos planes 
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 import Practica from '../domain/models/Practica.js';
+import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
+import Especialidad from '../domain/models/Especialidad.js';
 import { NivelCobertura } from '../domain/enums/Enums.js';
 
 class PlanRepository {
@@ -11,7 +13,16 @@ class PlanRepository {
             new Plan(
                 10,
                 'Básico',
-                [],
+                [
+                    new CoberturaEspecialidad(
+                        new Especialidad(10, 'Cardiologia', 20, 25000),
+                        NivelCobertura.TOTAL
+                    ),
+                    new CoberturaEspecialidad(
+                        new Especialidad(11, 'Pediatria', 25, 20000),
+                        NivelCobertura.PARCIAL
+                    )
+                ],
                 [
                     new CoberturaPractica(
                         new Practica(10, 'LAB-SANG', 'Extracción para análisis de sangre', 15, 12000),
@@ -155,7 +166,7 @@ class PlanRepository {
             });
         });
     }
-
+    
     eliminarCoberturaPractica(planId, practicaId) {
         return new Promise((resolve) => {
             asincronico(() => {
@@ -173,6 +184,81 @@ class PlanRepository {
                 }
 
                 plan.coberturasPractica = plan.coberturasPractica.filter(item => String(item?.practica?.id) !== String(practicaId) && String(item?.practica) !== String(practicaId));
+
+                resolve(cobertura);
+            });
+        });
+    }
+
+    // Métodos para coberturas de especialidades
+
+    obtenerCoberturasEspecialidad(id) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(id)) ?? null;
+                resolve(plan ? (plan.coberturasEspecialidad ?? []) : null);
+            });
+        });
+    }
+
+    agregarCoberturaEspecialidad(planId, coberturaEspecialidad) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                plan.coberturasEspecialidad ??= [];
+                plan.coberturasEspecialidad.push(coberturaEspecialidad);
+
+                resolve(plan);
+            });
+        });
+    }
+
+    actualizarCoberturaEspecialidad(planId, especialidadId, datos) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                const coberturas = plan.coberturasEspecialidad ?? [];
+                const cobertura = coberturas.find(item => String(item?.especialidad?.id) === String(especialidadId) || String(item?.especialidad) === String(especialidadId)) ?? null;
+
+                if (!cobertura) {
+                    return resolve(null);
+                }
+
+                if (datos.especialidad !== undefined) cobertura.especialidad = datos.especialidad;
+                if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
+
+                resolve(cobertura);
+            });
+        });
+    }
+
+    eliminarCoberturaEspecialidad(planId, especialidadId) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
+
+                if (!plan) {
+                    return resolve(null);
+                }
+
+                plan.coberturasEspecialidad ??= [];
+                const cobertura = plan.coberturasEspecialidad.find(item => String(item?.especialidad?.id) === String(especialidadId) || String(item?.especialidad) === String(especialidadId)) ?? null;
+
+                if (!cobertura) {
+                    return resolve(null);
+                }
+
+                plan.coberturasEspecialidad = plan.coberturasEspecialidad.filter(item => String(item?.especialidad?.id) !== String(especialidadId) && String(item?.especialidad) !== String(especialidadId));
 
                 resolve(cobertura);
             });

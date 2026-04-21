@@ -3,9 +3,9 @@ import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 
 import {
     PlanError,
-  ErrorPlanCamposFaltantes,
-  ErrorPlanYaExiste,
-  ErrorPlanNoEncontrado
+    ErrorPlanCamposFaltantes,
+    ErrorPlanYaExiste,
+    ErrorPlanNoEncontrado
 } from '../errors/planErrors.js';
 
 
@@ -132,6 +132,74 @@ class PlanService {
             .then(cobertura => {
                 if (!cobertura) {
                     throw new ErrorPlanNoEncontrado(practicaId);
+                }
+
+                return cobertura;
+            });
+    }
+
+    // Métodos para coberturas de especialidades
+
+    obtenerCoberturasEspecialidad(planId) {
+        return this.planRepository.obtenerCoberturasEspecialidad(planId)
+            .then(coberturas => {
+                if (coberturas === null) {
+                    throw new ErrorPlanNoEncontrado(planId);
+                }
+
+                return coberturas;
+            });
+    }  
+
+    agregarCoberturaEspecialidad(planId, coberturaEspecialidad) {
+        if (!coberturaEspecialidad || coberturaEspecialidad.especialidad === undefined || coberturaEspecialidad.nivel === undefined) {
+            return Promise.reject(new ErrorPlanCamposFaltantes(coberturaEspecialidad ?? {}));
+        }
+
+        return this.planRepository.obtenerCoberturasEspecialidad(planId)
+            .then(coberturas => {
+                if (coberturas === null) {
+                    throw new ErrorPlanNoEncontrado(planId);
+                }
+
+                const existe = coberturas.some(item => String(item?.especialidad?.id ?? item?.especialidad) === String(coberturaEspecialidad.especialidad?.id ?? coberturaEspecialidad.especialidad));
+
+                if (existe) {
+                    throw new PlanError(
+                        409,
+                        `Ya existe una cobertura especialidad con id ${coberturaEspecialidad.especialidad?.id ?? coberturaEspecialidad.especialidad} en el plan de id ${planId}.`
+                    );
+                }
+
+                const nuevaCobertura = new CoberturaEspecialidad(coberturaEspecialidad.especialidad, coberturaEspecialidad.nivel);
+                return this.planRepository.agregarCoberturaEspecialidad(planId, nuevaCobertura);
+            });
+    }
+
+    actualizarCoberturaEspecialidad(planId, especialidadId, datos) {
+        const especialidadIdEnBody = datos?.especialidad?.id;
+
+        if (especialidadIdEnBody !== undefined && String(especialidadIdEnBody) !== String(especialidadId)) {
+            return Promise.reject(
+                new PlanError(400, `No se puede cambiar el id de la especialidad.`)
+            );
+        }
+
+        return this.planRepository.actualizarCoberturaEspecialidad(planId, especialidadId, datos)
+            .then(cobertura => {
+                if (!cobertura) {
+                    throw new ErrorPlanNoEncontrado(especialidadId);
+                }
+
+                return cobertura;
+            });
+    }
+
+    eliminarCoberturaEspecialidad(planId, especialidadId) {
+        return this.planRepository.eliminarCoberturaEspecialidad(planId, especialidadId)
+            .then(cobertura => {
+                if (!cobertura) {
+                    throw new ErrorPlanNoEncontrado(especialidadId);
                 }
 
                 return cobertura;

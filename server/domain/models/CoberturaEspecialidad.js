@@ -15,6 +15,30 @@ class CoberturaEspecialidad {
     /** @type {string} NivelCobertura */
     this.#nivel = nivel;
   }
+
+  
+  toJSON() {
+    return {
+      especialidad: this.#especialidad,
+      nivel: this.#nivel
+    };
+  }
+  get especialidad() {
+    return this.#especialidad;
+  }
+
+  set especialidad(especialidad) {
+    this.#especialidad = especialidad;
+  }
+
+  get nivel() {
+    return this.#nivel;
+  }
+
+  set nivel(nivel) {
+    this.#nivel = nivel;
+  }
+
 }
 
 export default CoberturaEspecialidad;

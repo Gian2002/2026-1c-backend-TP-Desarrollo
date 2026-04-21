@@ -6,7 +6,7 @@ class EspecialidadError extends AppError {
     }
 }
 
-class ErrorEspecialidadNoEncontradaId extends EspecialidadError {
+class ErrorEspecialidadNoEncontrada extends EspecialidadError {
     constructor(id) {
         super(404, `Especialidad con id ${id} no encontrada`);
     }
@@ -28,7 +28,7 @@ class ErrorEspecialidadCamposFaltantes extends EspecialidadError {
 
 export {
     EspecialidadError,
-    ErrorEspecialidadNoEncontradaId,
+    ErrorEspecialidadNoEncontrada,
     ErrorEspecialidadYaExiste,
     ErrorEspecialidadCamposFaltantes
 };

@@ -54,29 +54,35 @@ class Plan {
     return this.#id;
   }
 
-  get nombre() {
-    return this.#nombre;
+  actualizar(data) {
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.coberturasEspecialidad !== undefined) this.#coberturasEspecialidad = data.coberturasEspecialidad;
+    if (data.coberturasPractica !== undefined) this.#coberturasPractica = data.coberturasPractica;
   }
 
-  set nombre(nombre) {
-    this.#nombre = nombre;
-  }
+  // get nombre() {
+  //   return this.#nombre;
+  // }
 
-  get coberturasEspecialidad() {
-    return this.#coberturasEspecialidad;
-  }
+  // set nombre(nombre) {
+  //   this.#nombre = nombre;
+  // }
 
-  set coberturasEspecialidad(coberturasEspecialidad) {
-    this.#coberturasEspecialidad = coberturasEspecialidad;
-  }
+  // get coberturasEspecialidad() {
+  //   return this.#coberturasEspecialidad;
+  // }
 
-  get coberturasPractica() {
-    return this.#coberturasPractica;
-  }
+  // set coberturasEspecialidad(coberturasEspecialidad) {
+  //   this.#coberturasEspecialidad = coberturasEspecialidad;
+  // }
 
-  set coberturasPractica(coberturasPractica) {
-    this.#coberturasPractica = coberturasPractica;
-  }
+  // get coberturasPractica() {
+  //   return this.#coberturasPractica;
+  // }
+
+  // set coberturasPractica(coberturasPractica) {
+  //   this.#coberturasPractica = coberturasPractica;
+  // }
   
 }
 

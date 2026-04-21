@@ -29,7 +29,7 @@ class EspecialidadRepository {
     buscarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.especialidades.find(e => String(e.id) === String(id)) ?? null);
+                resolve(this.especialidades.find(e => e.id === id) ?? null);
             });
         });
     }
@@ -38,9 +38,7 @@ class EspecialidadRepository {
         return new Promise((resolve) => {
             asincronico(() => {
                 resolve(
-                    this.especialidades.find(
-                        e => e.nombre.toLowerCase() === nombre.toLowerCase()
-                    ) ?? null
+                    this.especialidades.find(e => e.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
                 );
             });
         });
@@ -54,14 +52,7 @@ class EspecialidadRepository {
                         return resolve(null);
                     }
 
-                    if (datos.nombre) especialidad.nombre = datos.nombre;
-                    if (datos.duracionTurnoEnMins != null) {
-                        especialidad.duracionTurnoEnMins = datos.duracionTurnoEnMins;
-                    }
-                    if (datos.costoConsulta != null) {
-                        especialidad.costoConsulta = datos.costoConsulta;
-                    }
-
+                    especialidad.actualizar(datos);
                     resolve(especialidad);
                 });
             });
@@ -71,20 +62,16 @@ class EspecialidadRepository {
     eliminarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const eliminado = this.especialidades.find(
-                    e => String(e.id) === String(id)
-                );
-
-                this.especialidades = this.especialidades.filter(
-                    e => String(e.id) !== String(id)
-                );
-
+                const eliminado = this.especialidades.find(e => e.id === id);
+                this.especialidades = this.especialidades.filter(e => e.id !== id);
                 resolve(eliminado);
             });
         });
     }
 }
 
+
+//MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
     setTimeout(callback, 500);
 }

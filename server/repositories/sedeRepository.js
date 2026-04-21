@@ -29,7 +29,17 @@ class SedeRepository {
     buscarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.sedes.find(s => String(s.id) === String(id)) ?? null);
+                resolve(this.sedes.find(s => s.id === id) ?? null);
+            });
+        });
+    }
+
+    buscarPorNombre(nombre) {
+        return new Promise((resolve, reject) => {
+            asincronico(() => {
+                resolve(
+                    this.sedes.find(s => s.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
+                );
             });
         });
     }
@@ -41,10 +51,7 @@ class SedeRepository {
                     if (!sede || !datos) {
                         return resolve(null);
                     }
-
-                    if (datos.nombre) sede.nombre = datos.nombre;
-                    if (datos.direccion) sede.direccion = datos.direccion;
-
+                    sede.actualizar(datos);
                     resolve(sede);
                 });
             });
@@ -54,13 +61,8 @@ class SedeRepository {
     eliminarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const eliminado = this.sedes.find(
-                    s => String(s.id) === String(id)
-                );
-
-                this.sedes = this.sedes.filter(
-                    s => String(s.id) !== String(id)
-                );
+                const eliminado = this.sedes.find(s => s.id === id);
+                this.sedes = this.sedes.filter(s => s.id !== id);
 
                 resolve(eliminado);
             });
@@ -68,6 +70,7 @@ class SedeRepository {
     }
 }
 
+//MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
     setTimeout(callback, 500);
 }

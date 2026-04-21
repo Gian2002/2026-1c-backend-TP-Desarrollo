@@ -2,7 +2,7 @@ import EspecialidadRepository from '../repositories/especialidadRepository.js';
 import {
     ErrorEspecialidadCamposFaltantes,
     ErrorEspecialidadYaExiste,
-    ErrorEspecialidadNoEncontradaId
+    ErrorEspecialidadNoEncontrada
 } from '../errors/especialidadErrors.js';
 
 class EspecialidadService {
@@ -20,20 +20,15 @@ class EspecialidadService {
 
     obtenerEspecialidadPorId(id) {
         return this.especialidadRepository.buscarPorId(id)
-            .then(especialidad => this.validarExistenciaId(id, especialidad));
+            .then(especialidad => this.validarExistencia(id, especialidad));
     }
 
-    obtenerEspecialidadPorNombre(nombre) {
-        return this.especialidadRepository.buscarPorNombre(nombre);
-    }
+    // obtenerEspecialidadPorNombre(nombre) {
+    //     return this.especialidadRepository.buscarPorNombre(nombre);
+    // }
 
     crearEspecialidad(especialidad) {
-        if (
-            !especialidad ||
-            !especialidad.nombre ||
-            especialidad.duracionTurnoEnMins === null ||
-            especialidad.costoConsulta === null
-        ) {
+        if (!especialidad || !especialidad.nombre || !especialidad.duracionTurnoEnMins || !especialidad.costoConsulta) {
             throw new ErrorEspecialidadCamposFaltantes(especialidad);
         }
 
@@ -58,9 +53,9 @@ class EspecialidadService {
         });
     }
 
-    validarExistenciaId(id, especialidad) {
+    validarExistencia(id, especialidad) {
         if (!especialidad) {
-            throw new ErrorEspecialidadNoEncontradaId(id);
+            throw new ErrorEspecialidadNoEncontrada(id);
         }
         return especialidad;
     }

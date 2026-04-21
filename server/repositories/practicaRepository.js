@@ -29,7 +29,7 @@ class PracticaRepository {
     buscarPorId(id) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                resolve(this.practicas.find(p => String(p.id) === String(id)) ?? null);
+                resolve(this.practicas.find(p => p.id === id) ?? null);
             });
         });
     }
@@ -38,9 +38,7 @@ class PracticaRepository {
         return new Promise((resolve, reject) => {
             asincronico(() => {
                 resolve(
-                    this.practicas.find(
-                        p => p.codigo.toLowerCase() === codigo.toLowerCase()
-                    ) ?? null
+                    this.practicas.find(p => p.codigo.toLowerCase() === codigo.toLowerCase()) ?? null
                 );
             });
         });
@@ -56,11 +54,7 @@ class PracticaRepository {
                         return resolve(null);
                     }
 
-                    if (datos.codigo) practica.codigo = datos.codigo;
-                    if (datos.nombre) practica.nombre = datos.nombre;
-                    if (datos.duracionTurnoEnMins) practica.duracionTurnoEnMins = datos.duracionTurnoEnMins;
-                    if (datos.costo) practica.costo = datos.costo;
-
+                    practica.actualizar(datos);
                     resolve(practica);
                 });
 
@@ -71,22 +65,14 @@ class PracticaRepository {
     eliminarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-
-                const eliminado = this.practicas.find(
-                    p => String(p.id) === String(id)
-                );
-
-                this.practicas = this.practicas.filter(
-                    p => String(p.id) !== String(id)
-                );
+                const eliminado = this.practicas.find(p => p.id === id);
+                this.practicas = this.practicas.filter(p => p.id !== id);
 
                 resolve(eliminado);
             });
         });
     }
 }
-
-
 
 //MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {

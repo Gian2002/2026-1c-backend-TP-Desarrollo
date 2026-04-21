@@ -20,6 +20,23 @@ class Sede {
 
     Sede.numId++;
   }
+
+  get id() {return this.#id;}
+
+  get nombre() {return this.#nombre;}
+
+  actualizar(data) {
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.direccion !== undefined) this.#direccion = data.direccion;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      nombre: this.#nombre,
+      direccion: this.#direccion
+    };
+  }
 }
 
 export default Sede;

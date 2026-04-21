@@ -56,10 +56,20 @@ class Paciente {
     return this.#id;
   }
 
-  // no se si se usa
-  get dni() {
-    return this.#dni; 
+  actualizar(data) {
+    if (data.usuario !== undefined) this.#usuario = data.usuario;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.dni !== undefined) this.#dni = data.dni;
+    if (data.fechaNacimiento !== undefined) this.#fechaNacimiento = data.fechaNacimiento;
+    if (data.obraSocial !== undefined) this.#obraSocial = data.obraSocial;
+    if (data.plan !== undefined) this.#plan = data.plan;
+    if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
   }
+
+  // no se si se usa
+  // get dni() {
+  //   return this.#dni; 
+  // }
 }
 
 export default Paciente;

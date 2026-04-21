@@ -39,8 +39,15 @@ class Practica {
     };
   }
 
-  get id() {
-    return this.#id;
+  get id() {return this.#id;}
+
+  get codigo() {return this.#codigo;}
+
+  actualizar(data) {
+    if (data.codigo !== undefined) this.#codigo = data.codigo;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.duracionTurnoEnMins !== undefined) this.#duracionTurnoEnMins = data.duracionTurnoEnMins;
+    if (data.costo !== undefined) this.#costo = data.costo;
   }
 }
 

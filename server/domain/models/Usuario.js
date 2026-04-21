@@ -20,6 +20,23 @@ class Usuario {
 
     Usuario.numId++;
   }
+
+  get id() {
+    return this.#id;
+  }
+
+  actualizar(data) {
+    if (data.nombreUsuario !== undefined) this.#nombreUsuario = data.nombreUsuario;
+    if (data.password !== undefined) this.#password = data.password;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      nombreUsuario: this.#nombreUsuario,
+      password: this.#password
+    };
+  }
 }
 
 export default Usuario;

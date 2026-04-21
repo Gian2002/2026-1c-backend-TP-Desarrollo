@@ -22,22 +22,27 @@ class CoberturaPractica {
       nivel: this.#nivel
     };
   }
+
+  actualizar(data) {
+    if (data.practica !== undefined) this.#practica = data.practica;
+    if (data.nivel !== undefined) this.#nivel = data.nivel;
+  }
   
-  get practica() {
-    return this.#practica;
-  }
+  // get practica() {
+  //   return this.#practica;
+  // }
 
-  set practica(practica) {
-    this.#practica = practica;
-  }
+  // set practica(practica) {
+  //   this.#practica = practica;
+  // }
 
-  get nivel() {
-    return this.#nivel;
-  }
+  // get nivel() {
+  //   return this.#nivel;
+  // }
 
-  set nivel(nivel) {
-    this.#nivel = nivel;
-  }
+  // set nivel(nivel) {
+  //   this.#nivel = nivel;
+  // }
 }
 
 export default CoberturaPractica;

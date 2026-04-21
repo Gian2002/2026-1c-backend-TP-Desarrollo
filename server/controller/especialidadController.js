@@ -19,10 +19,10 @@ class EspecialidadController {
             .then(especialidad => res.status(200).json(especialidad));
     }
 
-    obtenerEspecialidadPorNombre(req, res) {
-        return this.especialidadService.obtenerEspecialidadPorNombre(req.params.nombre)
-            .then(especialidad => res.status(200).json(especialidad));
-    }
+    // obtenerEspecialidadPorNombre(req, res) {
+    //     return this.especialidadService.obtenerEspecialidadPorNombre(req.params.nombre)
+    //         .then(especialidad => res.status(200).json(especialidad));
+    // }
 
     crearEspecialidad(req, res) {
         return this.especialidadService.crearEspecialidad(req.body)
@@ -35,7 +35,7 @@ class EspecialidadController {
     actualizarEspecialidadPorId(req, res) {
         return this.especialidadService.actualizarEspecialidadPorId(req.params.id, req.body)
             .then(especialidad => res.status(200).json({
-                message: `Especialidad con nombre ${especialidad.nombre} actualizada correctamente`,
+                message: `Especialidad con id ${especialidad.id} actualizada correctamente`,
                 data: especialidad
             }));
     }

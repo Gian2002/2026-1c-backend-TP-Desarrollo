@@ -46,6 +46,33 @@ class Medico {
     Medico.numId++;
   }
 
+  get id() {
+    return this.#id;
+  }
+
+  actualizar(data) {
+    if (data.usuario !== undefined) this.#usuario = data.usuario;
+    if (data.matricula !== undefined) this.#matricula = data.matricula;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.especialidades !== undefined) this.#especialidades = data.especialidades;
+    if (data.practicas !== undefined) this.#practicas = data.practicas;
+    if (data.sedes !== undefined) this.#sedes = data.sedes;
+    if (data.disponibilidades !== undefined) this.#disponibilidades = data.disponibilidades;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      usuario: this.#usuario,
+      matricula: this.#matricula,
+      nombre: this.#nombre,
+      especialidades: this.#especialidades,
+      practicas: this.#practicas,
+      sedes: this.#sedes,
+      disponibilidades: this.#disponibilidades
+    };
+  }
+
   /**
    * @param {DisponibilidadHoraria} disponibilidad
    * @returns {void}

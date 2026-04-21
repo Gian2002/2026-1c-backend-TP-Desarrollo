@@ -25,6 +25,25 @@ class Especialidad {
     Especialidad.numId++;
 
   }
+
+  get id() {return this.#id;}
+
+  get nombre() {return this.#nombre;}
+
+  actualizar(data) {
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.duracionTurnoEnMins !== undefined) this.#duracionTurnoEnMins = data.duracionTurnoEnMins;
+    if (data.costoConsulta !== undefined) this.#costoConsulta = data.costoConsulta;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      nombre: this.#nombre,
+      duracionTurnoEnMins: this.#duracionTurnoEnMins,
+      costoConsulta: this.#costoConsulta
+    };
+  }
 }
 
 export default Especialidad;

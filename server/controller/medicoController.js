@@ -1,6 +1,8 @@
-import MedicoService from '../service/MedicoService.js';
+import MedicoService from '../service/medicoService.js';
 
 class MedicoController {
+  static _instance;
+  
   constructor({
     medicoService = MedicoService.instance()
   } = {}) {

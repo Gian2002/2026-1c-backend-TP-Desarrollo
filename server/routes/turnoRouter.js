@@ -18,7 +18,7 @@ router.route('/:id')
   // el turno pasa de estar ocupado a libre
 
 router.route('/:id/cancelar')
-  .patch((req, res) => turnoController.cancelarTurnoPorId(req, res))
+  .patch((req, res) => turnoController.cancelarTurno(req, res))
 
 
 

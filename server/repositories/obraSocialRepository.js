@@ -71,7 +71,12 @@ class obraSocialRepository {
             });
         });
     }
-}
+    static _instance;
+
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
+    }}
 
 //Agregar plan!! 
 

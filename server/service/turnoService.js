@@ -1,5 +1,4 @@
-import TurnoRepository from '../repositories/turnoRepository.js';
-import MedicoRepository from '../repositories/medicoRepository.js';
+import { turnoRepository, medicosRepository } from '../repositories/index.js';
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -12,11 +11,11 @@ class TurnoService{
     static _instance;
     
     constructor({
-        turnoRepository = new TurnoRepository(),
-        medicoRepository = new MedicoRepository()   //
+        turnoRepository: turnoRepo = turnoRepository,
+        medicoRepository: medicoRepo = medicosRepository
     } = {}) {
-        this.turnoRepository = turnoRepository;
-        this.medicoRepository = medicoRepository;   //
+        this.turnoRepository = turnoRepo;
+        this.medicoRepository = medicoRepo;
     }
 
     obtenerTurnos() {

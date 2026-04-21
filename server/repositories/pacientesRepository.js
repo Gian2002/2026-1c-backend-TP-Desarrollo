@@ -1,6 +1,7 @@
 import Paciente from '../domain/models/Paciente.js';
 
 class PacientesRepository {
+
   constructor() {
     this.pacientes = [
       new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
@@ -66,13 +67,6 @@ class PacientesRepository {
     });
 
   }
-  /*
-  #validarPaciente(paciente) {
-      if(!(paciente instanceof Paciente)) {
-          throw new UnprocessableEntityError("El paciente es inválido");
-      }
-  } 
-  */
 
   eliminarPorDni(dni) {
     return new Promise((resolve) => {
@@ -91,15 +85,6 @@ class PacientesRepository {
       });
     });
   }
-  /*
-     * @param {string} id
-     * @param {Usuario} usuario
-     * @param {string} nombre
-     * @param {string} dni
-     * @param {Date} fechaNacimiento
-     * @param {import('./ObraSocial')} obraSocial
-     * @param {import('./Plan')} plan
-  */
 
   crear(paciente) {
     return new Promise((resolve, reject) => {
@@ -193,7 +178,15 @@ class PacientesRepository {
       });
     });
   }
+
+  static _instance;
+
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
+
 //MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
   setTimeout(callback, 500);

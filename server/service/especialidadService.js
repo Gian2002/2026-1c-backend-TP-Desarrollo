@@ -1,4 +1,4 @@
-import EspecialidadRepository from '../repositories/especialidadRepository.js';
+import { especialidadRepository } from '../repositories/index.js';
 import {
     ErrorEspecialidadCamposFaltantes,
     ErrorEspecialidadYaExiste,
@@ -9,7 +9,7 @@ class EspecialidadService {
     static _instance;
 
     constructor({
-        especialidadRepository = new EspecialidadRepository()
+        especialidadRepository: repo = especialidadRepository
     } = {}) {
         this.especialidadRepository = especialidadRepository;
     }

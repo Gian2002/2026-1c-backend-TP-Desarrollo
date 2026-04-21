@@ -85,7 +85,12 @@ class MedicosRepository {
         });
     }
 
+    static _instance;
 
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
+    }
 }
 
 //MOCK PARA PRUEBAS INICIALES :)

@@ -1,20 +1,22 @@
-import PlanRepository from '../repositories/planRepository.js';
+import { planRepository } from '../repositories/index.js';
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 
 import {
     PlanError,
-  ErrorPlanCamposFaltantes,
-  ErrorPlanYaExiste,
-  ErrorPlanNoEncontrado
+    ErrorPlanCamposFaltantes,
+    ErrorPlanYaExiste,
+    ErrorPlanNoEncontrado
 } from '../errors/planErrors.js';
 
 
 class PlanService {
-  constructor({
-    planRepository = new PlanRepository()
-  } = {}) {
-    this.planRepository = planRepository;
-  }
+    static _instance;
+
+    constructor({
+        planRepository: repo = planRepository
+    } = {}) {
+        this.planRepository = repo;
+    }
 
     obtenerPlanes() {
         return this.planRepository.obtenerTodos();
@@ -22,40 +24,40 @@ class PlanService {
 
     obtenerPlanPorId(id) {
         return this.planRepository.buscarPorId(id)
-        .then(plan => this.validarExistencia(id, plan));
+            .then(plan => this.validarExistencia(id, plan));
     }
 
     crearPlan(plan) {
 
-    if (!plan || !plan.nombre) {
-        return Promise.reject(new Error("Faltan campos obligatorios en el plan"));
-    }
-/*
-    return this.planRepository.buscarPorId(plan.id)
-        .then(existente => {
-            if (existente) {
-                throw new ErrorPlanYaExiste(plan.id);
-            }
+        if (!plan || !plan.nombre) {
+            return Promise.reject(new Error("Faltan campos obligatorios en el plan"));
+        }
+        /*
+            return this.planRepository.buscarPorId(plan.id)
+                .then(existente => {
+                    if (existente) {
+                        throw new ErrorPlanYaExiste(plan.id);
+                    }
+        
+                    return this.planRepository.crear(plan);
+                });
+        */
+        return this.planRepository.buscarPorNombre(plan.nombre)
+            .then(existente => {
+                if (existente) {
+                    throw new ErrorPlanYaExiste(plan.nombre);
+                }
 
-            return this.planRepository.crear(plan);
-        });
-*/
-    return this.planRepository.buscarPorNombre(plan.nombre)
-        .then(existente => {
-            if (existente) {
-                throw new ErrorPlanYaExiste(plan.nombre);
-            }
-
-            return this.planRepository.crear(plan);
-        });
+                return this.planRepository.crear(plan);
+            });
     }
 
     eliminarPlanPorId(id) {
         return this.planRepository.buscarPorId(id).then((plan) => {
-        this.validarExistencia(id, plan);
-        return this.planRepository.eliminarPorId(plan.id);
-    });
-    }  
+            this.validarExistencia(id, plan);
+            return this.planRepository.eliminarPorId(plan.id);
+        });
+    }
 
     actualizarPlanPorId(id, plan) {
         return this.planRepository.actualizarPorId(id, plan)
@@ -138,10 +140,10 @@ class PlanService {
     }
 
     static instance() {
-    this._instance ||= new this();
-    return this._instance;
+        this._instance ||= new this();
+        return this._instance;
     }
-    
+
 }
 
 export default PlanService; 

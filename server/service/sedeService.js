@@ -1,4 +1,4 @@
-import SedeRepository from '../repositories/sedeRepository.js';
+import { sedeRepository } from '../repositories/index.js';
 import {
     ErrorSedeCamposFaltantes,
     ErrorSedeYaExiste,
@@ -9,9 +9,9 @@ class SedeService {
     static _instance;
 
     constructor({
-        sedeRepository = new SedeRepository()
+        sedeRepository: repo = sedeRepository
     } = {}) {
-        this.sedeRepository = sedeRepository;
+        this.sedeRepository = repo;
     }
 
     obtenerSedes() {

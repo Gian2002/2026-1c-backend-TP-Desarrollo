@@ -1,4 +1,4 @@
-import MedicosRepository from '../repositories/medicoRepository.js';
+import { medicosRepository } from '../repositories/index.js';
 import {
   ErrorMedicoCamposFaltantes,
   ErrorMedicoYaExiste,
@@ -6,10 +6,12 @@ import {
 } from '../errors/medicoErrors.js';
 
 class MedicoService {
+  static _instance;
+
   constructor({
-    medicosRepository = new MedicosRepository()
+    medicosRepository: repo = medicosRepository
   } = {}) {
-    this.medicosRepository = medicosRepository;
+    this.medicosRepository = repo;
   }
 
   obtenerMedicos() {

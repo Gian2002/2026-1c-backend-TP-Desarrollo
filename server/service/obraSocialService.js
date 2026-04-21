@@ -1,4 +1,4 @@
-import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import { obraSocialesRepository } from '../repositories/index.js';
 import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
@@ -9,9 +9,9 @@ class obraSocialService {
     static _instance;
 
     constructor({
-        obraSocialRepository = new ObraSocialRepository()
+        obraSocialRepository: repo = obraSocialesRepository
     } = {}) {
-        this.obraSocialRepository = obraSocialRepository;
+        this.obraSocialRepository = repo;
     }
 
     obtenerObrasSociales() {

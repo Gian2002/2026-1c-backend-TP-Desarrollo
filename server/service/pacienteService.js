@@ -1,4 +1,4 @@
-import PacientesRepository from '../repositories/pacientesRepository.js';
+import { pacientesRepository } from '../repositories/index.js';
 import {
     ErrorPacienteCamposFaltantes,
     ErrorPacienteYaExiste,
@@ -9,9 +9,9 @@ class PacienteService {
     static _instance;
 
     constructor({
-        pacientesRepository = new PacientesRepository()
+        pacientesRepository: repo = pacientesRepository
     } = {}) {
-        this.pacientesRepository = pacientesRepository;
+        this.pacientesRepository = repo;
     }
 
     obtenerPacientes() {

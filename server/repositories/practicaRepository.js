@@ -4,7 +4,8 @@ class PracticaRepository {
     constructor() {
         this.practicas = [
             new Practica("LAB-SANG", "Extracción para análisis de sangre", 15, 12000),
-            new Practica("OFT-CONTROL", "Control oftalmológico", 25, 10000)
+            new Practica("OFT-CONTROL", "Control oftalmológico", 25, 10000),
+            new Practica("ODONTO-CLEAN", "Limpieza dental", 45, 25000)
         ];
     }
 
@@ -87,3 +88,5 @@ function asincronico(callback) {
 }
 
 export default PracticaRepository;
+
+export const practicaRepository = PracticaRepository.instance();

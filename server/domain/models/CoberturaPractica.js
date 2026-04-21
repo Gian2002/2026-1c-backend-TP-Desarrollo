@@ -28,9 +28,9 @@ class CoberturaPractica {
     if (data.nivel !== undefined) this.#nivel = data.nivel;
   }
   
-  // get practica() {
-  //   return this.#practica;
-  // }
+  get practica() {
+    return this.#practica;
+  }
 
   // set practica(practica) {
   //   this.#practica = practica;

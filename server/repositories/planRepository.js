@@ -3,21 +3,24 @@ import Plan from '../domain/models/Plan.js';
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 import Practica from '../domain/models/Practica.js';
 import { NivelCobertura } from '../domain/enums/Enums.js';
+import { practicaRepository } from './practicaRepository.js';
 
 class PlanRepository {
 
     constructor() {
+        const practicas = practicaRepository.practicas;
+
         this.planes = [
             new Plan(
                 'Básico',
                 [],
                 [
                     new CoberturaPractica(
-                        new Practica('LAB-SANG', 'Extracción para análisis de sangre', 15, 12000),
+                        practicas[0],
                         NivelCobertura.TOTAL
                     ),
                     new CoberturaPractica(
-                        new Practica('OFT-CONTROL', 'Control oftalmológico', 25, 10000),
+                        practicas[1],
                         NivelCobertura.PARCIAL
                     )
                 ]
@@ -70,9 +73,7 @@ class PlanRepository {
                         return resolve(null);
                     }
 
-                    if (datos.nombre) plan.nombre = datos.nombre;
-                    if (datos.coberturasEspecialidad) plan.coberturasEspecialidad = datos.coberturasEspecialidad;
-                    if (datos.coberturasPractica) plan.coberturasPractica = datos.coberturasPractica;
+                    plan.actualizar(datos);
 
                     resolve(plan);
                 });
@@ -117,8 +118,9 @@ class PlanRepository {
                     return resolve(null);
                 }
 
-                plan.coberturasPractica ??= [];
-                plan.coberturasPractica.push(coberturaPractica);
+                const coberturas = plan.coberturasPractica ?? [];
+                coberturas.push(coberturaPractica);
+                plan.actualizar({ coberturasPractica: coberturas });
 
                 resolve(plan);
             });
@@ -141,9 +143,8 @@ class PlanRepository {
                     return resolve(null);
                 }
 
-                if (datos.practica !== undefined) cobertura.practica = datos.practica;
-                if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
-
+                cobertura.actualizar(datos);
+        
                 resolve(cobertura);
             });
         });
@@ -158,14 +159,15 @@ class PlanRepository {
                     return resolve(null);
                 }
 
-                plan.coberturasPractica ??= [];
-                const cobertura = plan.coberturasPractica.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
+                const coberturas = plan.coberturasPractica ?? [];
+                const cobertura = coberturas.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
 
                 if (!cobertura) {
                     return resolve(null);
                 }
 
-                plan.coberturasPractica = plan.coberturasPractica.filter(item => String(item?.practica?.id) !== String(practicaId) && String(item?.practica) !== String(practicaId));
+                const coberturasFiltradas = coberturas.filter(item => String(item?.practica?.id) !== String(practicaId) && String(item?.practica) !== String(practicaId));
+                plan.actualizar({ coberturasPractica: coberturasFiltradas });
 
                 resolve(cobertura);
             });

@@ -1,4 +1,4 @@
-import { planRepository } from '../repositories/index.js';
+import PlanRepository from '../repositories/planRepository.js';
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
 
 import {
@@ -13,9 +13,9 @@ class PlanService {
     static _instance;
 
     constructor({
-        planRepository: repo = planRepository
+        planRepository = PlanRepository.instance()
     } = {}) {
-        this.planRepository = repo;
+        this.planRepository = planRepository;
     }
 
     obtenerPlanes() {

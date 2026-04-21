@@ -1,12 +1,12 @@
-import TurnoService from '../service/turnoService.js';
+import { turnoService } from '../service/index.js';
 
 class TurnoController{
     static _instance;
 
     constructor({
-        turnoService = TurnoService.instance()
+        turnoService: service = turnoService
     } = {}) {
-        this.turnoService = turnoService;
+        this.turnoService = service;
     }
 
     obtenerTurnos(req, res) {

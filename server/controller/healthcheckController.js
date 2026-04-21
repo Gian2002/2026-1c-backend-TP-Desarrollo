@@ -1,12 +1,12 @@
-import HealthcheckService from '../service/healthcheckService.js';
+import { healthcheckService } from '../service/index.js';
 
 class HealthcheckController {
     static _instance;
 
     constructor({
-        healthcheckService = HealthcheckService.instance()
+        healthcheckService: service = healthcheckService
     } = {}) {
-        this.healthcheckService = healthcheckService;
+        this.healthcheckService = service;
     }
 
     checkHealth(req, res) {

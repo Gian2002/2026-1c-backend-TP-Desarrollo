@@ -1,4 +1,5 @@
-import { turnoRepository, medicosRepository } from '../repositories/index.js';
+import TurnoRepository from '../repositories/turnoRepository.js';
+import { medicoService } from './index.js';
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -11,11 +12,9 @@ class TurnoService{
     static _instance;
     
     constructor({
-        turnoRepository: turnoRepo = turnoRepository,
-        medicoRepository: medicoRepo = medicosRepository
+        turnoRepository = TurnoRepository.instance()
     } = {}) {
-        this.turnoRepository = turnoRepo;
-        this.medicoRepository = medicoRepo;
+        this.turnoRepository = turnoRepository;
     }
 
     obtenerTurnos() {
@@ -28,7 +27,7 @@ class TurnoService{
     }
 
     crearTurno(turno) {
-        if (!turno || !turno.id || !turno.medico || !turno.paciente || !turno.fechaHora) {   
+        if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora) {   
             throw new ErrorTurnoCamposFaltantes(turno);
         }
 
@@ -37,7 +36,7 @@ class TurnoService{
                 if (existente) {
                     throw new ErrorTurnoYaExiste(turno.fechaHora);
                 }
-                return this.medicoRepository.buscarPorId(turno.medico);
+                return medicoService.obtenerMedicoPorId(turno.medico);
             })
             .then(medico => {
                 const fechaTurno = new Date(turno.fechaHora);

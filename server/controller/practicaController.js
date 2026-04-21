@@ -1,12 +1,12 @@
-import PracticaService from '../service/practicaService.js';
+import { practicaService } from '../service/index.js';
 
 class PracticaController {
     static _instance;
 
     constructor({
-        practicaService = PracticaService.instance()
+        practicaService: service = practicaService
     } = {}) {
-        this.practicaService = practicaService;
+        this.practicaService = service;
     }
 
     obtenerPracticas(req, res) {

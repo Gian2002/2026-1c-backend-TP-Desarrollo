@@ -1,12 +1,12 @@
-import EspecialidadService from '../service/especialidadService.js';
+import { especialidadService } from '../service/index.js';
 
 class EspecialidadController {
     static _instance;
 
     constructor({
-        especialidadService = EspecialidadService.instance()
+        especialidadService: service = especialidadService
     } = {}) {
-        this.especialidadService = especialidadService;
+        this.especialidadService = service;
     }
 
     obtenerEspecialidades(req, res) {

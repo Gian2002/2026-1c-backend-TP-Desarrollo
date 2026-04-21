@@ -1,12 +1,12 @@
-import ObraSocialService from '../service/obraSocialService.js';
+import { obraSocialService } from '../service/index.js';
 
 class obraSocialController {
     static _instance;
 
     constructor({
-        obraSocialService = ObraSocialService.instance()
+        obraSocialService: service = obraSocialService
     } = {}) {
-        this.obraSocialService = obraSocialService;
+        this.obraSocialService = service;
     }
 
     obtenerObraSocial(req, res) {

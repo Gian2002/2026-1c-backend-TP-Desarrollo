@@ -1,4 +1,4 @@
-import { practicaRepository } from '../repositories/index.js';
+import PracticaRepository from '../repositories/practicaRepository.js';
 import {
     ErrorPracticaCamposFaltantes,
     ErrorPracticaYaExiste,
@@ -9,9 +9,9 @@ class PracticaService {
     static _instance;
 
     constructor({
-        practicaRepository: repo = practicaRepository
+        practicaRepository = PracticaRepository.instance()
     } = {}) {
-        this.practicaRepository = repo;
+        this.practicaRepository = practicaRepository;
     }
 
     obtenerPracticas() {

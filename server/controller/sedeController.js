@@ -1,12 +1,12 @@
-import SedeService from '../service/sedeService.js';
+import { sedeService } from '../service/index.js';
 
 class SedeController {
     static _instance;
 
     constructor({
-        sedeService = SedeService.instance()
+        sedeService: service = sedeService
     } = {}) {
-        this.sedeService = sedeService;
+        this.sedeService = service;
     }
 
     obtenerSedes(req, res) {

@@ -5,7 +5,7 @@ import Sede from './Sede.js';
 import CambioEstadoTurno from './CambioEstadoTurno.js';
 
 class Turno {
-  
+
   #id;
   #medico;
   #paciente;
@@ -53,14 +53,14 @@ class Turno {
   get id() {
     return this.#id;
   }
-  
+
   get fechaHora() {
-  return this.#fechaHora;
-}
+    return this.#fechaHora;
+  }
 
   get medico() {
     return this.#medico;
-}
+  }
 
   actualizar(data) {
     if (data.medico !== undefined) this.#medico = data.medico;
@@ -93,7 +93,7 @@ class Turno {
    * @param {string} motivo
    * @returns {void}
    */
-  actualizarEstado(nuevoEstado, quien, motivo) {}
+  actualizarEstado(nuevoEstado, quien, motivo) { }
 }
 
 export default Turno;

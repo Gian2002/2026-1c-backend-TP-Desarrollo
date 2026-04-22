@@ -27,7 +27,15 @@ class TurnoController{
             }));
     }
 
-    eliminarTurno(req, res) {
+    actualizarTurnoPorId(req, res) {
+        return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
+            .then(turno => res.status(200).json({
+                message: `Turno con fecha ${turno.fechaHora} actualizado correctamente`,
+                data: turno
+            }));
+    }
+
+    eliminarTurnoPorId(req, res) {
         return this.turnoService.eliminarTurnoPorId(req.params.id)
             .then(turno => res.status(200).json({
                 message: `Turno con fecha ${turno.fechaHora} eliminado correctamente`,

@@ -19,7 +19,7 @@ class TurnoRepository {
     crear(turno) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, EstadoTurno.CONFIRMADO, turno.estado, turno.sede, turno.costo);
+                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, turno.practica, EstadoTurno.CONFIRMADO, turno.sede, turno.costo);
                 this.turnos.push(nuevoTurno);
                 resolve(nuevoTurno);
             });
@@ -30,6 +30,18 @@ class TurnoRepository {
         return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.turnos.find(t => String(t.id) === String(id)) ?? null);
+            });
+        });
+    }
+
+    actualizarPorId(id, datos) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const turno = this.turnos.find(
+                    t => String(t.id) === String(id)
+                );
+                turno.actualizar(datos);
+                resolve(turno);
             });
         });
     }

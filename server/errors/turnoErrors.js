@@ -20,7 +20,8 @@ class ErrorTurnoYaExiste extends TurnoError {
 
 class ErrorTurnoCamposFaltantes extends TurnoError {
   constructor(payload) {
-    const fields = ['medico','paciente','fechaHora'].filter(field => !payload[field]);
+    const fields = ['medico', 'paciente', 'fechaHora', 'practica', 'sede', 'costo']
+      .filter(field => !payload[field]);
     super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
   }
 }

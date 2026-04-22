@@ -11,6 +11,7 @@ router.route('/')
   
 router.route('/:id')
   .get((req, res) => turnoController.obtenerTurnoPorId(req, res))
+  .put((req, res) => turnoController.actualizarTurnoPorId(req, res))
   .delete((req, res) => turnoController.eliminarTurnoPorId(req, res))  
 
 router.route('/:id/cancelar')

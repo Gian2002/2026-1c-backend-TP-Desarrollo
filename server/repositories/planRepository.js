@@ -1,37 +1,33 @@
 import Plan from '../domain/models/Plan.js';
 // Para hardcodear algunos planes 
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
-import Practica from '../domain/models/Practica.js';
 import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
-import Especialidad from '../domain/models/Especialidad.js';
 import { NivelCobertura } from '../domain/enums/Enums.js';
-import { practicaRepository } from './practicaRepository.js';
 
 class PlanRepository {
 
     constructor() {
-        const practicas = practicaRepository.practicas;
 
         this.planes = [
             new Plan(
                 'Básico',
                 [
                     new CoberturaEspecialidad(
-                        new Especialidad(10, 'Cardiologia', 20, 25000),
+                        "1",
                         NivelCobertura.TOTAL
                     ),
                     new CoberturaEspecialidad(
-                        new Especialidad(11, 'Pediatria', 25, 20000),
+                        "2",
                         NivelCobertura.PARCIAL
                     )
                 ],
                 [
                     new CoberturaPractica(
-                        practicas[0],
+                        "1",
                         NivelCobertura.TOTAL
                     ),
                     new CoberturaPractica(
-                        practicas[1],
+                        "2",
                         NivelCobertura.PARCIAL
                     )
                 ]
@@ -148,13 +144,18 @@ class PlanRepository {
                 }
 
                 const coberturas = plan.coberturasPractica ?? [];
-                const cobertura = coberturas.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
+                const cobertura = coberturas.find(item => String(obtenerPracticaIdCobertura(item)) === String(practicaId)) ?? null;
 
                 if (!cobertura) {
                     return resolve(null);
                 }
 
-                cobertura.actualizar(datos);
+                if (typeof cobertura.actualizar === 'function') {
+                    cobertura.actualizar(datos);
+                } else {
+                    if (datos.idPractica !== undefined) cobertura.practicaId = datos.idPractica;
+                    if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
+                }
         
                 resolve(cobertura);
             });
@@ -171,13 +172,13 @@ class PlanRepository {
                 }
 
                 const coberturas = plan.coberturasPractica ?? [];
-                const cobertura = coberturas.find(item => String(item?.practica?.id) === String(practicaId) || String(item?.practica) === String(practicaId)) ?? null;
+                const cobertura = coberturas.find(item => String(obtenerPracticaIdCobertura(item)) === String(practicaId)) ?? null;
 
                 if (!cobertura) {
                     return resolve(null);
                 }
 
-                const coberturasFiltradas = coberturas.filter(item => String(item?.practica?.id) !== String(practicaId) && String(item?.practica) !== String(practicaId));
+                const coberturasFiltradas = coberturas.filter(item => String(obtenerPracticaIdCobertura(item)) !== String(practicaId));
                 plan.actualizar({ coberturasPractica: coberturasFiltradas });
 
                 resolve(cobertura);
@@ -205,8 +206,9 @@ class PlanRepository {
                     return resolve(null);
                 }
 
-                plan.coberturasEspecialidad ??= [];
-                plan.coberturasEspecialidad.push(coberturaEspecialidad);
+                const especialidades = plan.coberturasEspecialidad ?? [];
+                especialidades.push(coberturaEspecialidad);
+                plan.actualizar({ coberturasEspecialidad: especialidades });
 
                 resolve(plan);
             });
@@ -223,14 +225,18 @@ class PlanRepository {
                 }
 
                 const coberturas = plan.coberturasEspecialidad ?? [];
-                const cobertura = coberturas.find(item => String(item?.especialidad?.id) === String(especialidadId) || String(item?.especialidad) === String(especialidadId)) ?? null;
+                const cobertura = coberturas.find(item => String(obtenerEspecialidadIdCobertura(item)) === String(especialidadId)) ?? null;
 
                 if (!cobertura) {
                     return resolve(null);
                 }
 
-                if (datos.especialidad !== undefined) cobertura.especialidad = datos.especialidad;
-                if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
+                if (typeof cobertura.actualizar === 'function') {
+                    cobertura.actualizar(datos);
+                } else {
+                    if (datos.idEspecialidad !== undefined) cobertura.especialidadId = datos.idEspecialidad;
+                    if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
+                }
 
                 resolve(cobertura);
             });
@@ -246,14 +252,15 @@ class PlanRepository {
                     return resolve(null);
                 }
 
-                plan.coberturasEspecialidad ??= [];
-                const cobertura = plan.coberturasEspecialidad.find(item => String(item?.especialidad?.id) === String(especialidadId) || String(item?.especialidad) === String(especialidadId)) ?? null;
+                const coberturas = plan.coberturasEspecialidad ?? [];
+                const cobertura = coberturas.find(item => String(obtenerEspecialidadIdCobertura(item)) === String(especialidadId)) ?? null;
 
                 if (!cobertura) {
                     return resolve(null);
                 }
 
-                plan.coberturasEspecialidad = plan.coberturasEspecialidad.filter(item => String(item?.especialidad?.id) !== String(especialidadId) && String(item?.especialidad) !== String(especialidadId));
+                const coberturasFiltradas = coberturas.filter(item => String(obtenerEspecialidadIdCobertura(item)) !== String(especialidadId));
+                plan.actualizar({ coberturasEspecialidad: coberturasFiltradas });
 
                 resolve(cobertura);
             });
@@ -272,6 +279,14 @@ class PlanRepository {
 //MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
     setTimeout(callback, 500);
+}
+
+function obtenerPracticaIdCobertura(cobertura) {
+    return cobertura?.idPractica ?? cobertura?.practicaId ?? cobertura?.toJSON?.().practica ?? cobertura?.practica;
+}
+
+function obtenerEspecialidadIdCobertura(cobertura) {
+    return cobertura?.idEspecialidad ?? cobertura?.especialidadId ?? cobertura?.toJSON?.().especialidad ?? cobertura?.especialidad;
 }
 
 export default PlanRepository;

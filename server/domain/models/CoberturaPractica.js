@@ -2,34 +2,34 @@ import Practica from './Practica.js';
 
 class CoberturaPractica {
   
-  #practica;
+  #idPractica;
   #nivel;
 
   /**
-   * @param {Practica} practica
+   * @param {string} idPractica
    * @param {string} nivel - NivelCobertura enum value
    */
-  constructor(practica, nivel) {
-    /** @type {Practica} */
-    this.#practica = practica;
+  constructor(idPractica, nivel) {
+    /** @type {string} */
+    this.#idPractica = idPractica;
     /** @type {string} NivelCobertura */
     this.#nivel = nivel;
   }
 
   toJSON() {
     return {
-      practica: this.#practica,
+      practica: this.#idPractica,
       nivel: this.#nivel
     };
   }
 
   actualizar(data) {
-    if (data.practica !== undefined) this.#practica = data.practica;
+    if (data.idPractica !== undefined) this.#idPractica = data.idPractica;
     if (data.nivel !== undefined) this.#nivel = data.nivel;
   }
   
-  get practica() {
-    return this.#practica;
+  get idPractica() {
+    return this.#idPractica;
   }
 
   // set practica(practica) {

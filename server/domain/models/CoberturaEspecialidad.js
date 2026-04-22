@@ -2,28 +2,28 @@ import Especialidad from './Especialidad.js';
 
 class CoberturaEspecialidad {
   
-  #especialidad;
+  #idEspecialidad;
   #nivel;
 
   /**
-   * @param {Especialidad} especialidad
+   * @param {string} idEspecialidad
    * @param {string} nivel - NivelCobertura enum value
    */
-  constructor(especialidad, nivel) {
-    /** @type {Especialidad} */
-    this.#especialidad = especialidad;
+  constructor(idEspecialidad, nivel) {
+    /** @type {string} */
+    this.#idEspecialidad = idEspecialidad;
     /** @type {string} NivelCobertura */
     this.#nivel = nivel;
   }
 
   actualizar(data) {
-    if (data.especialidad !== undefined) this.#especialidad = data.especialidad;
+    if (data.idEspecialidad !== undefined) this.#idEspecialidad = data.idEspecialidad;
     if (data.nivel !== undefined) this.#nivel = data.nivel;
   }
 
   toJSON() {
     return {
-      especialidad: this.#especialidad,
+      especialidad: this.#idEspecialidad,
       nivel: this.#nivel
     };
   }

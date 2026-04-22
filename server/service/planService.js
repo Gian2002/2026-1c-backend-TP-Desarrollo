@@ -1,5 +1,6 @@
 import PlanRepository from '../repositories/planRepository.js';
 import CoberturaPractica from '../domain/models/CoberturaPractica.js';
+import PracticaService from './practicaService.js';
 
 import {
     PlanError,
@@ -9,13 +10,16 @@ import {
 } from '../errors/planErrors.js';
 
 
-
 class PlanService {
-  constructor({
-    planRepository = new PlanRepository()
-  } = {}) {
-    this.planRepository = planRepository;
-  }
+    static _instance;
+
+    constructor({
+        planRepository = PlanRepository.instance(),
+        practicaService = PracticaService.instance()
+    } = {}) {
+        this.planRepository = planRepository;
+        this.practicaService = practicaService;
+    }
 
     obtenerPlanes() {
         return this.planRepository.obtenerTodos();
@@ -23,40 +27,40 @@ class PlanService {
 
     obtenerPlanPorId(id) {
         return this.planRepository.buscarPorId(id)
-        .then(plan => this.validarExistencia(id, plan));
+            .then(plan => this.validarExistencia(id, plan));
     }
 
     crearPlan(plan) {
 
-    if (!plan || !plan.nombre) {
-        return Promise.reject(new Error("Faltan campos obligatorios en el plan"));
-    }
-/*
-    return this.planRepository.buscarPorId(plan.id)
-        .then(existente => {
-            if (existente) {
-                throw new ErrorPlanYaExiste(plan.id);
-            }
+        if (!plan || !plan.nombre) {
+            return Promise.reject(new PlanError("Faltan campos obligatorios en el plan"));
+        }
+        /*
+            return this.planRepository.buscarPorId(plan.id)
+                .then(existente => {
+                    if (existente) {
+                        throw new ErrorPlanYaExiste(plan.id);
+                    }
+        
+                    return this.planRepository.crear(plan);
+                });
+        */
+        return this.planRepository.buscarPorNombre(plan.nombre)
+            .then(existente => {
+                if (existente) {
+                    throw new ErrorPlanYaExiste(plan.nombre);
+                }
 
-            return this.planRepository.crear(plan);
-        });
-*/
-    return this.planRepository.buscarPorNombre(plan.nombre)
-        .then(existente => {
-            if (existente) {
-                throw new ErrorPlanYaExiste(plan.nombre);
-            }
-
-            return this.planRepository.crear(plan);
-        });
+                return this.planRepository.crear(plan);
+            });
     }
 
     eliminarPlanPorId(id) {
         return this.planRepository.buscarPorId(id).then((plan) => {
-        this.validarExistencia(id, plan);
-        return this.planRepository.eliminarPorId(plan.id);
-    });
-    }  
+            this.validarExistencia(id, plan);
+            return this.planRepository.eliminarPorId(plan.id);
+        });
+    }
 
     actualizarPlanPorId(id, plan) {
         return this.planRepository.actualizarPorId(id, plan)
@@ -88,24 +92,31 @@ class PlanService {
             return Promise.reject(new ErrorPlanCamposFaltantes(coberturaPractica ?? {}));
         }
 
-        return this.planRepository.obtenerCoberturasPractica(planId)
-            .then(coberturas => {
+        const practicaId = coberturaPractica?.practica?.id ?? coberturaPractica?.practica;
+
+        if (practicaId === undefined || practicaId === null || practicaId === '') {
+            return Promise.reject(new PlanError(400, 'El id de la practica es obligatorio.'));
+        }
+
+        return this.practicaService.obtenerPracticaPorId(practicaId)
+            .then(practica => this.planRepository.obtenerCoberturasPractica(planId)
+                .then(coberturas => {
                 if (coberturas === null) {
                     throw new ErrorPlanNoEncontrado(planId);
                 }
 
-                const existe = coberturas.some(item => String(item?.practica?.id ?? item?.practica) === String(coberturaPractica.practica?.id ?? coberturaPractica.practica));
+                const existe = coberturas.some(item => String(item?.practica?.id ?? item?.practica) === String(practicaId));
 
                 if (existe) {
                     throw new PlanError(
                         409,
-                        `Ya existe una cobertura practica con id ${coberturaPractica.practica?.id ?? coberturaPractica.practica} en el plan de id ${planId}.`
+                        `Ya existe una cobertura practica con id ${practicaId} en el plan de id ${planId}.`
                     );
                 }
 
-                const nuevaCobertura = new CoberturaPractica(coberturaPractica.practica, coberturaPractica.nivel);
+                const nuevaCobertura = new CoberturaPractica(practica, coberturaPractica.nivel);
                 return this.planRepository.agregarCoberturaPractica(planId, nuevaCobertura);
-            });
+            }));
     }
 
     actualizarCoberturaPractica(planId, practicaId, datos) {
@@ -120,7 +131,7 @@ class PlanService {
         return this.planRepository.actualizarCoberturaPractica(planId, practicaId, datos)
             .then(cobertura => {
                 if (!cobertura) {
-                    throw new ErrorPlanNoEncontrado(practicaId);
+                    throw new PlanError(404, `Cobertura practica con id ${practicaId} no encontrada.`);
                 }
 
                 return cobertura;
@@ -131,8 +142,8 @@ class PlanService {
         return this.planRepository.eliminarCoberturaPractica(planId, practicaId)
             .then(cobertura => {
                 if (!cobertura) {
-                    throw new ErrorPlanNoEncontrado(practicaId);
-                }
+                    throw new PlanError(404, `Cobertura practica con id ${practicaId} no encontrada.`);
+                }   
 
                 return cobertura;
             });
@@ -207,10 +218,10 @@ class PlanService {
     }
 
     static instance() {
-    this._instance ||= new this();
-    return this._instance;
+        this._instance ||= new this();
+        return this._instance;
     }
-    
+
 }
 
 export default PlanService; 

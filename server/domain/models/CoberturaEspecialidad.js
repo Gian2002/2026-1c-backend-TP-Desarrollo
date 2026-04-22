@@ -16,29 +16,17 @@ class CoberturaEspecialidad {
     this.#nivel = nivel;
   }
 
-  
+  actualizar(data) {
+    if (data.especialidad !== undefined) this.#especialidad = data.especialidad;
+    if (data.nivel !== undefined) this.#nivel = data.nivel;
+  }
+
   toJSON() {
     return {
       especialidad: this.#especialidad,
       nivel: this.#nivel
     };
   }
-  get especialidad() {
-    return this.#especialidad;
-  }
-
-  set especialidad(especialidad) {
-    this.#especialidad = especialidad;
-  }
-
-  get nivel() {
-    return this.#nivel;
-  }
-
-  set nivel(nivel) {
-    this.#nivel = nivel;
-  }
-
 }
 
 export default CoberturaEspecialidad;

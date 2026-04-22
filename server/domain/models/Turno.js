@@ -16,8 +16,9 @@ class Turno {
   #historialEstados;
   #costo;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Medico} medico
    * @param {Paciente} paciente
    * @param {Date} fechaHora
@@ -26,9 +27,9 @@ class Turno {
    * @param {Sede} sede
    * @param {number} costo
    */
-  constructor(id, medico, paciente, fechaHora, practica, estado, sede, costo) {
+  constructor(medico, paciente, fechaHora, practica, estado, sede, costo) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Turno.numId);
     /** @type {Medico} */
     this.#medico = medico;
     /** @type {Paciente} */
@@ -45,6 +46,41 @@ class Turno {
     this.#historialEstados = [];
     /** @type {number} */
     this.#costo = costo;
+
+    Turno.numId++;
+  }
+
+  get id() {
+    return this.#id;
+  }
+  
+  get fechaHora() {
+  return this.#fechaHora;
+}
+
+  actualizar(data) {
+    if (data.medico !== undefined) this.#medico = data.medico;
+    if (data.paciente !== undefined) this.#paciente = data.paciente;
+    if (data.fechaHora !== undefined) this.#fechaHora = data.fechaHora;
+    if (data.practica !== undefined) this.#practica = data.practica;
+    if (data.estado !== undefined) this.#estado = data.estado;
+    if (data.sede !== undefined) this.#sede = data.sede;
+    if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
+    if (data.costo !== undefined) this.#costo = data.costo;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      medico: this.#medico,
+      paciente: this.#paciente,
+      fechaHora: this.#fechaHora,
+      practica: this.#practica,
+      estado: this.#estado,
+      sede: this.#sede,
+      historialEstados: this.#historialEstados,
+      costo: this.#costo
+    };
   }
 
   /**

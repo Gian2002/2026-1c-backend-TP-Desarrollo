@@ -5,11 +5,11 @@ import {
     ErrorObraSocialNoEncontrado
 } from '../errors/obraSocialErrors.js';
 
-class obraSocialService {
+class ObraSocialService {
     static _instance;
 
     constructor({
-        obraSocialRepository = new ObraSocialRepository()
+        obraSocialRepository = ObraSocialRepository.instance()
     } = {}) {
         this.obraSocialRepository = obraSocialRepository;
     }
@@ -27,7 +27,7 @@ class obraSocialService {
     crearObraSocial(obraSocial) {
 
         if (!obraSocial || !obraSocial.nombre || !obraSocial.planes) {
-            return Promise.reject(new ErrorObraSocialCamposFaltantes(obraSocial));
+            throw new ErrorObraSocialCamposFaltantes(obraSocial);
         }
 
         return this.obraSocialRepository.buscarPorId(obraSocial.id)
@@ -66,4 +66,4 @@ class obraSocialService {
 
 }
 
-export default obraSocialService;
+export default ObraSocialService;

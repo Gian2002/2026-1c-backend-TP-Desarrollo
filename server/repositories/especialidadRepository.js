@@ -3,10 +3,9 @@ import Especialidad from '../domain/models/Especialidad.js';
 class EspecialidadRepository {
     constructor() {
         this.especialidades = [
-            { id: '10', nombre: 'Cardiologia', duracionTurnoEnMins: 20, costoConsulta: 25000 },
-            { id: '11', nombre: 'Pediatria', duracionTurnoEnMins: 25, costoConsulta: 20000 }
+            new Especialidad('Cardiologia', 20, 25000),
+            new Especialidad('Pediatria', 25, 20000)
         ];
-        this.nextId = 1;
     }
 
     obtenerTodos() {
@@ -20,12 +19,7 @@ class EspecialidadRepository {
     crear(especialidad) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevaEspecialidad = {
-                    id: this.nextId++,
-                    nombre: especialidad.nombre,
-                    duracionTurnoEnMins: especialidad.duracionTurnoEnMins,
-                    costoConsulta: especialidad.costoConsulta
-                };
+                const nuevaEspecialidad = new Especialidad(especialidad.nombre, especialidad.duracionTurnoEnMins, especialidad.costoConsulta);
                 this.especialidades.push(nuevaEspecialidad);
                 resolve(nuevaEspecialidad);
             });
@@ -35,7 +29,7 @@ class EspecialidadRepository {
     buscarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.especialidades.find(e => String(e.id) === String(id)) ?? null);
+                resolve(this.especialidades.find(e => e.id === id) ?? null);
             });
         });
     }
@@ -44,9 +38,7 @@ class EspecialidadRepository {
         return new Promise((resolve) => {
             asincronico(() => {
                 resolve(
-                    this.especialidades.find(
-                        e => e.nombre.toLowerCase() === nombre.toLowerCase()
-                    ) ?? null
+                    this.especialidades.find(e => e.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
                 );
             });
         });
@@ -60,14 +52,7 @@ class EspecialidadRepository {
                         return resolve(null);
                     }
 
-                    if (datos.nombre) especialidad.nombre = datos.nombre;
-                    if (datos.duracionTurnoEnMins != null) {
-                        especialidad.duracionTurnoEnMins = datos.duracionTurnoEnMins;
-                    }
-                    if (datos.costoConsulta != null) {
-                        especialidad.costoConsulta = datos.costoConsulta;
-                    }
-
+                    especialidad.actualizar(datos);
                     resolve(especialidad);
                 });
             });
@@ -77,20 +62,23 @@ class EspecialidadRepository {
     eliminarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const eliminado = this.especialidades.find(
-                    e => String(e.id) === String(id)
-                );
-
-                this.especialidades = this.especialidades.filter(
-                    e => String(e.id) !== String(id)
-                );
-
+                const eliminado = this.especialidades.find(e => e.id === id);
+                this.especialidades = this.especialidades.filter(e => e.id !== id);
                 resolve(eliminado);
             });
         });
     }
+
+    static _instance;
+
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
+    }
 }
 
+
+//MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
     setTimeout(callback, 500);
 }

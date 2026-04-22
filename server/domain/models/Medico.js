@@ -14,8 +14,9 @@ class Medico {
   #sedes;
   #disponibilidades;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Usuario} usuario
    * @param {string} matricula
    * @param {string} nombre
@@ -24,9 +25,9 @@ class Medico {
    * @param {Sede[]} sedes
    * @param {DisponibilidadHoraria[]} disponibilidades
    */
-  constructor(id, usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
+  constructor(usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Medico.numId);
     /** @type {Usuario} */
     this.#usuario = usuario;
     /** @type {string} */
@@ -41,6 +42,35 @@ class Medico {
     this.#sedes = sedes;
     /** @type {DisponibilidadHoraria[]} */
     this.#disponibilidades = disponibilidades;
+
+    Medico.numId++;
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  actualizar(data) {
+    if (data.usuario !== undefined) this.#usuario = data.usuario;
+    if (data.matricula !== undefined) this.#matricula = data.matricula;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.especialidades !== undefined) this.#especialidades = data.especialidades;
+    if (data.practicas !== undefined) this.#practicas = data.practicas;
+    if (data.sedes !== undefined) this.#sedes = data.sedes;
+    if (data.disponibilidades !== undefined) this.#disponibilidades = data.disponibilidades;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      usuario: this.#usuario,
+      matricula: this.#matricula,
+      nombre: this.#nombre,
+      especialidades: this.#especialidades,
+      practicas: this.#practicas,
+      sedes: this.#sedes,
+      disponibilidades: this.#disponibilidades
+    };
   }
 
   /**

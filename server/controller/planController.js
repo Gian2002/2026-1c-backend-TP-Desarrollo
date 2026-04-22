@@ -1,11 +1,11 @@
-import PlanService from '../service/planService.js';
+import { planService } from '../service/index.js';
 
 class PlanController {
 
     constructor({
-        planService = PlanService.instance()
+        planService: service = planService
     } = {}) {
-        this.planService = planService;
+        this.planService = service;
     }
 
     obtenerPlanes(req, res) {

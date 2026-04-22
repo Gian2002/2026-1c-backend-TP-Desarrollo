@@ -1,14 +1,13 @@
-import PracticaService from '../service/practicaService.js';
+import { practicaService } from '../service/index.js';
 
 class PracticaController {
     static _instance;
 
     constructor({
-        practicaService = PracticaService.instance()
+        practicaService: service = practicaService
     } = {}) {
-        this.practicaService = practicaService;
+        this.practicaService = service;
     }
-
 
     obtenerPracticas(req, res) {
         return this.practicaService.obtenerPracticas(req.params.id)
@@ -20,10 +19,10 @@ class PracticaController {
             .then(practica => res.status(200).json(practica));
     }
 
-    obtenerPracticaPorCodigo(req, res) {
-        return this.practicaService.obtenerPracticaPorCodigo(req.params.codigo)
-            .then(practica => res.status(200).json(practica));
-    }
+    // obtenerPracticaPorCodigo(req, res) {
+    //     return this.practicaService.obtenerPracticaPorCodigo(req.params.codigo)
+    //         .then(practica => res.status(200).json(practica));
+    // }
 
     crearPractica(req, res) {
         return this.practicaService.crearPractica(req.body)
@@ -36,8 +35,7 @@ class PracticaController {
     actualizarPracticaPorId(req, res) {
         return this.practicaService.actualizarPracticaPorId(req.params.id, req.body)
             .then(practica => res.status(200).json({
-                message:
-                    `Practica con on codigo ${practica.codigo} actualizada correctamente`,
+                message: `Practica con id ${practica.id} actualizada correctamente`,
                 data: practica
             }));
     }

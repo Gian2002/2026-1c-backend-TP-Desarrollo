@@ -6,21 +6,21 @@ class PracticaErrors extends AppError {
   }
 }
 
-class ErrorPracticaNoEncontradaId extends PracticaErrors {
+class ErrorPracticaNoEncontrada extends PracticaErrors {
   constructor(id) {
     super(404, `Practica con id ${id} no encontrada`);
   }
 }
 
-class ErrorPracticaNoEncontradaCodigo extends PracticaErrors {
-  constructor(codigo) {
-    super(404, `Practica con codigo: ${codigo} no encontrada`);
-  }
-}
+// class ErrorPracticaNoEncontradaCodigo extends PracticaErrors {
+//   constructor(codigo) {
+//     super(404, `Practica con codigo: ${codigo} no encontrada`);
+//   }
+// }
 
 class ErrorPracticaYaExiste extends PracticaErrors {
   constructor(code) {
-    super(409, `Ya existe una practica con ese ${code}`);
+    super(409, `Ya existe una practica con codigo ${code}`);
   }
 }
 
@@ -33,8 +33,7 @@ class ErrorPracticaCamposFaltantes extends PracticaErrors {
 
 export {
   PracticaErrors,
-  ErrorPracticaNoEncontradaId,
-  ErrorPracticaNoEncontradaCodigo,
+  ErrorPracticaNoEncontrada,
   ErrorPracticaYaExiste,
   ErrorPracticaCamposFaltantes
 };

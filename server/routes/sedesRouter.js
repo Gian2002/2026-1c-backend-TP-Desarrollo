@@ -14,4 +14,7 @@ router.route("/:id")
   .put((req, res) => sedeController.actualizarSedePorId(req, res))
   .delete((req, res) => sedeController.eliminarSedePorId(req, res));
 
+// router.route('/nombre/:nombre')
+//   .get((req, res) => sedeController.obtenerSedePorNombre(req, res));
+
 export default router;

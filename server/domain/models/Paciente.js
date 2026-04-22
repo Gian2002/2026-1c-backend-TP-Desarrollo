@@ -12,9 +12,10 @@ class Paciente {
   #obraSocial;
   #plan;
   #historialEstados;
-  
+
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {Usuario} usuario
    * @param {string} nombre
    * @param {string} dni
@@ -23,8 +24,8 @@ class Paciente {
    * @param {Plan} plan
    */
 
-  constructor(id, usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {
-    this.#id = id;
+  constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {
+    this.#id = String(Paciente.numId);
     this.#nombre = nombre;
     this.#dni = dni;
     this.#fechaNacimiento = fechaNacimiento;
@@ -34,6 +35,8 @@ class Paciente {
     this.#plan = plan;
     this.#usuario = usuario;
     this.#historialEstados = historialEstados;
+
+    Paciente.numId++;
   }
 
   toJSON() {
@@ -52,10 +55,21 @@ class Paciente {
   get id() {
     return this.#id;
   }
- // no se si se usa
-  get dni() {
-    return this.#dni; 
+
+  actualizar(data) {
+    if (data.usuario !== undefined) this.#usuario = data.usuario;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.dni !== undefined) this.#dni = data.dni;
+    if (data.fechaNacimiento !== undefined) this.#fechaNacimiento = data.fechaNacimiento;
+    if (data.obraSocial !== undefined) this.#obraSocial = data.obraSocial;
+    if (data.plan !== undefined) this.#plan = data.plan;
+    if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
   }
+
+  // no se si se usa
+  // get dni() {
+  //   return this.#dni; 
+  // }
 }
 
 export default Paciente;

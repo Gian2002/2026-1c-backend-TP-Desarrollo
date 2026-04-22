@@ -1,12 +1,12 @@
-import SedeService from '../service/sedeService.js';
+import { sedeService } from '../service/index.js';
 
 class SedeController {
     static _instance;
 
     constructor({
-        sedeService = SedeService.instance()
+        sedeService: service = sedeService
     } = {}) {
-        this.sedeService = sedeService;
+        this.sedeService = service;
     }
 
     obtenerSedes(req, res) {
@@ -19,6 +19,11 @@ class SedeController {
             .then(sede => res.status(200).json(sede));
     }
 
+    // obtenerSedePorNombre(req, res) {
+    //     return this.sedeService.obtenerSedePorNombre(req.params.nombre)
+    //         .then(sede => res.status(200).json(sede));
+    // }
+
     crearSede(req, res) {
         return this.sedeService.crearSede(req.body)
             .then(sede => res.status(200).json({
@@ -30,8 +35,7 @@ class SedeController {
     actualizarSedePorId(req, res) {
         return this.sedeService.actualizarSedePorId(req.params.id, req.body)
             .then(sede => res.status(200).json({
-                message:
-                    `Sede con nombre ${sede.nombre} actualizada correctamente`,
+                message:`Sede con id ${sede.id} actualizada correctamente`,
                 data: sede
             }));
     }

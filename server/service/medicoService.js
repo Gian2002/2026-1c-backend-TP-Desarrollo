@@ -6,53 +6,55 @@ import {
 } from '../errors/medicoErrors.js';
 
 class MedicoService {
+  static _instance;
+
   constructor({
-    medicosRepository = new MedicosRepository()
+    medicosRepository = MedicosRepository.instance()
   } = {}) {
     this.medicosRepository = medicosRepository;
   }
 
-  obtenerMedicos(){
+  obtenerMedicos() {
     return this.medicosRepository.obtenerTodos();
   }
 
-  obtenerMedicoPorId(id){
+  obtenerMedicoPorId(id) {
     return this.medicosRepository.buscarPorId(id).then(medico => this.validarExistencia(id, medico));
   }
 
-  crearMedico(medico){
-    if(!medico || !medico.id || !medico.usuario || !medico.matricula || !medico.nombre){
-      return Promise.reject(new ErrorMedicoCamposFaltantes(medico))
+  crearMedico(medico) {
+    if (!medico || !medico.usuario || !medico.matricula || !medico.nombre) {
+      throw new ErrorMedicoCamposFaltantes(medico);
     }
 
     return this.medicosRepository.buscarPorMatricula(medico.matricula)
       .then(medicoExistente => {
-      if(medicoExistente){
-        throw new ErrorMedicoYaExiste(medico.matricula);
-      }
+        if (medicoExistente) {
+          throw new ErrorMedicoYaExiste(medico.matricula);
+        }
 
-      return this.medicosRepository.crear(medico);
-    });
+        return this.medicosRepository.crear(medico);
+      });
   }
 
-  actualizarMedicoPorId(id, medico){
+  actualizarMedicoPorId(id, medico) {
     return this.medicosRepository.actualizarPorId(id, medico)
       .then(medico => this.validarExistencia(id, medico))
   }
 
   eliminarMedicoPorId(id) {
-        return this.medicosRepository.buscarPorId(id).then((medico) => {
-        this.validarExistencia(id, medico);
-        return this.medicosRepository.eliminarPorId(medico.id);
+    return this.medicosRepository.buscarPorId(id).then((medico) => {
+      this.validarExistencia(id, medico);
+      return this.medicosRepository.eliminarPorId(medico.id);
     });
-    }  
+  }
 
   validarExistencia(id, medico) {
-      if (!medico) {
-          throw new ErrorMedicoNoEncontrado(id);
-      }
-      return medico;
+    if (!medico) {
+      throw new ErrorMedicoNoEncontrado(id);
     }
+    return medico;
+  }
 
   static instance() {
     this._instance ||= new this();

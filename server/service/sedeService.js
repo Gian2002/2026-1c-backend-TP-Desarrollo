@@ -9,7 +9,7 @@ class SedeService {
     static _instance;
 
     constructor({
-        sedeRepository = new SedeRepository()
+        sedeRepository = SedeRepository.instance()
     } = {}) {
         this.sedeRepository = sedeRepository;
     }
@@ -23,15 +23,18 @@ class SedeService {
             .then(sede => this.validarExistencia(id, sede));
     }
 
+    obtenerSedePorNombre(nombre) {
+        return this.sedeRepository.buscarPorNombre(nombre);
+    }
+
     crearSede(sede) {
         if (!sede || !sede.nombre || !sede.direccion) {
-            return Promise.reject(new ErrorSedeCamposFaltantes(sede));
+            throw new ErrorSedeCamposFaltantes(sede);
         }
 
-        return this.sedeRepository.obtenerTodos()
+        return this.sedeRepository.buscarPorNombre(sede.nombre)
             .then(existente => {
-                const yaExiste = existente.some(s => s.nombre === sede.nombre);
-                if (yaExiste) {
+                if (existente) {
                     throw new ErrorSedeYaExiste(sede.nombre);
                 }
 
@@ -57,6 +60,13 @@ class SedeService {
         }
         return sede;
     }
+
+    // validarExistenciaNombre(nombre, sede) {
+    //     if (!sede) {
+    //         throw new ErrorSedeNoEncontrada(nombre);
+    //     }
+    //     return sede;
+    // }
 
     static instance() {
         this._instance ||= new this();

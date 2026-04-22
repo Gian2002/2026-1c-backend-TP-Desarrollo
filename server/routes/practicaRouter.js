@@ -14,7 +14,7 @@ router.route("/:id")
     .put((req, res) => practicaControler.actualizarPracticaPorId(req, res))
     .delete((req, res) => practicaControler.eliminarPracticaPorId(req, res));
 
-router.route("/codigo/:codigo")
-    .get((req, res) => practicaControler.obtenerPracticaPorCodigo(req, res))
+// router.route("/codigo/:codigo")
+//     .get((req, res) => practicaControler.obtenerPracticaPorCodigo(req, res))
 
 export default router;

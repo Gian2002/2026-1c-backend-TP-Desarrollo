@@ -6,16 +6,17 @@ class Practica {
   #duracionTurnoEnMins;
   #costo;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {string} codigo
    * @param {string} nombre
    * @param {number} duracionTurnoEnMins
    * @param {number} costo
    */
-  constructor(id, codigo, nombre, duracionTurnoEnMins, costo) {
+  constructor(codigo, nombre, duracionTurnoEnMins, costo) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Practica.numId);
     /** @type {string} */
     this.#codigo = codigo;
     /** @type {string} */
@@ -24,6 +25,8 @@ class Practica {
     this.#duracionTurnoEnMins = duracionTurnoEnMins;
     /** @type {number} */
     this.#costo = costo;
+
+    Practica.numId++;
   }
 
   toJSON() {
@@ -36,8 +39,15 @@ class Practica {
     };
   }
 
-  get id() {
-    return this.#id;
+  get id() {return this.#id;}
+
+  get codigo() {return this.#codigo;}
+
+  actualizar(data) {
+    if (data.codigo !== undefined) this.#codigo = data.codigo;
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.duracionTurnoEnMins !== undefined) this.#duracionTurnoEnMins = data.duracionTurnoEnMins;
+    if (data.costo !== undefined) this.#costo = data.costo;
   }
 }
 

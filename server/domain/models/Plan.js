@@ -9,21 +9,24 @@ class Plan {
   #coberturasEspecialidad;
   #coberturasPractica;
 
+  static numId = 1;
+
   /**
-   * @param {string} id
    * @param {string} nombre
    * @param {CoberturaEspecialidad[]} coberturasEspecialidad
    * @param {CoberturaPractica[]} coberturasPractica
    */
-  constructor(id, nombre, coberturasEspecialidad = [], coberturasPractica = []) {
+  constructor(nombre, coberturasEspecialidad = [], coberturasPractica = []) {
     /** @type {string} */
-    this.#id = id;
+    this.#id = String(Plan.numId);
     /** @type {string} */
     this.#nombre = nombre;
     /** @type {CoberturaEspecialidad[]} */
     this.#coberturasEspecialidad = coberturasEspecialidad;
     /** @type {CoberturaPractica[]} */
     this.#coberturasPractica = coberturasPractica;
+
+    Plan.numId++;
   }
 
   /**
@@ -55,26 +58,16 @@ class Plan {
     return this.#nombre;
   }
 
-  set nombre(nombre) {
-    this.#nombre = nombre;
-  }
-
-  get coberturasEspecialidad() {
-    return this.#coberturasEspecialidad;
-  }
-
-  set coberturasEspecialidad(coberturasEspecialidad) {
-    this.#coberturasEspecialidad = coberturasEspecialidad;
+  actualizar(data) {
+    if (data.nombre !== undefined) this.#nombre = data.nombre;
+    if (data.coberturasEspecialidad !== undefined) this.#coberturasEspecialidad = data.coberturasEspecialidad;
+    if (data.coberturasPractica !== undefined) this.#coberturasPractica = data.coberturasPractica;
   }
 
   get coberturasPractica() {
     return this.#coberturasPractica;
   }
 
-  set coberturasPractica(coberturasPractica) {
-    this.#coberturasPractica = coberturasPractica;
-  }
-  
 }
 
 export default Plan;

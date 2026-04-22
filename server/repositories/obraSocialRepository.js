@@ -2,9 +2,11 @@ import ObraSocial from '../domain/models/ObraSocial.js';
 
 class obraSocialRepository {
     constructor() {
-        this.obraSociales = [{ "id": "10", "nombre": "OSDE", "planes": [null] },
-        { "id": "11", "nombre": "Luis Pasteur", "planes": [null] }, { "id": "12", "nombre": "Galeno", "planes": [null] }];
-        this.nextId = 1;
+        this.obraSociales = [
+            new ObraSocial("OSDE", [null]),
+            new ObraSocial("Luis Pasteur", [null]),
+            new ObraSocial("Galeno", [null])
+        ];
     }
 
     obtenerTodos() {
@@ -18,12 +20,7 @@ class obraSocialRepository {
     crear(obraSocial) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-
-                const nuevaObrasocial = {
-                    id: this.nextId++,
-                    nombre: obraSocial.nombre,
-                    plan: obraSocial.plan
-                };
+                const nuevaObrasocial = new ObraSocial(obraSocial.nombre, obraSocial.plan);
                 this.obraSociales.push(nuevaObrasocial);
                 resolve(nuevaObrasocial);
             });
@@ -73,6 +70,12 @@ class obraSocialRepository {
                 resolve(eliminado);
             });
         });
+    }
+    static _instance;
+
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
     }
 }
 

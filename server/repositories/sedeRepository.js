@@ -3,10 +3,9 @@ import Sede from '../domain/models/Sede.js';
 class SedeRepository {
     constructor() {
         this.sedes = [
-            { id: '10', nombre: 'Sede Centro', direccion: 'Av. Siempreviva 123' },
-            { id: '11', nombre: 'Sede Norte', direccion: 'Calle Falsa 456' }
+            new Sede('Sede Centro', 'Av. Siempreviva 123'),
+            new Sede('Sede Norte', 'Calle Falsa 456')
         ];
-        this.nextId = 1;
     }
 
     obtenerTodos() {
@@ -20,11 +19,7 @@ class SedeRepository {
     crear(sede) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevaSede = {
-                    id: this.nextId++,
-                    nombre: sede.nombre,
-                    direccion: sede.direccion
-                };
+                const nuevaSede = new Sede(sede.nombre, sede.direccion);
                 this.sedes.push(nuevaSede);
                 resolve(nuevaSede);
             });
@@ -34,7 +29,17 @@ class SedeRepository {
     buscarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.sedes.find(s => String(s.id) === String(id)) ?? null);
+                resolve(this.sedes.find(s => s.id === id) ?? null);
+            });
+        });
+    }
+
+    buscarPorNombre(nombre) {
+        return new Promise((resolve, reject) => {
+            asincronico(() => {
+                resolve(
+                    this.sedes.find(s => s.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
+                );
             });
         });
     }
@@ -46,10 +51,7 @@ class SedeRepository {
                     if (!sede || !datos) {
                         return resolve(null);
                     }
-
-                    if (datos.nombre) sede.nombre = datos.nombre;
-                    if (datos.direccion) sede.direccion = datos.direccion;
-
+                    sede.actualizar(datos);
                     resolve(sede);
                 });
             });
@@ -59,20 +61,23 @@ class SedeRepository {
     eliminarPorId(id) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const eliminado = this.sedes.find(
-                    s => String(s.id) === String(id)
-                );
-
-                this.sedes = this.sedes.filter(
-                    s => String(s.id) !== String(id)
-                );
+                const eliminado = this.sedes.find(s => s.id === id);
+                this.sedes = this.sedes.filter(s => s.id !== id);
 
                 resolve(eliminado);
             });
         });
     }
+
+    static _instance;
+
+    static instance() {
+        this._instance ||= new this();
+        return this._instance;
+    }
 }
 
+//MOCK PARA PRUEBAS INICIALES :)
 function asincronico(callback) {
     setTimeout(callback, 500);
 }

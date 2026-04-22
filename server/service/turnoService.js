@@ -1,5 +1,5 @@
 import TurnoRepository from '../repositories/turnoRepository.js';
-import { medicoService } from './index.js';
+import MedicoService from './medicoService.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import {
     ErrorTurnoCamposFaltantes,
@@ -13,9 +13,11 @@ class TurnoService{
     static _instance;
     
     constructor({
-        turnoRepository = TurnoRepository.instance()
+        turnoRepository = TurnoRepository.instance(),
+        medicoService = MedicoService.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
+        this.medicoService = medicoService;
     }
 
     obtenerTurnos() {
@@ -32,7 +34,7 @@ class TurnoService{
             throw new ErrorTurnoCamposFaltantes(turno);
         }
 
-        return medicoService.obtenerMedicoPorId(turno.medico)
+        return this.medicoService.obtenerMedicoPorId(turno.medico)
             .then(medico => {
                 const fechaTurno = new Date(turno.fechaHora);
                 const diasSemana = [

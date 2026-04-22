@@ -10,7 +10,7 @@ class ObraSocial {
 
   /**
    * @param {string} nombre
-   * @param {Plan[]} planes
+   * @param {Plan[]} planes - id
    */
   constructor(nombre, planes = []) {
     /** @type {string} */
@@ -30,14 +30,6 @@ class ObraSocial {
   actualizar(data) {
     if (data.nombre !== undefined) this.#nombre = data.nombre;
     if (data.planes !== undefined) this.#planes = data.planes;
-  }
-
-  toJSON() {
-    return {
-      id: this.#id,
-      nombre: this.#nombre,
-      planes: this.#planes
-    };
   }
 }
 

@@ -13,8 +13,8 @@ class Notificacion {
   static numId = 1;
 
   /**
-   * @param {Usuario} destinatario
-   * @param {Usuario} remitente
+   * @param {Usuario} destinatario - id
+   * @param {Usuario} remitente - id
    * @param {string} mensaje
    * @param {Date} fechaHoraCreacion
    * @param {Date|null} fechaHoraLeida

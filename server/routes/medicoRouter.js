@@ -14,4 +14,8 @@ router.route('/:id')
   .put((req, res) => medicoController.actualizarMedicoPorId(req, res))
   .delete((req, res) => medicoController.eliminarMedicoPorId(req, res))
 
+router.route('/:id/disponibilidades')
+  .get((req, res) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res))
+  .post((req, res) => medicoController.agregarDisponibilidadesPorMedicoId(req, res))
+
 export default router;

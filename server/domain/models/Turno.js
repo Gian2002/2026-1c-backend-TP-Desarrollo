@@ -19,12 +19,12 @@ class Turno {
   static numId = 1;
 
   /**
-   * @param {Medico} medico
-   * @param {Paciente} paciente
+   * @param {Medico} medico - id
+   * @param {Paciente} paciente - id
    * @param {Date} fechaHora
-   * @param {Practica} practica
+   * @param {Practica} practica - id
    * @param {string} estado - EstadoTurno enum value
-   * @param {Sede} sede
+   * @param {Sede} sede - id
    * @param {number} costo
    */
   constructor(medico, paciente, fechaHora, practica, estado, sede, costo) {

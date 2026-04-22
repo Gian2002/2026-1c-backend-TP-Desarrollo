@@ -1,5 +1,8 @@
 import TurnoRepository from '../repositories/turnoRepository.js';
-import { medicoService, sedeService, pacienteService, practicaService } from './index.js';
+import MedicoService from './medicoService.js';
+import SedeService from './sedeService.js';
+import PacienteService from './pacienteService.js';
+import PracticaService from './practicaService.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import {
     ErrorTurnoCamposFaltantes,
@@ -14,10 +17,16 @@ class TurnoService{
     
     constructor({
         turnoRepository = TurnoRepository.instance(),
-        medicoService = MedicoService.instance()
+        medicoService = MedicoService.instance(),
+        sedeService = SedeService.instance(),
+        pacienteService = PacienteService.instance(),
+        practicaService = PracticaService.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoService = medicoService;
+        this.sedeService = sedeService;
+        this.pacienteService = pacienteService;
+        this.practicaService = practicaService;
     }
 
     obtenerTurnos() {
@@ -36,10 +45,10 @@ class TurnoService{
         }
 
         let validaciones = [
-            medicoService.obtenerMedicoPorId(turno.medico),
-            sedeService.obtenerSedePorId(turno.sede),
-            pacienteService.obtenerPacientePorId(turno.paciente),
-            practicaService.obtenerPracticaPorId(turno.practica)
+            this.medicoService.obtenerMedicoPorId(turno.medico),
+            this.sedeService.obtenerSedePorId(turno.sede),
+            this.pacienteService.obtenerPacientePorId(turno.paciente),
+            this.practicaService.obtenerPracticaPorId(turno.practica)
         ];
 
         return Promise.all(validaciones)

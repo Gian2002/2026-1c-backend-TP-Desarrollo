@@ -86,32 +86,6 @@ class PacientesRepository {
     });
   }
 
-  crear(paciente) {
-    return new Promise((resolve, reject) => {
-      asincronico(() => {
-        const nuevoPaciente = new Paciente(paciente.usuario, paciente.nombre, paciente.dni, paciente.fechaNacimiento, paciente.obraSocial, paciente.plan, []);
-        this.pacientes.push(nuevoPaciente);
-        resolve(nuevoPaciente);
-      });
-    });
-  }
-
-  buscarPorId(id) {
-    return new Promise((resolve, reject) => {
-      asincronico(() => {
-        resolve(this.pacientes.find(p => String(p.id) === String(id)) ?? null);
-      });
-    });
-  }
-
-  buscarPorDni(dni) {
-    return new Promise((resolve, reject) => {
-      asincronico(() => {
-        resolve(this.pacientes.find(p => p.dni === dni) ?? null);
-      });
-    });
-  }
-
   actualizarPorId(id, datos) {
     return new Promise((resolve) => {
       asincronico(() => {

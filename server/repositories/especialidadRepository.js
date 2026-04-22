@@ -4,7 +4,8 @@ class EspecialidadRepository {
     constructor() {
         this.especialidades = [
             new Especialidad('Cardiologia', 20, 25000),
-            new Especialidad('Pediatria', 25, 20000)
+            new Especialidad('Pediatria', 25, 20000),
+            new Especialidad('Dermatologia', 15, 22000)
         ];
     }
 

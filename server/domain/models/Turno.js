@@ -62,6 +62,10 @@ class Turno {
     return this.#medico;
   }
 
+  get fechaHora() {
+    return this.#fechaHora;
+  }
+
   actualizar(data) {
     if (data.medico !== undefined) this.#medico = data.medico;
     if (data.paciente !== undefined) this.#paciente = data.paciente;

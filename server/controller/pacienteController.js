@@ -22,7 +22,7 @@ class PacienteController {
     crearPaciente(req, res) {
         return this.pacienteService.crearPaciente(req.body)
             .then(paciente => {
-    return res.status(200).json({
+        return res.status(200).json({
         message: `Paciente con DNI ${paciente?.dni} creado correctamente`,
         data: paciente
     });

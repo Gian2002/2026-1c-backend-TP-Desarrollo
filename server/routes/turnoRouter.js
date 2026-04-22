@@ -14,6 +14,6 @@ router.route('/:id')
   .delete((req, res) => turnoController.eliminarTurnoPorId(req, res))  
 
 router.route('/:id/cancelar')
-  .patch((req, res) => turnoController.cancelarTurnoPorId(req, res))
+  .patch((req, res) => turnoController.cancelarTurno(req, res))
 
 export default router;

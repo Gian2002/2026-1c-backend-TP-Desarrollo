@@ -24,7 +24,7 @@ class Paciente {
    * @param {Plan} plan - id
    */
 
-  constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {
+  constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan) {
     this.#id = String(Paciente.numId);
     this.#nombre = nombre;
     this.#dni = dni;
@@ -34,7 +34,6 @@ class Paciente {
     this.#obraSocial = obraSocial;
     this.#plan = plan;
     this.#usuario = usuario;
-    this.#historialEstados = historialEstados;
 
     Paciente.numId++;
   }
@@ -48,7 +47,7 @@ class Paciente {
       fechaNacimiento: this.#fechaNacimiento,
       obraSocial: this.#obraSocial,
       plan: this.#plan,
-      historialEstados: this.#historialEstados
+
     };
   }
 
@@ -63,13 +62,65 @@ class Paciente {
     if (data.fechaNacimiento !== undefined) this.#fechaNacimiento = data.fechaNacimiento;
     if (data.obraSocial !== undefined) this.#obraSocial = data.obraSocial;
     if (data.plan !== undefined) this.#plan = data.plan;
-    if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
   }
 
-  // no se si se usa
-  // get dni() {
-  //   return this.#dni; 
-  // }
+ 
+  //getters
+  get id() {
+    return this.#id;
+  }
+
+  get usuario() {
+    return this.#usuario;
+  }
+
+  get nombre() {
+    return this.#nombre;
+  }
+
+  get dni() {
+    return this.#dni;
+  }
+
+  get fechaNacimiento() {
+    return this.#fechaNacimiento;
+  }
+
+  get obraSocial() {
+    return this.#obraSocial;
+  }
+
+  get plan() {
+    return this.#plan;
+  }
+
+  get historialEstados() {
+    return this.#historialEstados;
+  }
+
+//Setters
+set usuario(value) {
+  this.#usuario = value;
 }
 
+set nombre(value) {
+  this.#nombre = value;
+}
+
+set dni(value) {
+  this.#dni = value;
+}
+
+set fechaNacimiento(value) {
+  this.#fechaNacimiento = value;
+}
+
+set obraSocial(value) {
+  this.#obraSocial = value;
+}
+
+set plan(value) {
+  this.#plan = value;
+}
+}
 export default Paciente;

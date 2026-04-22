@@ -68,6 +68,9 @@ class Plan {
     return this.#coberturasPractica;
   }
 
+  get coberturasEspecialidad() {
+    return this.#coberturasEspecialidad;
+  }
 }
 
 export default Plan;

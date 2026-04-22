@@ -59,7 +59,10 @@ class Turno {
 }
 
   get medico() {
-    return this.#medico;
+    return this.#medico;}
+    
+  get fechaHora() {
+  return this.#fechaHora;
 }
 
   actualizar(data) {

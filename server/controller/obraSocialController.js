@@ -44,7 +44,24 @@ class obraSocialController {
             }));
     }
 
-    static instance() {
+    agregarPlanAObraSocial(req, res) {
+    return this.obraSocialService
+        .agregarPlanAObraSocial(req.params.id, req.body.planId)
+        .then(os => res.status(200).json({
+            message: `Plan agregado correctamente a ${os.nombre}`,
+            data: os
+        }));
+    }
+
+    eliminarPlanDeObraSocial(req, res) {
+        return this.obraSocialService
+            .eliminarPlanDeObraSocial(req.params.id, req.body.planId)
+            .then(os => res.status(200).json({
+                message: `Plan eliminado correctamente de ${os.nombre}`,
+                data: os
+            }));
+    }
+        static instance() {
         this._instance ||= new this();
 
         return this._instance;

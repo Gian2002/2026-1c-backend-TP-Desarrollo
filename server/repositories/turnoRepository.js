@@ -11,18 +11,18 @@ class TurnoRepository{
         const pacientes = PacientesRepository.instance().pacientes;
         this.turnos = [
             new Turno(
-                medicos[0],
-                pacientes[0],
-                new Date("2026-05-10"),
+                new Medico(null, "12345", "Dr.House", null, null, null, null),
+                new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
+                new Date("2026-04-21T16:00:00Z"),
                 null,
                 EstadoTurno.RESERVADO,
                 null,
                 0
             ),
             new Turno(
-                medicos[1],
-                pacientes[1],
-                new Date("2026-05-11"),
+                new Medico(null, "12346", "Dr.Gray", null, null, null, null),
+                new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, []),
+               new Date("2026-04-21T16:00:00Z"),
                 null,
                 EstadoTurno.RESERVADO,
                 null,

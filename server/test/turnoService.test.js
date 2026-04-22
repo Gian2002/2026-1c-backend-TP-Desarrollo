@@ -5,8 +5,9 @@ import MedicoRepository from '../repositories/medicoRepository.js';
 import Turno from '../domain/models/Turno.js';
 import Medico from '../domain/models/Medico.js';
 import Paciente from '../domain/models/Paciente.js';
-import { EstadoTurno } from '../domain/enums/Enums.js';
-import { ErrorTurnoCancelacionInvalida } from '../errors/turnoErrors.js';
+import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
+import { EstadoTurno, DiaSemana } from '../domain/enums/Enums.js';
+import { ErrorTurnoCancelacionInvalida, ErrorTurnoSinDisponibilidad } from '../errors/turnoErrors.js';
 
 describe('Cancelación de turnos', () => {
 
@@ -80,5 +81,96 @@ describe('Cancelación de turnos', () => {
         await jest.runAllTimersAsync();
 
         await expectPromise;
+    });
+});
+
+describe('Alta de turno valida disponibilidad', () => {
+    let turnoService;
+    let turnoRepository;
+    let medicoService;
+
+    beforeEach(() => {
+        turnoRepository = {
+            buscarPorMedicoYFecha: jest.fn().mockResolvedValue(null),
+            crear: jest.fn().mockImplementation(async (turno) => ({
+                id: 'nuevo-turno',
+                ...turno,
+                estado: EstadoTurno.CONFIRMADO
+            }))
+        };
+
+        medicoService = {
+            obtenerMedicoPorId: jest.fn()
+        };
+
+        turnoService = new TurnoService({
+            turnoRepository,
+            medicoService,
+            sedeService: {
+                obtenerSedePorId: jest.fn().mockResolvedValue({ id: '1' })
+            },
+            pacienteService: {
+                obtenerPacientePorId: jest.fn().mockResolvedValue({ id: '1' })
+            },
+            practicaService: {
+                obtenerPracticaPorId: jest.fn().mockResolvedValue({ id: '1' })
+            }
+        });
+    });
+
+    test('Debe crear el turno cuando el medico tiene disponibilidad en dia y horario', async () => {
+        const medicoDisponible = new Medico(
+            null,
+            '12347',
+            'Dr.Disponible',
+            [],
+            [],
+            [],
+            [new DisponibilidadHoraria(DiaSemana.SABADO, '09:00', '12:00')]
+        );
+
+        medicoService.obtenerMedicoPorId.mockResolvedValue(medicoDisponible);
+
+        const turnoPayload = {
+            medico: '1',
+            paciente: '1',
+            fechaHora: new Date('2026-05-09T10:30:00'),
+            practica: '1',
+            sede: '1',
+            costo: 1000
+        };
+
+        const resultado = await turnoService.crearTurno(turnoPayload);
+
+        expect(resultado).toBeDefined();
+        expect(resultado.id).toBe('nuevo-turno');
+        expect(resultado.medico).toBe(turnoPayload.medico);
+        expect(turnoRepository.crear).toHaveBeenCalledTimes(1);
+    });
+
+    test('Debe rechazar el alta cuando el medico no tiene disponibilidad', async () => {
+        const medicoSinDisponibilidad = new Medico(
+            null,
+            '12348',
+            'Dr.SinDisponibilidad',
+            [],
+            [],
+            [],
+            []
+        );
+
+        medicoService.obtenerMedicoPorId.mockResolvedValue(medicoSinDisponibilidad);
+
+        const turnoPayload = {
+            medico: '1',
+            paciente: '1',
+            fechaHora: new Date('2026-05-09T10:30:00'),
+            practica: '1',
+            sede: '1',
+            costo: 1000
+        };
+
+        await expect(turnoService.crearTurno(turnoPayload)).rejects.toThrow(ErrorTurnoSinDisponibilidad);
+        expect(turnoRepository.crear).not.toHaveBeenCalled();
     });
 });

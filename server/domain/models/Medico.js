@@ -20,9 +20,9 @@ class Medico {
    * @param {Usuario} usuario
    * @param {string} matricula
    * @param {string} nombre
-   * @param {Especialidad[]} especialidades
-   * @param {Practica[]} practicas
-   * @param {Sede[]} sedes
+   * @param {Especialidad[]} especialidades - id
+   * @param {Practica[]} practicas - id
+   * @param {Sede[]} sedes - id
    * @param {DisponibilidadHoraria[]} disponibilidades
    */
   constructor(usuario, matricula, nombre, especialidades = [], practicas = [], sedes = [], disponibilidades = []) {
@@ -46,18 +46,17 @@ class Medico {
     Medico.numId++;
   }
 
-  get id() {
-    return this.#id;
-  }
+  get id() {return this.#id;}
+
+  get matricula() {return this.#matricula;}
 
   actualizar(data) {
     if (data.usuario !== undefined) this.#usuario = data.usuario;
     if (data.matricula !== undefined) this.#matricula = data.matricula;
     if (data.nombre !== undefined) this.#nombre = data.nombre;
-    if (data.especialidades !== undefined) this.#especialidades = data.especialidades;
-    if (data.practicas !== undefined) this.#practicas = data.practicas;
-    if (data.sedes !== undefined) this.#sedes = data.sedes;
-    if (data.disponibilidades !== undefined) this.#disponibilidades = data.disponibilidades;
+    if (data.especialidades !== undefined) this.#especialidades = Array.isArray(data.especialidades) ? data.especialidades : [];
+    if (data.practicas !== undefined) this.#practicas = Array.isArray(data.practicas) ? data.practicas : [];
+    if (data.sedes !== undefined) this.#sedes = Array.isArray(data.sedes) ? data.sedes : [];
   }
 
   toJSON() {
@@ -77,8 +76,11 @@ class Medico {
    * @param {DisponibilidadHoraria} disponibilidad
    * @returns {void}
    */
-
-  definirDisponibilidad(disponibilidad) {}
+  definirDisponibilidad(disponibilidad) {
+    disponibilidad.forEach(dispo => {
+      this.#disponibilidades.push(new DisponibilidadHoraria(dispo.diaSemana, dispo.horaDesde, dispo.horaHasta));
+    });
+  }
   
 }
 

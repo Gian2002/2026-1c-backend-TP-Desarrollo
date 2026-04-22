@@ -16,12 +16,12 @@ class Paciente {
   static numId = 1;
 
   /**
-   * @param {Usuario} usuario
+   * @param {Usuario} usuario - id
    * @param {string} nombre
    * @param {string} dni
    * @param {Date} fechaNacimiento
-   * @param {ObraSocial} obraSocial
-   * @param {Plan} plan
+   * @param {ObraSocial} obraSocial - id
+   * @param {Plan} plan - id
    */
 
   constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan) {

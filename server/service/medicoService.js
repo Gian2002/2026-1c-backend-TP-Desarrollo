@@ -1,4 +1,5 @@
 import MedicosRepository from '../repositories/medicoRepository.js';
+import { especialidadService, practicaService, sedeService } from './index.js';
 import {
   ErrorMedicoCamposFaltantes,
   ErrorMedicoYaExiste,
@@ -19,11 +20,12 @@ class MedicoService {
   }
 
   obtenerMedicoPorId(id) {
-    return this.medicosRepository.buscarPorId(id).then(medico => this.validarExistencia(id, medico));
+    return this.medicosRepository.buscarPorId(id)
+      .then(medico => this.validarExistencia(id, medico));
   }
 
   crearMedico(medico) {
-    if (!medico || !medico.usuario || !medico.matricula || !medico.nombre) {
+    if (!medico || !medico.matricula || !medico.nombre) {
       throw new ErrorMedicoCamposFaltantes(medico);
     }
 
@@ -33,7 +35,20 @@ class MedicoService {
           throw new ErrorMedicoYaExiste(medico.matricula);
         }
 
-        return this.medicosRepository.crear(medico);
+        let validaciones = [];
+        if (medico.especialidades) {
+          validaciones.push(...medico.especialidades.map(id => especialidadService.obtenerEspecialidadPorId(id)));
+        }
+        if (medico.practicas) {
+          validaciones.push(...medico.practicas.map(id => practicaService.obtenerPracticaPorId(id)));
+        }
+        if (medico.sedes) {
+          validaciones.push(...medico.sedes.map(id => sedeService.obtenerSedePorId(id)));
+        }
+
+        return Promise.all(validaciones).then(() => {
+          return this.medicosRepository.crear(medico);
+        });
       });
   }
 
@@ -46,6 +61,18 @@ class MedicoService {
     return this.medicosRepository.buscarPorId(id).then((medico) => {
       this.validarExistencia(id, medico);
       return this.medicosRepository.eliminarPorId(medico.id);
+    });
+  }
+
+  agregarDisponibilidadesPorMedicoId(id, body) {
+
+    if (!body || !body.disponibilidades || body.disponibilidades.length === 0 || !body.disponibilidades.every(dispo => dispo.diaSemana && dispo.horaDesde && dispo.horaHasta)) {
+      throw new ErrorMedicoCamposFaltantes(body); // Revisar de implementar un error específico para disponibilidad horaria. Tambien hay que validar que el formato de los campos sea correcto (ej: horaInicio y horaFin sean horas validas, diaSemana sea un valor valido, etc)
+    }
+
+    return this.medicosRepository.actualizarDisponibilidadesPorId(id, body).then((medico) => {
+      this.validarExistencia(id, medico);
+      return medico;
     });
   }
 

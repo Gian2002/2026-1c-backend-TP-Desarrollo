@@ -58,14 +58,6 @@ class ObraSocial {
     if (data.nombre !== undefined) this.#nombre = data.nombre;
     if (data.planes !== undefined) this.#planes = data.planes;
   }
-
-  toJSON() {
-    return {
-      id: this.#id,
-      nombre: this.#nombre,
-      planes: this.#planes
-    };
-  }
 }
 
 export default ObraSocial;

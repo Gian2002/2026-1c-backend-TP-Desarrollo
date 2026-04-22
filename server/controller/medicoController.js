@@ -43,6 +43,19 @@ class MedicoController {
       }));
   }
 
+  obtenerDisponibilidadesPorMedicoId(req, res) {
+    return this.medicoService.obtenerMedicoPorId(req.params.id)
+      .then(medico => res.status(200).json(medico.disponibilidades));
+  }
+
+  agregarDisponibilidadesPorMedicoId(req, res) {
+    return this.medicoService.agregarDisponibilidadesPorMedicoId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+        message: `Disponibilidad horaria agregada correctamente`,
+        data: medico
+      }));
+  }
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

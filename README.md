@@ -45,7 +45,17 @@ Esta capa se encarga de la gestión y almacenamiento de la información del sist
 En esta entrega en particular, la persistencia se realiza en memoria, por lo que los datos no se almacenan de forma permanente y se pierden al reiniciar la aplicación. En adición a esto, hardcodeamos algunos ejemplos con el fin de 
 hacer los testeos más dinámicos.
 
-# 📚 Documentación Adicional
+# Dependencias
+
+A continuación se listan las principales dependencias utilizadas en el trabajo:
+* **express**: framework para crear el servidor y manejar rutas HTTP.
+* **zod**: librería para validación de datos mediante esquemas.
+* **dotenv**: permite gestionar variables de entorno desde un archivo .env.
+* **cors**: middleware para habilitar solicitudes entre distintos orígenes.
+* **jest**: herramienta para realizar tests unitarios automatizados.
+* **babel-jest**: permite ejecutar tests con sintaxis moderna de JavaScript.
+
+# Documentación Adicional
 
 Para mantener el README principal enfocado en la descripción general del trabajo, se documentaron en archivos separados algunas decisiones clave del desarrollo:
 

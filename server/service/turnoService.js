@@ -13,9 +13,11 @@ class TurnoService{
     static _instance;
     
     constructor({
-        turnoRepository = TurnoRepository.instance()
+        turnoRepository = TurnoRepository.instance(),
+        medicoService = MedicoService.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
+        this.medicoService = medicoService;
     }
 
     obtenerTurnos() {

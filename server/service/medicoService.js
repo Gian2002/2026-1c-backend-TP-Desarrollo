@@ -1,5 +1,7 @@
 import MedicosRepository from '../repositories/medicoRepository.js';
-import { especialidadService, practicaService, sedeService } from './index.js';
+import EspecialidadService from './especialidadService.js';
+import PracticaService from './practicaService.js';
+import SedeService from './sedeService.js';
 import {
   ErrorMedicoCamposFaltantes,
   ErrorMedicoYaExiste,
@@ -10,9 +12,15 @@ class MedicoService {
   static _instance;
 
   constructor({
-    medicosRepository = MedicosRepository.instance()
+    medicosRepository = MedicosRepository.instance(),
+    especialidadService = EspecialidadService.instance(),
+    practicaService = PracticaService.instance(),
+    sedeService = SedeService.instance()
   } = {}) {
     this.medicosRepository = medicosRepository;
+    this.especialidadService = especialidadService;
+    this.practicaService = practicaService;
+    this.sedeService = sedeService;
   }
 
   obtenerMedicos() {
@@ -37,13 +45,13 @@ class MedicoService {
 
         let validaciones = [];
         if (medico.especialidades) {
-          validaciones.push(...medico.especialidades.map(id => especialidadService.obtenerEspecialidadPorId(id)));
+          validaciones.push(...medico.especialidades.map(id => this.especialidadService.obtenerEspecialidadPorId(id)));
         }
         if (medico.practicas) {
-          validaciones.push(...medico.practicas.map(id => practicaService.obtenerPracticaPorId(id)));
+          validaciones.push(...medico.practicas.map(id => this.practicaService.obtenerPracticaPorId(id)));
         }
         if (medico.sedes) {
-          validaciones.push(...medico.sedes.map(id => sedeService.obtenerSedePorId(id)));
+          validaciones.push(...medico.sedes.map(id => this.sedeService.obtenerSedePorId(id)));
         }
 
         return Promise.all(validaciones).then(() => {

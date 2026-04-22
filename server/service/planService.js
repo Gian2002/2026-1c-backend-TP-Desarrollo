@@ -91,11 +91,11 @@ class PlanService {
     }
 
     agregarCoberturaPractica(planId, coberturaPractica) {
-        if (!coberturaPractica || coberturaPractica.practicaId === undefined || coberturaPractica.nivel === undefined) {
-            return Promise.reject(new PlanError(400, 'Faltan campos requeridos: practicaId, nivel.'));
+        if (!coberturaPractica || coberturaPractica.practicaID === undefined || coberturaPractica.nivel === undefined) {
+            return Promise.reject(new PlanError(400, 'Faltan campos requeridos: practicaID, nivel.'));
         }
 
-        const practicaId = coberturaPractica.practicaId;
+        const practicaId = coberturaPractica.practicaID;
 
         if (practicaId === undefined || practicaId === null || practicaId === '') {
             return Promise.reject(new PlanError(400, 'El id de la practica es obligatorio.'));
@@ -129,7 +129,7 @@ class PlanService {
     }
 
     actualizarCoberturaPractica(planId, practicaId, datos) {
-        const practicaIdEnBody = datos?.practicaId;
+        const practicaIdEnBody = datos?.practicaID;
 
         if (practicaIdEnBody !== undefined && String(practicaIdEnBody) !== String(practicaId)) {
             return Promise.reject(
@@ -175,11 +175,11 @@ class PlanService {
     }  
 
     agregarCoberturaEspecialidad(planId, coberturaEspecialidad) {
-        if (!coberturaEspecialidad || coberturaEspecialidad.especialidadId === undefined || coberturaEspecialidad.nivel === undefined) {
-            return Promise.reject(new PlanError(400, 'Faltan campos requeridos: especialidadId, nivel.'));
+        if (!coberturaEspecialidad || coberturaEspecialidad.especialidadID === undefined || coberturaEspecialidad.nivel === undefined) {
+            return Promise.reject(new PlanError(400, 'Faltan campos requeridos: especialidadID, nivel.'));
         }
 
-        const especialidadId = coberturaEspecialidad.especialidadId;
+        const especialidadId = coberturaEspecialidad.especialidadID;
 
         if (especialidadId === undefined || especialidadId === null || especialidadId === '') {
             return Promise.reject(new PlanError(400, 'El id de la especialidad es obligatorio.'));
@@ -194,7 +194,7 @@ class PlanService {
                 return this.planRepository.obtenerCoberturasEspecialidad(planId)
             .then(coberturas => {
                 if (coberturas === null) {
-                    throw new ErrorPlanNoEncontrado(planId);
+                    throw new PlanError(404, `Cobertura especialidad con id ${planId} no encontrada.`);
                 }
 
                 const existe = coberturas.some(item => String(item?.idEspecialidad ?? item?.especialidadId ?? item?.toJSON?.().especialidad ?? item?.especialidad) === String(especialidadId));
@@ -213,7 +213,7 @@ class PlanService {
     }
 
     actualizarCoberturaEspecialidad(planId, especialidadId, datos) {
-        const especialidadIdEnBody = datos?.especialidadId;
+        const especialidadIdEnBody = datos?.especialidadID;
 
         if (especialidadIdEnBody !== undefined && String(especialidadIdEnBody) !== String(especialidadId)) {
             return Promise.reject(
@@ -227,7 +227,7 @@ class PlanService {
         })
             .then(cobertura => {
                 if (!cobertura) {
-                    throw new ErrorPlanNoEncontrado(especialidadId);
+                    throw new PlanError(404, `Cobertura especialidad con id ${especialidadId} no encontrada.`);
                 }
 
                 return cobertura;
@@ -238,7 +238,7 @@ class PlanService {
         return this.planRepository.eliminarCoberturaEspecialidad(planId, especialidadId)
             .then(cobertura => {
                 if (!cobertura) {
-                    throw new ErrorPlanNoEncontrado(especialidadId);
+                    throw new PlanError(404, `Cobertura especialidad con id ${especialidadId} no encontrada.`);
                 }
 
                 return cobertura;

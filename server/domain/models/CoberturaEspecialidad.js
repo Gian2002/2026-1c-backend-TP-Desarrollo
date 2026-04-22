@@ -23,7 +23,7 @@ class CoberturaEspecialidad {
 
   toJSON() {
     return {
-      especialidad: this.#idEspecialidad,
+      especialidadID: this.#idEspecialidad,
       nivel: this.#nivel
     };
   }

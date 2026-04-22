@@ -282,11 +282,11 @@ function asincronico(callback) {
 }
 
 function obtenerPracticaIdCobertura(cobertura) {
-    return cobertura?.idPractica ?? cobertura?.practicaId ?? cobertura?.toJSON?.().practica ?? cobertura?.practica;
+    return cobertura?.idPractica ?? cobertura?.practicaId ?? cobertura?.toJSON?.().practicaID ?? cobertura?.practica;
 }
 
 function obtenerEspecialidadIdCobertura(cobertura) {
-    return cobertura?.idEspecialidad ?? cobertura?.especialidadId ?? cobertura?.toJSON?.().especialidad ?? cobertura?.especialidad;
+    return cobertura?.idEspecialidad ?? cobertura?.especialidadId ?? cobertura?.toJSON?.().especialidadID ?? cobertura?.especialidad;
 }
 
 export default PlanRepository;

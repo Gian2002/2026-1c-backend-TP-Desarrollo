@@ -18,7 +18,7 @@ class CoberturaPractica {
 
   toJSON() {
     return {
-      practica: this.#idPractica,
+      practicaID: this.#idPractica,
       nivel: this.#nivel
     };
   }

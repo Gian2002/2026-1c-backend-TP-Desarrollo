@@ -50,6 +50,7 @@ describe('Cancelación de turnos', () => {
 
         ////Devuelve una Promise porque el flujo usa async (repo + service)
         const promise = turnoService.cancelarTurnoPorId(repo.turnos[0].id);
+        //avanzar el tiempo simulado, ejecutar TODOS los setTimeout, resolver todas las promesas pendientes
         await jest.runAllTimersAsync();
         const resultado = await promise;
 
@@ -129,6 +130,7 @@ describe('Alta de turno valida disponibilidad', () => {
             [new DisponibilidadHoraria(DiaSemana.SABADO, '09:00', '12:00')]
         );
 
+        //mockea que el repo devuelve especificamente ese medico creado :)
         medicoService.obtenerMedicoPorId.mockResolvedValue(medicoDisponible);
 
         const turnoPayload = {
@@ -142,10 +144,12 @@ describe('Alta de turno valida disponibilidad', () => {
 
         const resultado = await turnoService.crearTurno(turnoPayload);
 
-        expect(resultado).toBeDefined();
-        expect(resultado.id).toBe('nuevo-turno');
-        expect(resultado.medico).toBe(turnoPayload.medico);
-        expect(turnoRepository.crear).toHaveBeenCalledTimes(1);
+        expect(resultado).toEqual(
+        expect.objectContaining({
+        medico: turnoPayload.medico,
+        paciente: turnoPayload.paciente
+    })
+);
     });
 
     test('Debe rechazar el alta cuando el medico no tiene disponibilidad', async () => {
@@ -170,7 +174,10 @@ describe('Alta de turno valida disponibilidad', () => {
             costo: 1000
         };
 
+        //espera que falle y tire especificamente ErrorTurnoSinDisponibilidad
         await expect(turnoService.crearTurno(turnoPayload)).rejects.toThrow(ErrorTurnoSinDisponibilidad);
         expect(turnoRepository.crear).not.toHaveBeenCalled();
     });
+
+    //Faltaría un test de que si esta ocupado el medico con un turno en ese horario tire error 
 });

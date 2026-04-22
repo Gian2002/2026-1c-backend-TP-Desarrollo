@@ -8,23 +8,50 @@ class ObraSocial {
 
   static numId = 1;
 
-  /**
-   * @param {string} nombre
-   * @param {Plan[]} planes
-   */
   constructor(nombre, planes = []) {
-    /** @type {string} */
     this.#id = String(ObraSocial.numId);
-    /** @type {string} */
     this.#nombre = nombre;
-    /** @type {Plan[]} */
     this.#planes = planes;
 
     ObraSocial.numId++;
   }
 
+
+//GETTERS
   get id() {
     return this.#id;
+  }
+
+  get nombre() {
+    return this.#nombre;
+  }
+
+  get planes() {
+    return this.#planes;
+  }
+
+
+//SETTERS
+  set nombre(value) {
+    this.#nombre = value;
+  }
+
+  set planes(value) {
+    this.#planes = value;
+  }
+
+  agregarPlan(plan) {
+    if (!(plan instanceof Plan)) {
+      throw new Error("El plan debe ser una instancia de Plan");
+    }
+
+    this.#planes.push(plan);
+  }
+
+  eliminarPlan(planId) {
+    this.#planes = this.#planes.filter(
+      p => String(p.id) !== String(planId)
+    );
   }
 
   actualizar(data) {

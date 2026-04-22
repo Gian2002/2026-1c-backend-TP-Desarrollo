@@ -3,9 +3,9 @@ import ObraSocial from '../domain/models/ObraSocial.js';
 class obraSocialRepository {
     constructor() {
         this.obraSociales = [
-            new ObraSocial("OSDE", [null]),
-            new ObraSocial("Luis Pasteur", [null]),
-            new ObraSocial("Galeno", [null])
+            new ObraSocial("OSDE", []),
+            new ObraSocial("Luis Pasteur", []),
+            new ObraSocial("Galeno", [])
         ];
     }
 
@@ -20,7 +20,10 @@ class obraSocialRepository {
     crear(obraSocial) {
         return new Promise((resolve, reject) => {
             asincronico(() => {
-                const nuevaObrasocial = new ObraSocial(obraSocial.nombre, obraSocial.plan);
+                  const nuevaObraSocial = new ObraSocial(
+                obraSocial.nombre,
+                obraSocial.planes || []
+            );
                 this.obraSociales.push(nuevaObrasocial);
                 resolve(nuevaObrasocial);
             });
@@ -72,6 +75,44 @@ class obraSocialRepository {
         });
     }
     static _instance;
+
+    agregarPlanAObraSocial(id, plan) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            const obraSocial = this.obraSociales.find(
+                os => String(os.id) === String(id)
+            );
+
+            if (!obraSocial) {
+                return resolve(null);
+            }
+
+            obraSocial.agregarPlan(plan);
+
+            resolve(obraSocial);
+        });
+    });
+    }
+
+    eliminarPlanDeObraSocial(id, planId) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            const obraSocial = this.obraSociales.find(
+                os => String(os.id) === String(id)
+            );
+
+            if (!obraSocial) {
+                return resolve(null);
+            }
+
+            obraSocial.eliminarPlan(planId);
+
+            resolve(obraSocial);
+        });
+    });
+    }
 
     static instance() {
         this._instance ||= new this();

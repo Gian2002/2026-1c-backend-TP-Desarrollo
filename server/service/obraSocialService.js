@@ -1,4 +1,5 @@
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import PlanRepository from '../repositories/planRepository.js';
 import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
@@ -9,9 +10,11 @@ class ObraSocialService {
     static _instance;
 
     constructor({
-        obraSocialRepository = ObraSocialRepository.instance()
+        obraSocialRepository = ObraSocialRepository.instance(),
+        planRepository = PlanRepository.instance()
     } = {}) {
         this.obraSocialRepository = obraSocialRepository;
+        this.planRepository = planRepository;
     }
 
     obtenerObrasSociales() {
@@ -64,6 +67,34 @@ class ObraSocialService {
         return this._instance;
     }
 
+    agregarPlanAObraSocial(obraSocialId, planId) {
+
+    return this.planRepository.buscarPorId(planId)
+        .then(plan => {
+
+            if (!plan) {
+                throw new Error("Plan no encontrado");
+            }
+
+            return this.obraSocialRepository.agregarPlanAObraSocial(
+                obraSocialId,
+                plan
+            );
+        })
+        .then(os => this.validarExistencia(obraSocialId, os));
+    }
+
+    eliminarPlanDeObraSocial(id, planId) {
+
+    return this.planRepository.buscarPorId(planId)
+        .then(plan => {
+            if (!plan) {
+                throw new Error("Plan no encontrado");
+            }
+
+            return this.obraSocialRepository.eliminarPlanDeObraSocial(id, plan.id);
+        });
+}
 }
 
 export default ObraSocialService;

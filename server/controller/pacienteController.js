@@ -21,11 +21,12 @@ class PacienteController {
 
     crearPaciente(req, res) {
         return this.pacienteService.crearPaciente(req.body)
-            .then(paciente => res.status(200).json({
-                message: `Paciente con DNI ${paciente.dni} creado correctamente`,
-                data: paciente
-            }));
-    }
+            .then(paciente => {
+    return res.status(200).json({
+        message: `Paciente con DNI ${paciente?.dni} creado correctamente`,
+        data: paciente
+    });
+});}
 
     actualizarPacientePorId(req, res) {
         return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)

@@ -24,7 +24,7 @@ class Paciente {
    * @param {Plan} plan
    */
 
-  constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan, historialEstados) {
+  constructor(usuario, nombre, dni, fechaNacimiento, obraSocial, plan) {
     this.#id = String(Paciente.numId);
     this.#nombre = nombre;
     this.#dni = dni;
@@ -34,7 +34,6 @@ class Paciente {
     this.#obraSocial = obraSocial;
     this.#plan = plan;
     this.#usuario = usuario;
-    this.#historialEstados = historialEstados;
 
     Paciente.numId++;
   }
@@ -48,7 +47,7 @@ class Paciente {
       fechaNacimiento: this.#fechaNacimiento,
       obraSocial: this.#obraSocial,
       plan: this.#plan,
-      historialEstados: this.#historialEstados
+
     };
   }
 
@@ -66,10 +65,39 @@ class Paciente {
     if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
   }
 
-  // no se si se usa
-  // get dni() {
-  //   return this.#dni; 
-  // }
+ 
+  //getters
+  get id() {
+    return this.#id;
+  }
+
+  get usuario() {
+    return this.#usuario;
+  }
+
+  get nombre() {
+    return this.#nombre;
+  }
+
+  get dni() {
+    return this.#dni;
+  }
+
+  get fechaNacimiento() {
+    return this.#fechaNacimiento;
+  }
+
+  get obraSocial() {
+    return this.#obraSocial;
+  }
+
+  get plan() {
+    return this.#plan;
+  }
+
+  get historialEstados() {
+    return this.#historialEstados;
+  }
 }
 
 export default Paciente;

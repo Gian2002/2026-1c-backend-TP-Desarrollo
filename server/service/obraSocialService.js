@@ -1,4 +1,5 @@
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import PlanRepository from '../repositories/planRepository.js';
 import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
@@ -9,9 +10,11 @@ class ObraSocialService {
     static _instance;
 
     constructor({
-        obraSocialRepository = ObraSocialRepository.instance()
+        obraSocialRepository = ObraSocialRepository.instance(),
+        planRepository = PlanRepository.instance()
     } = {}) {
         this.obraSocialRepository = obraSocialRepository;
+        this.planRepository = planRepository;
     }
 
     obtenerObrasSociales() {
@@ -26,18 +29,38 @@ class ObraSocialService {
 
     crearObraSocial(obraSocial) {
 
-        if (!obraSocial || !obraSocial.nombre || !obraSocial.planes) {
-            throw new ErrorObraSocialCamposFaltantes(obraSocial);
-        }
+    if (!obraSocial || !obraSocial.nombre) {
+        throw new ErrorObraSocialCamposFaltantes(obraSocial);
+    }
 
-        return this.obraSocialRepository.buscarPorId(obraSocial.id)
-            .then(existente => {
-                if (existente) {
-                    throw new ErrorObraSocialYaExiste(obraSocial.id);
-                }
+    const planesIds = obraSocial.planesIds || [];
 
-                return this.obraSocialRepository.crear(obraSocial);
+    return this.obraSocialRepository.buscarPorId(obraSocial.id)
+        .then(existente => {
+            if (existente) {
+                throw new ErrorObraSocialYaExiste(obraSocial.id);
+            }
+
+            return Promise.all(
+                planesIds.map(id =>
+                    this.planRepository.buscarPorId(id)
+                )
+            );
+        })
+
+        .then(planes => {
+
+            const planesValidos = planes.filter(p => p);
+
+            if (planesIds.length !== planesValidos.length) {
+                throw new Error("Uno o más planes no existen");
+            }
+
+            return this.obraSocialRepository.crear({
+                nombre: obraSocial.nombre,
+                planes: planesValidos
             });
+        });
     }
 
     eliminarObraSocialPorId(id) {
@@ -64,6 +87,34 @@ class ObraSocialService {
         return this._instance;
     }
 
+    agregarPlanAObraSocial(obraSocialId, planId) {
+
+    return this.planRepository.buscarPorId(planId)
+        .then(plan => {
+
+            if (!plan) {
+                throw new Error("Plan no encontrado");
+            }
+
+            return this.obraSocialRepository.agregarPlanAObraSocial(
+                obraSocialId,
+                plan
+            );
+        })
+        .then(os => this.validarExistencia(obraSocialId, os));
+    }
+
+    eliminarPlanDeObraSocial(id, planId) {
+
+    return this.planRepository.buscarPorId(planId)
+        .then(plan => {
+            if (!plan) {
+                throw new Error("Plan no encontrado");
+            }
+
+            return this.obraSocialRepository.eliminarPlanDeObraSocial(id, plan.id);
+        });
+}
 }
 
 export default ObraSocialService;

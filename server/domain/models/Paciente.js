@@ -62,7 +62,6 @@ class Paciente {
     if (data.fechaNacimiento !== undefined) this.#fechaNacimiento = data.fechaNacimiento;
     if (data.obraSocial !== undefined) this.#obraSocial = data.obraSocial;
     if (data.plan !== undefined) this.#plan = data.plan;
-    if (data.historialEstados !== undefined) this.#historialEstados = data.historialEstados;
   }
 
  

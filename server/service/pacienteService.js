@@ -1,5 +1,6 @@
 import PacientesRepository from '../repositories/pacientesRepository.js';
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
+import PlanRepository from '../repositories/planRepository.js';
 import {
     ErrorPacienteCamposFaltantes,
     ErrorPacienteYaExiste,
@@ -11,10 +12,12 @@ class PacienteService {
 
     constructor({
         pacientesRepository = PacientesRepository.instance(),
+        planRepository = PlanRepository.instance(),
         obraSocialRepository = ObraSocialRepository.instance()
     } = {}) {
         this.pacientesRepository = pacientesRepository;
         this.obraSocialRepository = obraSocialRepository;
+        this.planRepository = planRepository;
     }
 
     obtenerPacientes() {
@@ -25,6 +28,7 @@ class PacienteService {
         return this.pacientesRepository.buscarPorId(id)
             .then(paciente => this.validarExistencia(id, paciente));
     }
+
 
     crearPaciente(paciente) {
 
@@ -38,19 +42,26 @@ class PacienteService {
         if (existente) {
             throw new ErrorPacienteYaExiste(paciente.dni);
         }
-    
-        return this.obraSocialRepository.buscarPorId(paciente.obraSocialId);
+
+        return this.obraSocialRepository.buscarPorId(paciente.obraSocialId)
+            .then(obraSocial => ({ obraSocial }));
     })
 
-    .then(obraSocial => {
+    .then(({ obraSocial }) => {
+
         if (paciente.obraSocialId && !obraSocial) {
             throw new Error("Obra social no encontrada");
         }
 
-        return { obraSocial };
+        return this.planRepository.buscarPorId(paciente.planId)
+            .then(plan => ({ obraSocial, plan }));
     })
 
-    .then(({ obraSocial }) => {
+    .then(({ obraSocial, plan }) => {
+
+        if (paciente.planId && !plan) {
+            throw new Error("Plan no encontrado");
+        }
 
         const pacienteFinal = {
             usuario: paciente.usuario,
@@ -58,12 +69,14 @@ class PacienteService {
             dni: paciente.dni,
             fechaNacimiento: paciente.fechaNacimiento,
             obraSocial,
+            plan,
             historialEstados: []
         };
 
         return this.pacientesRepository.crear(pacienteFinal);
-        });
+    });
     }
+
 
     eliminarPacientePorId(id) {
         return this.pacientesRepository.buscarPorId(id).then((paciente) => {

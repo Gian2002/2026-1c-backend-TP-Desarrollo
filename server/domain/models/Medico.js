@@ -2,6 +2,7 @@ import Especialidad from './Especialidad.js';
 import Practica from './Practica.js';
 import Sede from './Sede.js';
 import DisponibilidadHoraria from './DisponibilidadHoraria.js';
+import { DiaSemana } from '../enums/Enums.js';
 
 class Medico {
   
@@ -80,7 +81,7 @@ class Medico {
    */
   definirDisponibilidad(disponibilidad) {
     disponibilidad.forEach(dispo => {
-      this.#disponibilidades.push(new DisponibilidadHoraria(dispo.diaSemana, dispo.horaDesde, dispo.horaHasta));
+      this.#disponibilidades.push(new DisponibilidadHoraria(DiaSemana[dispo.diaSemana], dispo.horaDesde, dispo.horaHasta));
     });
   }
   

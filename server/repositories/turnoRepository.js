@@ -7,7 +7,6 @@ class TurnoRepository{
     constructor() {
         this.turnos = [
             new Turno(
-                "111112",
                 new Medico(null, "12345", "Dr.House", null, null, null, null),
                 new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
                 new Date("2026-05-10"),
@@ -17,7 +16,6 @@ class TurnoRepository{
                 0
             ),
             new Turno(
-                "111113",
                 new Medico(null, "12346", "Dr.Gray", null, null, null, null),
                 new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, []),
                 new Date("2026-05-11"),
@@ -40,7 +38,7 @@ class TurnoRepository{
     crear(turno) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevoTurno = new Turno(turno.id, turno.medico, turno.paciente, turno.fechaHora, 
+                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, 
                     turno.practica, turno.estado, turno.sede, turno.costo);
                 this.turnos.push(nuevoTurno);
                 resolve(nuevoTurno);
@@ -78,8 +76,19 @@ class TurnoRepository{
                 const turno = this.turnos.find(
                     t => String(t.id) === String(id)
                 );
-                turno.estado = EstadoTurno.CANCELADO;
+                turno.actualizar({ estado: EstadoTurno.CANCELADO });
                 resolve(turno);
+            });
+        });
+    }
+
+    buscarPorMedicoYFecha(medicoId, fechaHora) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                resolve(this.turnos.find(t =>
+                    String(t.medico) === String(medicoId) &&
+                    new Date(t.fechaHora).getTime() === new Date(fechaHora).getTime()
+                ) ?? null);
             });
         });
     }

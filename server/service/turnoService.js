@@ -1,5 +1,6 @@
 import TurnoRepository from '../repositories/turnoRepository.js';
 import { medicoService } from './index.js';
+import { DiaSemana } from '../domain/enums/Enums.js';
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -31,31 +32,39 @@ class TurnoService{
             throw new ErrorTurnoCamposFaltantes(turno);
         }
 
-        return this.turnoRepository.buscarPorId(turno.id)
-            .then(existente => {
-                if (existente) {
-                    throw new ErrorTurnoYaExiste(turno.fechaHora);
-                }
-                return medicoService.obtenerMedicoPorId(turno.medico);
-            })
+        return medicoService.obtenerMedicoPorId(turno.medico)
             .then(medico => {
                 const fechaTurno = new Date(turno.fechaHora);
-                const dias = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-                const diaSemana = dias[fechaTurno.getDay()];
+                const diasSemana = [
+                    DiaSemana.DOMINGO,
+                    DiaSemana.LUNES,
+                    DiaSemana.MARTES,
+                    DiaSemana.MIERCOLES,
+                    DiaSemana.JUEVES,
+                    DiaSemana.VIERNES,
+                    DiaSemana.SABADO
+                ];
+                const diaSemana = diasSemana[fechaTurno.getDay()];
                 const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
 
                 const tieneDisponibilidad = medico.disponibilidades.some(d => {
                     const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
                     const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
-                    return  d.diaSemana === diaSemana &&
-                            horaTurno >= horaDesde &&
-                            horaTurno <= horaHasta;
+                    return d.diaSemana === diaSemana &&
+                        horaTurno >= horaDesde &&
+                        horaTurno <= horaHasta;
                 });
 
                 if (!tieneDisponibilidad) {
                     throw new ErrorTurnoSinDisponibilidad(turno.fechaHora);
                 }
 
+                return this.turnoRepository.buscarPorMedicoYFecha(turno.medico, turno.fechaHora);
+            })
+            .then(existente => {
+                if (existente) {
+                    throw new ErrorTurnoYaExiste(turno.fechaHora);
+                }
                 return this.turnoRepository.crear(turno);
             });
     }

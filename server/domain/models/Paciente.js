@@ -97,6 +97,30 @@ class Paciente {
   get historialEstados() {
     return this.#historialEstados;
   }
+
+//Setters
+set usuario(value) {
+  this.#usuario = value;
 }
 
+set nombre(value) {
+  this.#nombre = value;
+}
+
+set dni(value) {
+  this.#dni = value;
+}
+
+set fechaNacimiento(value) {
+  this.#fechaNacimiento = value;
+}
+
+set obraSocial(value) {
+  this.#obraSocial = value;
+}
+
+set plan(value) {
+  this.#plan = value;
+}
+}
 export default Paciente;

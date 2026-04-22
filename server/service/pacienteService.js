@@ -85,10 +85,53 @@ class PacienteService {
         });
     }
 
-    actualizarPacientePorId(id, paciente) {
-        return this.pacientesRepository.actualizarPorId(id, paciente)
-            .then(paciente => this.validarExistencia(id, paciente));
-    }
+   actualizarPacientePorId(id, paciente) {
+
+    //variables
+    let obraSocial = null;
+    let plan = null;
+
+    return this.pacientesRepository.buscarPorId(id)
+        .then(existente => {
+            this.validarExistencia(id, existente);
+        })
+
+        //obra social
+        .then(() => {
+            if (!paciente.obraSocialId) return null;
+
+            return this.obraSocialRepository.buscarPorId(paciente.obraSocialId)
+                .then(os => {
+                    if (!os) throw new Error("Obra social no encontrada");
+                    obraSocial = os;
+                });
+        })
+
+        //plan
+        .then(() => {
+            if (!paciente.planId) return null;
+
+            return this.planRepository.buscarPorId(paciente.planId)
+                .then(p => {
+                    if (!p) throw new Error("Plan no encontrado");
+                    plan = p;
+                });
+        })
+
+        //update final
+        .then(() => {
+            const pacienteActualizado = {
+                usuario: paciente.usuario,
+                nombre: paciente.nombre,
+                dni: paciente.dni,
+                fechaNacimiento: paciente.fechaNacimiento,
+                obraSocial,
+                plan
+            };
+
+            return this.pacientesRepository.actualizarPorId(id, pacienteActualizado);
+        });
+}
 
     validarExistencia(id, paciente) {
         if (!paciente) {

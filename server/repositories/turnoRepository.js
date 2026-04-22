@@ -2,13 +2,17 @@ import Turno from '../domain/models/Turno.js';
 import Medico from '../domain/models/Medico.js';
 import Paciente from '../domain/models/Paciente.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
+import MedicosRepository from './medicoRepository.js';
+import PacientesRepository from './pacientesRepository.js';
 
 class TurnoRepository{
     constructor() {
+        const medicos = MedicosRepository.instance().medicos;
+        const pacientes = PacientesRepository.instance().pacientes;
         this.turnos = [
             new Turno(
-                new Medico(null, "12345", "Dr.House", null, null, null, null),
-                new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
+                medicos[0],
+                pacientes[0],
                 new Date("2026-05-10"),
                 null,
                 EstadoTurno.RESERVADO,
@@ -16,8 +20,8 @@ class TurnoRepository{
                 0
             ),
             new Turno(
-                new Medico(null, "12346", "Dr.Gray", null, null, null, null),
-                new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, []),
+                medicos[1],
+                pacientes[1],
                 new Date("2026-05-11"),
                 null,
                 EstadoTurno.RESERVADO,
@@ -85,10 +89,16 @@ class TurnoRepository{
     buscarPorMedicoYFecha(medicoId, fechaHora) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.turnos.find(t =>
-                    String(t.medico) === String(medicoId) &&
-                    new Date(t.fechaHora).getTime() === new Date(fechaHora).getTime()
-                ) ?? null);
+                this.turnos.forEach(t => {
+                    console.log('t.medico:', t.medico, '| tipo:', typeof t.medico);
+                    console.log('t.fechaHora:', t.fechaHora, '| tipo:', typeof t.fechaHora);
+                });
+                resolve(this.turnos.find(t => {
+                    const tMedicoId = t.medico?.id !== undefined ? String(t.medico.id) : String(t.medico);
+                    const tFecha = new Date(t.fechaHora).toISOString();
+                    const inputFecha = new Date(fechaHora).toISOString();
+                    return tMedicoId === String(medicoId) && tFecha === inputFecha;
+                }) ?? null);
             });
         });
     }

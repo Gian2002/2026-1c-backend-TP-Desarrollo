@@ -34,6 +34,8 @@ class TurnoService{
 
         return medicoService.obtenerMedicoPorId(turno.medico)
             .then(medico => {
+                const medicoData = medico.toJSON ? medico.toJSON() : medico;
+                console.log('medicoData.disponibilidades:', medicoData.disponibilidades);
                 const fechaTurno = new Date(turno.fechaHora);
                 const diasSemana = [
                     DiaSemana.DOMINGO,
@@ -47,10 +49,11 @@ class TurnoService{
                 const diaSemana = diasSemana[fechaTurno.getDay()];
                 const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
 
-                const tieneDisponibilidad = medico.disponibilidades.some(d => {
-                    const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
-                    const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
-                    return d.diaSemana === diaSemana &&
+                const tieneDisponibilidad = medicoData.disponibilidades.some(d => {
+                    const disp = d.toJSON ? d.toJSON() : d;
+                    const horaDesde = parseInt(disp.horaDesde.split(':')[0]) * 60 + parseInt(disp.horaDesde.split(':')[1]);
+                    const horaHasta = parseInt(disp.horaHasta.split(':')[0]) * 60 + parseInt(disp.horaHasta.split(':')[1]);
+                    return disp.diaSemana === diaSemana &&
                         horaTurno >= horaDesde &&
                         horaTurno <= horaHasta;
                 });

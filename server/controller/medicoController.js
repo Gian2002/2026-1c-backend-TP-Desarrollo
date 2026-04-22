@@ -1,0 +1,65 @@
+import { medicoService } from '../service/index.js';
+
+class MedicoController {
+  static _instance;
+  
+  constructor({
+    medicoService: service = medicoService
+  } = {}) {
+    this.medicoService = service;
+  }
+
+  obtenerMedicos(req, res) {
+    return this.medicoService.obtenerMedicos()
+      .then(medicos => res.status(200).json(medicos));
+  }
+
+  obtenerMedicoPorId(req, res) {
+    return this.medicoService.obtenerMedicoPorId(req.params.id)
+      .then(medico => res.status(200).json(medico));
+  }
+
+  crearMedico(req, res) {
+    return this.medicoService.crearMedico(req.body)
+      .then(medico => res.status(201).json({
+        message: `Medico con matricula ${medico.matricula} creado correctamente`,
+        data: medico
+      }));
+  }
+
+  actualizarMedicoPorId(req, res) {
+    return this.medicoService.actualizarMedicoPorId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+        message: `Medico con matricula ${medico.matricula} actualizado correctamente`,
+        data: medico
+      }));
+  }
+
+  eliminarMedicoPorId(req, res) {
+    return this.medicoService.eliminarMedicoPorId(req.params.id)
+      .then(medico => res.status(200).json({
+        message: `Medico con matricula ${medico.matricula} eliminado correctamente`,
+        data: medico
+      }));
+  }
+
+  obtenerDisponibilidadesPorMedicoId(req, res) {
+    return this.medicoService.obtenerMedicoPorId(req.params.id)
+      .then(medico => res.status(200).json(medico.disponibilidades));
+  }
+
+  agregarDisponibilidadesPorMedicoId(req, res) {
+    return this.medicoService.agregarDisponibilidadesPorMedicoId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+        message: `Disponibilidad horaria agregada correctamente`,
+        data: medico
+      }));
+  }
+
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
+}
+
+export default MedicoController;

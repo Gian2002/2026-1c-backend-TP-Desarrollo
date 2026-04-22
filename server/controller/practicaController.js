@@ -26,7 +26,7 @@ class PracticaController {
 
     crearPractica(req, res) {
         return this.practicaService.crearPractica(req.body)
-            .then(practica => res.status(200).json({
+            .then(practica => res.status(201).json({
                 message: `Practica con codigo ${practica.codigo} creada correctamente`,
                 data: practica
             }));

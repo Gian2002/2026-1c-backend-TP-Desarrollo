@@ -20,7 +20,7 @@ class PlanController {
 
     crearPlan(req, res) {
         return this.planService.crearPlan(req.body)
-            .then(plan => res.status(200).json({
+            .then(plan => res.status(201).json({
             message: `Plan con ID ${plan.id} creado correctamente`,
             data: plan
         }));
@@ -57,7 +57,7 @@ class PlanController {
 
     agregarCoberturaPractica(req, res) {
         return this.planService.agregarCoberturaPractica(req.params.id, req.body)
-            .then(plan => res.status(200).json({
+            .then(plan => res.status(201).json({
                 message: `Cobertura práctica agregada correctamente al plan ${plan.id}`,
                 data: plan
             }));
@@ -88,7 +88,7 @@ class PlanController {
 
     agregarCoberturaEspecialidad(req, res) {
         return this.planService.agregarCoberturaEspecialidad(req.params.id, req.body)
-            .then(plan => res.status(200).json({
+            .then(plan => res.status(201).json({
                 message: `Cobertura especialidad agregada correctamente al plan ${plan.id}`,
                 data: plan
             }));

@@ -26,7 +26,7 @@ class SedeController {
 
     crearSede(req, res) {
         return this.sedeService.crearSede(req.body)
-            .then(sede => res.status(200).json({
+            .then(sede => res.status(201).json({
                 message: `Sede con nombre ${sede.nombre} creada correctamente`,
                 data: sede
             }));

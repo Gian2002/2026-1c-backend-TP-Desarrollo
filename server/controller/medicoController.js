@@ -50,7 +50,7 @@ class MedicoController {
 
   agregarDisponibilidadesPorMedicoId(req, res) {
     return this.medicoService.agregarDisponibilidadesPorMedicoId(req.params.id, req.body)
-      .then(medico => res.status(200).json({
+      .then(medico => res.status(201).json({
         message: `Disponibilidad horaria agregada correctamente`,
         data: medico
       }));

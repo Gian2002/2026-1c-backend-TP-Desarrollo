@@ -26,7 +26,7 @@ class EspecialidadController {
 
     crearEspecialidad(req, res) {
         return this.especialidadService.crearEspecialidad(req.body)
-            .then(especialidad => res.status(200).json({
+            .then(especialidad => res.status(201).json({
                 message: `Especialidad con nombre ${especialidad.nombre} creada correctamente`,
                 data: especialidad
             }));

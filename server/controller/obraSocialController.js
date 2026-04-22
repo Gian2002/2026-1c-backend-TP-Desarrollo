@@ -21,7 +21,7 @@ class obraSocialController {
 
     crearObraSocial(req, res) {
         return this.obraSocialService.crearObraSocial(req.body)
-            .then(os => res.status(200).json({
+            .then(os => res.status(201).json({
                 message: `Obra Social con ese id (${os.id}) creada correctamente`,
                 data: os
             }));

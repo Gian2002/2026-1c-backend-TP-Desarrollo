@@ -12,9 +12,9 @@ import {
     ErrorTurnoSinDisponibilidad
 } from '../errors/turnoErrors.js';
 
-class TurnoService{
+class TurnoService {
     static _instance;
-    
+
     constructor({
         turnoRepository = TurnoRepository.instance(),
         medicoService = MedicoService.instance(),
@@ -40,7 +40,7 @@ class TurnoService{
 
     crearTurno(turno) {
 
-        if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {   
+        if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
             throw new ErrorTurnoCamposFaltantes(turno);
         }
 
@@ -53,7 +53,7 @@ class TurnoService{
 
         return Promise.all(validaciones)
             .then(([medico, sede, paciente, practica]) => {
-                
+
                 return this.turnoRepository.buscarPorMedicoYFecha(turno.medico, turno.fechaHora)
                     .then(existente => {
                         if (existente) {
@@ -103,7 +103,7 @@ class TurnoService{
             return this.turnoRepository.eliminarPorId(turno.id);
         });
     }
-    
+
     cancelarTurnoPorId(id) {
         return this.turnoRepository.buscarPorId(id).then((turno) => {
             this.validarExistencia(id, turno);
@@ -112,7 +112,7 @@ class TurnoService{
             const fechaTurno = new Date(turno.fechaHora);
             const diferenciaHoraria = (fechaTurno - fechaAhora) / (1000 * 60 * 60);
 
-            if(diferenciaHoraria < 1){
+            if (diferenciaHoraria < 1) {
                 throw new ErrorTurnoCancelacionInvalida();
             }
 
@@ -128,22 +128,22 @@ class TurnoService{
     }
 
     validarDisponibilidadMedico(medico, fechaHora) {
-    const fechaTurno = new Date(fechaHora);
-    const diaSemana = fechaTurno.getDay();
-    const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
+        const fechaTurno = new Date(fechaHora);
+        const diaSemana = fechaTurno.getDay();
+        const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
 
-    const tieneDisponibilidad = medico.disponibilidades.some(d => {
-        const horaDesde = parseInt(d.toJSON().horaDesde.split(':')[0]) * 60 + parseInt(d.toJSON().horaDesde.split(':')[1]);
-        const horaHasta = parseInt(d.toJSON().horaHasta.split(':')[0]) * 60 + parseInt(d.toJSON().horaHasta.split(':')[1]);
-        return d.toJSON().diaSemana === diaSemana &&
-            horaTurno >= horaDesde &&
-            horaTurno <= horaHasta;
-    });
+        const tieneDisponibilidad = medico.disponibilidades.some(d => {
+            const horaDesde = parseInt(d.toJSON().horaDesde.split(':')[0]) * 60 + parseInt(d.toJSON().horaDesde.split(':')[1]);
+            const horaHasta = parseInt(d.toJSON().horaHasta.split(':')[0]) * 60 + parseInt(d.toJSON().horaHasta.split(':')[1]);
+            return d.toJSON().diaSemana === diaSemana &&
+                horaTurno >= horaDesde &&
+                horaTurno <= horaHasta;
+        });
 
-    if (!tieneDisponibilidad) {
-        throw new ErrorTurnoSinDisponibilidad(fechaHora);
+        if (!tieneDisponibilidad) {
+            throw new ErrorTurnoSinDisponibilidad(fechaHora);
+        }
     }
-}
 
     static instance() {
         this._instance ||= new this();

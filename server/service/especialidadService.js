@@ -43,12 +43,12 @@ class EspecialidadService {
 
     actualizarEspecialidadPorId(id, especialidad) {
         return this.especialidadRepository.actualizarPorId(id, especialidad)
-            .then(e => this.validarExistenciaId(id, e));
+            .then(e => this.validarExistencia(id, e));
     }
 
     eliminarEspecialidadPorId(id) {
         return this.especialidadRepository.buscarPorId(id).then((especialidad) => {
-            this.validarExistenciaId(id, especialidad);
+            this.validarExistencia(id, especialidad);
             return this.especialidadRepository.eliminarPorId(especialidad.id);
         });
     }

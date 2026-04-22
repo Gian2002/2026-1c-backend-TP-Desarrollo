@@ -46,14 +46,14 @@ class PracticaService {
 
     eliminarPracticaPorId(id) {
         return this.practicaRepository.buscarPorId(id).then((practica) => {
-            this.validarExistenciaId(id, practica);
+            this.validarExistencia(id, practica);
             return this.practicaRepository.eliminarPorId(practica.id);
         });
     }
 
     actualizarPracticaPorId(id, practica) {
         return this.practicaRepository.actualizarPorId(id, practica)
-            .then(practica => this.validarExistenciaCodigo(id, practica));
+            .then(practica => this.validarExistencia(id, practica));
     }
 
     validarExistencia(id, practica) {

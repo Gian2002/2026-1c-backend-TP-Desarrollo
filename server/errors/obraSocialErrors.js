@@ -14,7 +14,7 @@ class ErrorObraSocialNoEncontrado extends ObraSocialError {
 
 class ErrorObraSocialYaExiste extends ObraSocialError {
   constructor(nombre) {
-    super(409, `Ya existe una Obra Social con ese nombre ${nombre}`);
+    super(409, `Ya existe una Obra Social con ese nombre`);
   }
 }
 

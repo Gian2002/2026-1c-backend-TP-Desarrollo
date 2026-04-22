@@ -29,18 +29,38 @@ class ObraSocialService {
 
     crearObraSocial(obraSocial) {
 
-        if (!obraSocial || !obraSocial.nombre || !obraSocial.planes) {
-            throw new ErrorObraSocialCamposFaltantes(obraSocial);
-        }
+    if (!obraSocial || !obraSocial.nombre) {
+        throw new ErrorObraSocialCamposFaltantes(obraSocial);
+    }
 
-        return this.obraSocialRepository.buscarPorId(obraSocial.id)
-            .then(existente => {
-                if (existente) {
-                    throw new ErrorObraSocialYaExiste(obraSocial.id);
-                }
+    const planesIds = obraSocial.planesIds || [];
 
-                return this.obraSocialRepository.crear(obraSocial);
+    return this.obraSocialRepository.buscarPorId(obraSocial.id)
+        .then(existente => {
+            if (existente) {
+                throw new ErrorObraSocialYaExiste(obraSocial.id);
+            }
+
+            return Promise.all(
+                planesIds.map(id =>
+                    this.planRepository.buscarPorId(id)
+                )
+            );
+        })
+
+        .then(planes => {
+
+            const planesValidos = planes.filter(p => p);
+
+            if (planesIds.length !== planesValidos.length) {
+                throw new Error("Uno o más planes no existen");
+            }
+
+            return this.obraSocialRepository.crear({
+                nombre: obraSocial.nombre,
+                planes: planesValidos
             });
+        });
     }
 
     eliminarObraSocialPorId(id) {

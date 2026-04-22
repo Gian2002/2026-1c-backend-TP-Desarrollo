@@ -17,7 +17,7 @@ router.patch("/:id/planes", (req, res) =>
     obraSocialController.agregarPlanAObraSocial(req, res)
 );
 
-router.delete("/:id/planes/:planId", (req, res) =>
+router.delete("/:id/planes", (req, res) =>
     obraSocialController.eliminarPlanDeObraSocial(req, res)
 );
 export default router;

@@ -18,14 +18,16 @@ class obraSocialRepository {
     }
 
     crear(obraSocial) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
-                  const nuevaObraSocial = new ObraSocial(
-                obraSocial.nombre,
-                obraSocial.planes || []
-            );
-                this.obraSociales.push(nuevaObrasocial);
-                resolve(nuevaObrasocial);
+
+                const nuevaObraSocial = new ObraSocial(
+                    obraSocial.nombre,
+                    obraSocial.planes || []
+                );
+
+                this.obraSociales.push(nuevaObraSocial);
+                resolve(nuevaObraSocial);
             });
         });
     }
@@ -49,7 +51,7 @@ class obraSocialRepository {
                     }
 
                     if (datos.nombre) obraSocial.nombre = datos.nombre;
-                    if (datos.plan) obraSocial.plan = datos.plan;
+                    if (datos.planes) obraSocial.planes = datos.planes;
 
                     resolve(obraSocial);
                 });
@@ -120,7 +122,6 @@ class obraSocialRepository {
     }
 }
 
-//Agregar plan!! 
 
 
 //MOCK PARA PRUEBAS INICIALES :)

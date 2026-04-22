@@ -50,6 +50,8 @@ class Medico {
 
   get matricula() {return this.#matricula;}
 
+  get disponibilidades() {return this.#disponibilidades;}
+
   actualizar(data) {
     if (data.usuario !== undefined) this.#usuario = data.usuario;
     if (data.matricula !== undefined) this.#matricula = data.matricula;

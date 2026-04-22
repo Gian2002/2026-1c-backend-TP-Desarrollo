@@ -1,29 +1,10 @@
 import Turno from '../domain/models/Turno.js';
-import Medico from '../domain/models/Medico.js';
-import Paciente from '../domain/models/Paciente.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
-
-class TurnoRepository{
+class TurnoRepository {
     constructor() {
         this.turnos = [
-            new Turno(
-                new Medico(null, "12345", "Dr.House", null, null, null, null),
-                new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
-                new Date("2026-04-21T16:00:00Z"),
-                null,
-                EstadoTurno.RESERVADO,
-                null,
-                0
-            ),
-            new Turno(
-                new Medico(null, "12346", "Dr.Gray", null, null, null, null),
-                new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, []),
-               new Date("2026-04-21T16:00:00Z"),
-                null,
-                EstadoTurno.RESERVADO,
-                null,
-                0
-            )
+            new Turno("1", "2", new Date("2026-05-10"), "1", EstadoTurno.RESERVADO, "1", 0),
+            new Turno("2", "1", new Date("2026-05-11"), "1", EstadoTurno.RESERVADO, "2", 0)
         ];
     }
 
@@ -38,8 +19,7 @@ class TurnoRepository{
     crear(turno) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, 
-                    turno.practica, turno.estado, turno.sede, turno.costo);
+                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, EstadoTurno.CONFIRMADO, turno.estado, turno.sede, turno.costo);
                 this.turnos.push(nuevoTurno);
                 resolve(nuevoTurno);
             });
@@ -85,10 +65,19 @@ class TurnoRepository{
     buscarPorMedicoYFecha(medicoId, fechaHora) {
         return new Promise((resolve) => {
             asincronico(() => {
-                resolve(this.turnos.find(t =>
-                    String(t.medico) === String(medicoId) &&
-                    new Date(t.fechaHora).getTime() === new Date(fechaHora).getTime()
-                ) ?? null);
+                resolve(this.turnos.find(t => {
+                    const tMedicoId = t.medico?.id !== undefined
+                        ? String(t.medico.id)
+                        : String(t.medico);
+
+                    const tDate = new Date(t.fechaHora);
+                    const inputDate = new Date(fechaHora);
+
+                    if (isNaN(tDate) || isNaN(inputDate)) return false;
+
+                    return tMedicoId === String(medicoId) &&
+                        tDate.getTime() === inputDate.getTime();
+                }) ?? null);
             });
         });
     }

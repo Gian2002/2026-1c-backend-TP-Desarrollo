@@ -113,7 +113,7 @@ class PlanService {
                     throw new ErrorPlanNoEncontrado(planId);
                 }
 
-                const existe = coberturas.some(item => String(item?.idPractica ?? item?.practicaId ?? item?.toJSON?.().practica ?? item?.practica) === String(practicaId));
+                const existe = coberturas.some(item => String(item?.idPractica ?? item?.practica?.id) === String(practicaId));
 
                 if (existe) {
                     throw new PlanError(
@@ -122,7 +122,7 @@ class PlanService {
                     );
                 }
 
-                const nuevaCobertura = new CoberturaPractica(String(practicaId), coberturaPractica.nivel);
+                const nuevaCobertura = new CoberturaPractica(practica, coberturaPractica.nivel);
                 return this.planRepository.agregarCoberturaPractica(planId, nuevaCobertura);
             });
             });
@@ -197,7 +197,7 @@ class PlanService {
                     throw new PlanError(404, `Cobertura especialidad con id ${planId} no encontrada.`);
                 }
 
-                const existe = coberturas.some(item => String(item?.idEspecialidad ?? item?.especialidadId ?? item?.toJSON?.().especialidad ?? item?.especialidad) === String(especialidadId));
+                const existe = coberturas.some(item => String(item?.idEspecialidad ?? item?.especialidad?.id) === String(especialidadId));
 
                 if (existe) {
                     throw new PlanError(
@@ -206,7 +206,7 @@ class PlanService {
                     );
                 }
 
-                const nuevaCobertura = new CoberturaEspecialidad(String(especialidadId), coberturaEspecialidad.nivel);
+                const nuevaCobertura = new CoberturaEspecialidad(especialidad, coberturaEspecialidad.nivel);
                 return this.planRepository.agregarCoberturaEspecialidad(planId, nuevaCobertura);
             });
             });

@@ -43,26 +43,43 @@ class MedicoService {
           throw new ErrorMedicoYaExiste(medico.matricula);
         }
 
-        let validaciones = [];
-        if (medico.especialidades) {
-          validaciones.push(...medico.especialidades.map(id => this.especialidadService.obtenerEspecialidadPorId(id)));
-        }
-        if (medico.practicas) {
-          validaciones.push(...medico.practicas.map(id => this.practicaService.obtenerPracticaPorId(id)));
-        }
-        if (medico.sedes) {
-          validaciones.push(...medico.sedes.map(id => this.sedeService.obtenerSedePorId(id)));
-        }
-
-        return Promise.all(validaciones).then(() => {
-          return this.medicosRepository.crear(medico);
+        return Promise.all([
+          Promise.all((medico.especialidades || []).map(id => this.especialidadService.obtenerEspecialidadPorId(id))),
+          Promise.all((medico.practicas || []).map(id => this.practicaService.obtenerPracticaPorId(id))),
+          Promise.all((medico.sedes || []).map(id => this.sedeService.obtenerSedePorId(id)))
+        ]).then(([especialidades, practicas, sedes]) => {
+          return this.medicosRepository.crear({
+            ...medico,
+            especialidades,
+            practicas,
+            sedes
+          });
         });
       });
   }
 
   actualizarMedicoPorId(id, medico) {
-    return this.medicosRepository.actualizarPorId(id, medico)
-      .then(medico => this.validarExistencia(id, medico))
+    return this.medicosRepository.buscarPorId(id)
+      .then(existente => this.validarExistencia(id, existente))
+      .then(() => Promise.all([
+        medico.especialidades !== undefined
+          ? Promise.all(medico.especialidades.map(idEsp => this.especialidadService.obtenerEspecialidadPorId(idEsp)))
+          : Promise.resolve(undefined),
+        medico.practicas !== undefined
+          ? Promise.all(medico.practicas.map(idPr => this.practicaService.obtenerPracticaPorId(idPr)))
+          : Promise.resolve(undefined),
+        medico.sedes !== undefined
+          ? Promise.all(medico.sedes.map(idSe => this.sedeService.obtenerSedePorId(idSe)))
+          : Promise.resolve(undefined)
+      ]))
+      .then(([especialidades, practicas, sedes]) => {
+        const datos = { ...medico };
+        if (especialidades !== undefined) datos.especialidades = especialidades;
+        if (practicas !== undefined) datos.practicas = practicas;
+        if (sedes !== undefined) datos.sedes = sedes;
+        return this.medicosRepository.actualizarPorId(id, datos);
+      })
+      .then(medicoActualizado => this.validarExistencia(id, medicoActualizado));
   }
 
   eliminarMedicoPorId(id) {

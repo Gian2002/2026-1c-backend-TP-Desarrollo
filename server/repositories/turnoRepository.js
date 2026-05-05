@@ -2,10 +2,7 @@ import Turno from '../domain/models/Turno.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 class TurnoRepository {
     constructor() {
-        this.turnos = [
-            new Turno("1", "2", new Date("2026-05-10"), "1", EstadoTurno.RESERVADO, "1", 0),
-            new Turno("2", "1", new Date("2026-05-11"), "1", EstadoTurno.RESERVADO, "2", 0)
-        ];
+        this.turnos = [];
     }
 
     obtenerTodos() {

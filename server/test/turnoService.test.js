@@ -145,11 +145,11 @@ describe('Alta de turno valida disponibilidad', () => {
         const resultado = await turnoService.crearTurno(turnoPayload);
 
         expect(resultado).toEqual(
-        expect.objectContaining({
-        medico: turnoPayload.medico,
-        paciente: turnoPayload.paciente
-    })
-);
+            expect.objectContaining({
+                medico: medicoDisponible,
+                paciente: { id: '1' }
+            })
+        );
     });
 
     test('Debe rechazar el alta cuando el medico no tiene disponibilidad', async () => {

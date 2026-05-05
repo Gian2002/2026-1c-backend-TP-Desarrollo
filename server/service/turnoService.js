@@ -133,9 +133,9 @@ class TurnoService {
         const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
 
         const tieneDisponibilidad = medico.disponibilidades.some(d => {
-            const horaDesde = parseInt(d.toJSON().horaDesde.split(':')[0]) * 60 + parseInt(d.toJSON().horaDesde.split(':')[1]);
-            const horaHasta = parseInt(d.toJSON().horaHasta.split(':')[0]) * 60 + parseInt(d.toJSON().horaHasta.split(':')[1]);
-            return d.toJSON().diaSemana === diaSemana &&
+            const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
+            const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
+            return d.diaSemana === diaSemana &&
                 horaTurno >= horaDesde &&
                 horaTurno <= horaHasta;
         });

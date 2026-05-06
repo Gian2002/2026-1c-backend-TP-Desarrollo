@@ -52,8 +52,13 @@ class TurnoController{
     }
 
     obtenerTurnosPorPaciente(req, res) {
-    return this.turnoService.obtenerTurnosPorPaciente(req.params.id)
-        .then(turnos => res.status(200).json(turnos));
+    const { id } = req.params;
+    const { estado } = req.query;
+
+    return this.turnoService
+        .obtenerTurnosPorPacienteYEstado(id, estado)
+        .then(turnos => res.status(200).json(turnos))
+        .catch(err => res.status(500).json({ error: err.message }));
     }
 
     static instance() {

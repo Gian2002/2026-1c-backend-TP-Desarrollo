@@ -51,6 +51,11 @@ class TurnoController{
             }));
     }
 
+    obtenerTurnosPorPaciente(req, res) {
+    return this.turnoService.obtenerTurnosPorPaciente(req.params.id)
+        .then(turnos => res.status(200).json(turnos));
+    }
+
     static instance() {
         this._instance ||= new this();
         return this._instance;

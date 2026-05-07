@@ -1,8 +1,13 @@
 import Turno from '../domain/models/Turno.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 class TurnoRepository {
+    
     constructor() {
-        this.turnos = [];
+        this.turnos = [
+            new Turno("1", "2", new Date("2026-05-07"), "1", EstadoTurno.EN_CURSO, "1", 0),
+            new Turno("2", "1", new Date("2026-07-05"), "1", EstadoTurno.CONFIRMADO, "2", 0),
+            new Turno("2", "1", new Date("2026-05-13"), "1", EstadoTurno.CANCELADO, "2", 0)
+        ];
     }
 
     obtenerTodos() {
@@ -59,17 +64,22 @@ class TurnoRepository {
         });
     }
 
-    cancelarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(
-                    t => String(t.id) === String(id)
-                );
-                turno.actualizar({ estado: EstadoTurno.CANCELADO });
-                resolve(turno);
-            });
+    actualizarEstadoPorId(id, estado) {
+
+    return new Promise((resolve) => {
+
+        asincronico(() => {
+
+            const turno = this.turnos.find(
+                t => String(t.id) === String(id)
+            );
+
+            turno.actualizar({ estado });
+
+            resolve(turno);
         });
-    }
+    });
+}
 
     buscarPorMedicoYFecha(medicoId, fechaHora) {
         return new Promise((resolve) => {

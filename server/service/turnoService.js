@@ -10,7 +10,11 @@ import {
     ErrorTurnoYaExiste,
     ErrorTurnoNoEncontrado,
     ErrorTurnoCancelacionInvalida,
-    ErrorTurnoSinDisponibilidad
+    ErrorTurnoSinDisponibilidad,
+    ErrorTurnoEstadoInvalido, 
+    ErrorTurnoYaCancelado,
+    ErrorTurnoYaRealizado,
+    ErrorTurnoFueraDeHorario
 } from '../errors/turnoErrors.js';
 
 class TurnoService {
@@ -128,6 +132,11 @@ class TurnoService {
         return this.turnoRepository.buscarPorId(id).then((turno) => {
             this.validarExistencia(id, turno);
 
+             this.validarCambioEstado(
+                turno,
+                EstadoTurno.CANCELADO
+            );
+
             const fechaAhora = new Date();
             const fechaTurno = new Date(turno.fechaHora);
             const diferenciaHoraria = (fechaTurno - fechaAhora) / (1000 * 60 * 60);
@@ -136,7 +145,10 @@ class TurnoService {
                 throw new ErrorTurnoCancelacionInvalida();
             }
 
-            return this.turnoRepository.cancelarPorId(turno.id);
+            return this.turnoRepository.actualizarEstadoPorId(
+                    turno.id,
+                    EstadoTurno.CANCELADO
+                );
         });
     }
 
@@ -196,6 +208,80 @@ class TurnoService {
                 default:
                     return turnos;
             }
+        });
+}
+
+validarCambioEstado(turno, nuevoEstado) {
+
+    if (turno.estado === EstadoTurno.CANCELADO) {
+        throw new ErrorTurnoYaCancelado();
+    }
+
+    if (turno.estado === EstadoTurno.REALIZADO) {
+        throw new ErrorTurnoYaRealizado();
+    }
+
+    const transicionesValidas = {
+        [EstadoTurno.CONFIRMADO]: [
+            EstadoTurno.CANCELADO,
+            EstadoTurno.EN_CURSO,
+            EstadoTurno.REALIZADO
+        ],
+
+        [EstadoTurno.EN_CURSO]: [
+            EstadoTurno.REALIZADO,
+            EstadoTurno.CANCELADO
+        ],
+
+        [EstadoTurno.RESERVADO]: [
+            EstadoTurno.CANCELADO,
+            EstadoTurno.CONFIRMADO
+        ]
+    };
+
+    const estadosPermitidos =
+        transicionesValidas[turno.estado] ?? [];
+
+    if (!estadosPermitidos.includes(nuevoEstado)) {
+        throw new ErrorTurnoEstadoInvalido(
+            turno.estado,
+            nuevoEstado
+        );
+    }
+}
+
+realizarTurnoPorId(id) {
+
+    return this.turnoRepository.buscarPorId(id)
+        .then(turno => {
+
+            this.validarExistencia(id, turno);
+
+            this.validarCambioEstado(
+                turno,
+                EstadoTurno.REALIZADO
+            );
+
+            const ahora = new Date();
+            const fechaTurno = new Date(turno.fechaHora);
+
+            if (fechaTurno > ahora) {
+                throw new ErrorTurnoFueraDeHorario();
+            }
+
+            const diferenciaHoras =
+                (ahora - fechaTurno) / (1000 * 60 * 60);
+
+            // No permitir realizar después de 48 hs
+            if (diferenciaHoras > 48) {
+                throw new ErrorTurnoFueraDeHorario();
+            }
+
+            return this.turnoRepository
+                .actualizarEstadoPorId(
+                    turno.id,
+                    EstadoTurno.REALIZADO
+                );
         });
 }
 

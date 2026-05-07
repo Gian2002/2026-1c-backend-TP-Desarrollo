@@ -91,6 +91,23 @@ class TurnoRepository {
         });
     }
 
+    buscarPorPaciente(pacienteId) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                resolve(
+                    this.turnos.filter(t => {
+                        const idPacienteTurno =
+                            typeof t.paciente === "object"
+                                ? t.paciente?.id
+                                : t.paciente;
+
+                        return String(idPacienteTurno) === String(pacienteId);
+                    })
+                );
+            });
+        });
+    }
+
     static _instance;
 
     static instance() {

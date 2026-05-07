@@ -4,6 +4,7 @@ import SedeService from './sedeService.js';
 import PacienteService from './pacienteService.js';
 import PracticaService from './practicaService.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
+import { EstadoTurno } from '../domain/enums/Enums.js';
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -163,6 +164,40 @@ class TurnoService {
             throw new ErrorTurnoSinDisponibilidad(fechaHora);
         }
     }
+
+    obtenerTurnosPorPacienteYEstado(pacienteId, estado) {
+    return this.turnoRepository.buscarPorPaciente(pacienteId)
+        .then(turnos => {
+            const ahora = new Date();
+            
+            switch (estado) {
+
+                case "futuros":
+                    return turnos.filter(t =>
+                        new Date(t.fechaHora) > ahora &&
+                        t.estado !== "CANCELADO"
+                    );
+
+                case "cancelados":
+                    return turnos.filter(t =>
+                        t.estado === "CANCELADO"
+                    );
+
+                case "realizados":
+                    return turnos.filter(t =>
+                        t.estado === "REALIZADO"
+                    );
+
+                case "en_curso":
+                    return turnos.filter(t =>
+                        t.estado === "EN_CURSO"
+                    );
+
+                default:
+                    return turnos;
+            }
+        });
+}
 
     static instance() {
         this._instance ||= new this();

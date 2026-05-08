@@ -60,15 +60,33 @@ class TurnoController{
         }));
     }
 
-    obtenerTurnosPorPaciente(req, res) {
+   obtenerTurnosPorPaciente(req, res) {
+
     const { id } = req.params;
     const { estado } = req.query;
 
     return this.turnoService
-        .obtenerTurnosPorPacienteYEstado(id, estado)
-        .then(turnos => res.status(200).json(turnos))
-        .catch(err => res.status(500).json({ error: err.message }));
-    }
+        .obtenerTurnosPorUsuarioYEstado(
+            'paciente',
+            id,
+            estado
+        )
+        .then(turnos => res.status(200).json(turnos));
+}
+
+obtenerTurnosPorMedico(req, res) {
+
+    const { id } = req.params;
+    const { estado } = req.query;
+
+    return this.turnoService
+        .obtenerTurnosPorUsuarioYEstado(
+            'medico',
+            id,
+            estado
+        )
+        .then(turnos => res.status(200).json(turnos));
+}
 
     realizarTurno(req, res) {
 

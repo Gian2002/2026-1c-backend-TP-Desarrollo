@@ -1,6 +1,8 @@
 import express from 'express';
 import MedicoController from '../controller/medicoController.js';
+import TurnoController from '../controller/turnoController.js';
 
+const turnoController = TurnoController.instance();
 const medicoController = MedicoController.instance();
 
 const router = express.Router();
@@ -17,5 +19,9 @@ router.route('/:id')
 router.route('/:id/disponibilidades')
   .get((req, res) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res))
   .post((req, res) => medicoController.agregarDisponibilidadesPorMedicoId(req, res))
+
+router.route("/:id/turnos")
+    .get((req, res) =>
+        turnoController.obtenerTurnosPorMedico(req, res))  
 
 export default router;

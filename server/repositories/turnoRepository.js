@@ -84,22 +84,28 @@ class TurnoRepository {
         });
     }
 
-    buscarPorPaciente(pacienteId) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.turnos.filter(t => {
-                        const idPacienteTurno =
-                            typeof t.paciente === "object"
-                                ? t.paciente?.id
-                                : t.paciente;
+    buscarPorUsuario(tipo, usuarioId) {
+    return new Promise((resolve) => {
+        asincronico(() => {
 
-                        return String(idPacienteTurno) === String(pacienteId);
-                    })
-                );
-            });
+            resolve(
+                this.turnos.filter(t => {
+
+                    const entidad = t[tipo];
+                //Acceso dinamicamente a los atributos usando [], busca en t el atributo que es
+                //de tipo medico o paciente, para evitar duplicación de lógica y aprovechar que js no es tipado :)
+                    const idEntidad =
+                        typeof entidad === 'object'
+                            ? entidad?.id
+                            : entidad;
+
+                    return String(idEntidad) === String(usuarioId);
+                })
+            );
+
         });
-    }
+    });
+}
 
     static _instance;
 

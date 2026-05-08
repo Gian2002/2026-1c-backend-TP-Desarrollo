@@ -183,38 +183,38 @@ class TurnoService {
         }
     }
 
-    obtenerTurnosPorPacienteYEstado(pacienteId, estado) {
-    return this.turnoRepository.buscarPorPaciente(pacienteId)
-        .then(turnos => {
-            const ahora = new Date();
-            
-            switch (estado) {
+    filtrarTurnosPorEstado(turnos, estado) {
 
-                case "futuros":
-                    return turnos.filter(t =>
-                        new Date(t.fechaHora) > ahora &&
-                        t.estado !== "CANCELADO"
-                    );
+    const ahora = new Date();
 
-                case "cancelados":
-                    return turnos.filter(t =>
-                        t.estado === "CANCELADO"
-                    );
+    const filtros = {
 
-                case "realizados":
-                    return turnos.filter(t =>
-                        t.estado === "REALIZADO"
-                    );
+        futuros: t =>
+            new Date(t.fechaHora) > ahora &&
+            t.estado !== EstadoTurno.CANCELADO,
 
-                case "en_curso":
-                    return turnos.filter(t =>
-                        t.estado === "EN_CURSO"
-                    );
+        cancelados: t =>
+            t.estado === EstadoTurno.CANCELADO,
 
-                default:
-                    return turnos;
-            }
-        });
+        realizados: t =>
+            t.estado === EstadoTurno.REALIZADO,
+
+        en_curso: t =>
+            t.estado === EstadoTurno.EN_CURSO
+    };
+
+    return filtros[estado]
+        ? turnos.filter(filtros[estado])
+        : turnos;
+}
+
+   obtenerTurnosPorUsuarioYEstado(tipo, usuarioId, estado) {
+
+    return this.turnoRepository
+        .buscarPorUsuario(tipo, usuarioId)
+        .then(turnos =>
+            this.filtrarTurnosPorEstado(turnos, estado)
+        );
 }
 
 realizarTurnoPorId(id, usuario = null) {

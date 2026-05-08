@@ -1,8 +1,13 @@
 import Turno from '../domain/models/Turno.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 class TurnoRepository {
+    
     constructor() {
-        this.turnos = [];
+        this.turnos = [
+            new Turno("1", "2", new Date("2026-05-07"), "1", EstadoTurno.EN_CURSO, "1", 0),
+            new Turno("2", "1", new Date("2026-07-05"), "1", EstadoTurno.CONFIRMADO, "2", 0),
+            new Turno("2", "1", new Date("2026-05-13"), "1", EstadoTurno.CANCELADO, "2", 0)
+        ];
     }
 
     obtenerTodos() {
@@ -59,18 +64,6 @@ class TurnoRepository {
         });
     }
 
-    cancelarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(
-                    t => String(t.id) === String(id)
-                );
-                turno.actualizar({ estado: EstadoTurno.CANCELADO });
-                resolve(turno);
-            });
-        });
-    }
-
     buscarPorMedicoYFecha(medicoId, fechaHora) {
         return new Promise((resolve) => {
             asincronico(() => {
@@ -91,22 +84,28 @@ class TurnoRepository {
         });
     }
 
-    buscarPorPaciente(pacienteId) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.turnos.filter(t => {
-                        const idPacienteTurno =
-                            typeof t.paciente === "object"
-                                ? t.paciente?.id
-                                : t.paciente;
+    buscarPorUsuario(tipo, usuarioId) {
+    return new Promise((resolve) => {
+        asincronico(() => {
 
-                        return String(idPacienteTurno) === String(pacienteId);
-                    })
-                );
-            });
+            resolve(
+                this.turnos.filter(t => {
+
+                    const entidad = t[tipo];
+                //Acceso dinamicamente a los atributos usando [], busca en t el atributo que es
+                //de tipo medico o paciente, para evitar duplicación de lógica y aprovechar que js no es tipado :)
+                    const idEntidad =
+                        typeof entidad === 'object'
+                            ? entidad?.id
+                            : entidad;
+
+                    return String(idEntidad) === String(usuarioId);
+                })
+            );
+
         });
-    }
+    });
+}
 
     static _instance;
 

@@ -22,7 +22,7 @@ class TurnoController{
     crearTurno(req, res) {
         return this.turnoService.crearTurno(req.body)
             .then(turno => res.status(201).json({
-                message: `Turno con fecha ${turno.fechaHora} creado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  creado correctamente`,
                 data: turno
             }));
     }
@@ -30,7 +30,7 @@ class TurnoController{
     actualizarTurnoPorId(req, res) {
         return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
             .then(turno => res.status(200).json({
-                message: `Turno con fecha ${turno.fechaHora} actualizado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  actualizado correctamente`,
                 data: turno
             }));
     }
@@ -38,27 +38,65 @@ class TurnoController{
     eliminarTurnoPorId(req, res) {
         return this.turnoService.eliminarTurnoPorId(req.params.id)
             .then(turno => res.status(200).json({
-                message: `Turno con fecha ${turno.fechaHora} eliminado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  eliminado correctamente`,
                 data: turno
             }));
     }
 
     cancelarTurno(req, res) {
-        return this.turnoService.cancelarTurnoPorId(req.params.id)
-            .then(turno => res.status(200).json({
-                message: `Turno con fecha ${turno.fechaHora} cancelado correctamente`,
-                data: turno
-            }));
+
+    const { motivo } = req.body;
+
+    return this.turnoService
+        .cancelarTurnoPorId(
+            req.params.id,
+            null,
+            motivo
+        )
+        .then(turno => res.status(200).json({
+            message:
+                `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')} cancelado correctamente`,
+            data: turno
+        }));
     }
 
-    obtenerTurnosPorPaciente(req, res) {
+   obtenerTurnosPorPaciente(req, res) {
+
     const { id } = req.params;
     const { estado } = req.query;
 
     return this.turnoService
-        .obtenerTurnosPorPacienteYEstado(id, estado)
-        .then(turnos => res.status(200).json(turnos))
-        .catch(err => res.status(500).json({ error: err.message }));
+        .obtenerTurnosPorUsuarioYEstado(
+            'paciente',
+            id,
+            estado
+        )
+        .then(turnos => res.status(200).json(turnos));
+}
+
+obtenerTurnosPorMedico(req, res) {
+
+    const { id } = req.params;
+    const { estado } = req.query;
+
+    return this.turnoService
+        .obtenerTurnosPorUsuarioYEstado(
+            'medico',
+            id,
+            estado
+        )
+        .then(turnos => res.status(200).json(turnos));
+}
+
+    realizarTurno(req, res) {
+
+    return this.turnoService
+        .realizarTurnoPorId(req.params.id)
+        .then(turno => res.status(200).json({
+            message:
+                `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  marcado como realizado`,
+            data: turno
+        }));
     }
 
     static instance() {
@@ -66,6 +104,7 @@ class TurnoController{
         return this._instance;
     }
     
+
 }
 
 export default TurnoController;

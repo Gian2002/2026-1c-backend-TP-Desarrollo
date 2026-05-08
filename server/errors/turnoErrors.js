@@ -38,11 +38,45 @@ class ErrorTurnoSinDisponibilidad extends TurnoError {
     }
 }
 
+class ErrorTurnoEstadoInvalido extends TurnoError {
+    constructor(estadoActual, estadoNuevo) {
+        super(
+            422,
+            `No se puede pasar de ${estadoActual} a ${estadoNuevo}`
+        );
+    }
+}
+
+class ErrorTurnoYaCancelado extends TurnoError {
+    constructor() {
+        super(422, 'El turno ya se encuentra cancelado');
+    }
+}
+
+class ErrorTurnoYaRealizado extends TurnoError {
+    constructor() {
+        super(422, 'El turno ya fue realizado');
+    }
+}
+
+class ErrorTurnoFueraDeHorario extends TurnoError {
+    constructor() {
+        super(
+            422,
+            'No se puede marcar un turno como realizado antes de la fecha, ni 48hs pasado el turno'
+        );
+    }
+  }
+
 export {
   TurnoError,
   ErrorTurnoNoEncontrado,
   ErrorTurnoYaExiste,
   ErrorTurnoCamposFaltantes,
   ErrorTurnoCancelacionInvalida,
-  ErrorTurnoSinDisponibilidad
+  ErrorTurnoSinDisponibilidad,
+  ErrorTurnoEstadoInvalido, 
+  ErrorTurnoYaCancelado,
+  ErrorTurnoYaRealizado,
+  ErrorTurnoFueraDeHorario 
 };

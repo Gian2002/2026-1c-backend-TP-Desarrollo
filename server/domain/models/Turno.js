@@ -3,6 +3,12 @@ import Paciente from './Paciente.js';
 import Practica from './Practica.js';
 import Sede from './Sede.js';
 import CambioEstadoTurno from './CambioEstadoTurno.js';
+import { EstadoTurno } from '../enums/Enums.js';
+
+import {
+    ErrorTurnoEstadoInvalido
+} from '../../errors/turnoErrors.js';
+
 
 class Turno {
 
@@ -68,6 +74,10 @@ class Turno {
   get estado()
   {return this.#estado}
 
+  get historialEstados() {
+    return this.#historialEstados;
+  }
+
   actualizar(data) {
     if (data.medico !== undefined) this.#medico = data.medico;
     if (data.paciente !== undefined) this.#paciente = data.paciente;
@@ -99,7 +109,56 @@ class Turno {
    * @param {string} motivo
    * @returns {void}
    */
-  actualizarEstado(nuevoEstado, quien, motivo) { }
+
+   actualizarEstado(nuevoEstado, quien, motivo) {
+
+    if (!this.puedeCambiarA(nuevoEstado)) {
+        throw new ErrorTurnoEstadoInvalido(
+            this.#estado,
+            nuevoEstado
+        );
+    }
+
+    this.#estado = nuevoEstado;
+
+    const cambioEstado = new CambioEstadoTurno(
+        new Date(),
+        nuevoEstado,
+        this,
+        quien,
+        motivo
+    );
+
+    this.#historialEstados.push(cambioEstado);
+
+    return cambioEstado;
+}
+
+  puedeCambiarA(nuevoEstado) {
+
+    const transicionesValidas = {
+        [EstadoTurno.CONFIRMADO]: [
+            EstadoTurno.CANCELADO,
+            EstadoTurno.EN_CURSO,
+            EstadoTurno.REALIZADO
+        ],
+
+        [EstadoTurno.EN_CURSO]: [
+            EstadoTurno.REALIZADO,
+            EstadoTurno.CANCELADO
+        ],
+
+        [EstadoTurno.RESERVADO]: [
+            EstadoTurno.CANCELADO,
+            EstadoTurno.CONFIRMADO
+        ]
+    };
+
+    const estadosPermitidos =
+        transicionesValidas[this.#estado] ?? [];
+
+    return estadosPermitidos.includes(nuevoEstado);
+}
 }
 
 export default Turno;

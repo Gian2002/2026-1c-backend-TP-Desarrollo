@@ -3,8 +3,10 @@ import MedicoService from './medicoService.js';
 import SedeService from './sedeService.js';
 import PacienteService from './pacienteService.js';
 import PracticaService from './practicaService.js';
+import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
+
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -22,12 +24,14 @@ class TurnoService {
 
     constructor({
         turnoRepository = TurnoRepository.instance(),
+        cambioEstadoTurnoRepository = CambioEstadoTurnoRepository.instance(),
         medicoService = MedicoService.instance(),
         sedeService = SedeService.instance(),
         pacienteService = PacienteService.instance(),
         practicaService = PracticaService.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
+        this.cambioEstadoTurnoRepository = cambioEstadoTurnoRepository;
         this.medicoService = medicoService;
         this.sedeService = sedeService;
         this.pacienteService = pacienteService;
@@ -128,29 +132,31 @@ class TurnoService {
         });
     }
 
-    cancelarTurnoPorId(id) {
-        return this.turnoRepository.buscarPorId(id).then((turno) => {
-            this.validarExistencia(id, turno);
+   cancelarTurnoPorId(id, usuario = null, motivo = 'Cancelación de turno') {
 
-             this.validarCambioEstado(
-                turno,
-                EstadoTurno.CANCELADO
-            );
+    return this.turnoRepository.buscarPorId(id)
+        .then((turno) => {
+
+            this.validarExistencia(id, turno);
 
             const fechaAhora = new Date();
             const fechaTurno = new Date(turno.fechaHora);
-            const diferenciaHoraria = (fechaTurno - fechaAhora) / (1000 * 60 * 60);
+
+            const diferenciaHoraria =
+                (fechaTurno - fechaAhora) / (1000 * 60 * 60);
 
             if (diferenciaHoraria < 1) {
                 throw new ErrorTurnoCancelacionInvalida();
             }
 
-            return this.turnoRepository.actualizarEstadoPorId(
-                    turno.id,
-                    EstadoTurno.CANCELADO
-                );
+            return this.registrarCambioEstado(
+                turno,
+                EstadoTurno.CANCELADO,
+                usuario,
+                motivo
+            );
         });
-    }
+}
 
     validarExistencia(id, turno) {
         if (!turno) {
@@ -211,56 +217,12 @@ class TurnoService {
         });
 }
 
-validarCambioEstado(turno, nuevoEstado) {
-
-    if (turno.estado === EstadoTurno.CANCELADO) {
-        throw new ErrorTurnoYaCancelado();
-    }
-
-    if (turno.estado === EstadoTurno.REALIZADO) {
-        throw new ErrorTurnoYaRealizado();
-    }
-
-    const transicionesValidas = {
-        [EstadoTurno.CONFIRMADO]: [
-            EstadoTurno.CANCELADO,
-            EstadoTurno.EN_CURSO,
-            EstadoTurno.REALIZADO
-        ],
-
-        [EstadoTurno.EN_CURSO]: [
-            EstadoTurno.REALIZADO,
-            EstadoTurno.CANCELADO
-        ],
-
-        [EstadoTurno.RESERVADO]: [
-            EstadoTurno.CANCELADO,
-            EstadoTurno.CONFIRMADO
-        ]
-    };
-
-    const estadosPermitidos =
-        transicionesValidas[turno.estado] ?? [];
-
-    if (!estadosPermitidos.includes(nuevoEstado)) {
-        throw new ErrorTurnoEstadoInvalido(
-            turno.estado,
-            nuevoEstado
-        );
-    }
-}
-
-realizarTurnoPorId(id) {
+realizarTurnoPorId(id, usuario = null) {
 
     return this.turnoRepository.buscarPorId(id)
         .then(turno => {
 
             this.validarExistencia(id, turno);
-
-            this.validarCambioEstado(
-                turno,
-                EstadoTurno.REALIZADO
-            );
 
             const ahora = new Date();
             const fechaTurno = new Date(turno.fechaHora);
@@ -272,17 +234,37 @@ realizarTurnoPorId(id) {
             const diferenciaHoras =
                 (ahora - fechaTurno) / (1000 * 60 * 60);
 
-            // No permitir realizar después de 48 hs
             if (diferenciaHoras > 48) {
                 throw new ErrorTurnoFueraDeHorario();
             }
 
-            return this.turnoRepository
-                .actualizarEstadoPorId(
-                    turno.id,
-                    EstadoTurno.REALIZADO
-                );
+            return this.registrarCambioEstado(
+                turno,
+                EstadoTurno.REALIZADO,
+                usuario,
+                'Turno realizado'
+            );
         });
+}
+
+registrarCambioEstado(turno, nuevoEstado, usuario = null, motivo = '') {
+
+    const cambioEstado = turno.actualizarEstado(
+        nuevoEstado,
+        usuario,
+        motivo
+    );
+
+    return Promise.all([
+        this.turnoRepository.actualizarPorId(
+            turno.id,
+            {
+                estado: turno.estado,
+                historialEstados: turno.historialEstados
+            }
+        ),
+        this.cambioEstadoTurnoRepository.crear(cambioEstado)
+    ]).then(() => turno);
 }
 
     static instance() {

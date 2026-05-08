@@ -64,23 +64,6 @@ class TurnoRepository {
         });
     }
 
-    actualizarEstadoPorId(id, estado) {
-
-    return new Promise((resolve) => {
-
-        asincronico(() => {
-
-            const turno = this.turnos.find(
-                t => String(t.id) === String(id)
-            );
-
-            turno.actualizar({ estado });
-
-            resolve(turno);
-        });
-    });
-}
-
     buscarPorMedicoYFecha(medicoId, fechaHora) {
         return new Promise((resolve) => {
             asincronico(() => {

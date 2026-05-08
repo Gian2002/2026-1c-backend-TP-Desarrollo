@@ -62,6 +62,11 @@ class Turno {
     return this.#medico;
   }
 
+  get paciente()
+  {return this.#paciente}
+
+  get estado()
+  {return this.#estado}
 
   actualizar(data) {
     if (data.medico !== undefined) this.#medico = data.medico;

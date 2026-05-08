@@ -1,6 +1,8 @@
 import express from 'express';
 import PacienteController from '../controller/pacienteController.js';
+import TurnoController from '../controller/turnoController.js';
 
+const turnoController = TurnoController.instance();
 const pacienteController = PacienteController.instance();
 
 const router = express.Router();
@@ -14,4 +16,7 @@ router.route("/:id")
     .put((req, res) => pacienteController.actualizarPacientePorId(req, res))
     .delete((req, res) => pacienteController.eliminarPacientePorId(req, res));
 
+router.route("/:id/turnos")
+    .get((req, res) => turnoController.obtenerTurnosPorPaciente(req, res));
+    
 export default router;

@@ -1,37 +1,11 @@
 import Plan from '../domain/models/Plan.js';
-// Para hardcodear algunos planes 
-import CoberturaPractica from '../domain/models/CoberturaPractica.js';
-import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
-import { NivelCobertura } from '../domain/enums/Enums.js';
 
 class PlanRepository {
 
     constructor() {
 
         this.planes = [
-            new Plan(
-                'Básico',
-                [
-                    new CoberturaEspecialidad(
-                        "1",
-                        NivelCobertura.TOTAL
-                    ),
-                    new CoberturaEspecialidad(
-                        "2",
-                        NivelCobertura.PARCIAL
-                    )
-                ],
-                [
-                    new CoberturaPractica(
-                        "1",
-                        NivelCobertura.TOTAL
-                    ),
-                    new CoberturaPractica(
-                        "2",
-                        NivelCobertura.PARCIAL
-                    )
-                ]
-            ),
+            new Plan('Básico', [], []),
             new Plan('Premium', [], [])
         ];
     }
@@ -282,11 +256,11 @@ function asincronico(callback) {
 }
 
 function obtenerPracticaIdCobertura(cobertura) {
-    return cobertura?.idPractica ?? cobertura?.practicaId ?? cobertura?.toJSON?.().practicaID ?? cobertura?.practica;
+    return cobertura?.idPractica;
 }
 
 function obtenerEspecialidadIdCobertura(cobertura) {
-    return cobertura?.idEspecialidad ?? cobertura?.especialidadId ?? cobertura?.toJSON?.().especialidadID ?? cobertura?.especialidad;
+    return cobertura?.idEspecialidad;
 }
 
 export default PlanRepository;

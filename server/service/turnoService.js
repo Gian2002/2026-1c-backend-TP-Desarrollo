@@ -4,6 +4,7 @@ import SedeService from './sedeService.js';
 import PacienteService from './pacienteService.js';
 import PracticaService from './practicaService.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
+import { EstadoTurno } from '../domain/enums/Enums.js';
 import {
     ErrorTurnoCamposFaltantes,
     ErrorTurnoYaExiste,
@@ -59,12 +60,15 @@ class TurnoService {
                         if (existente) {
                             throw new ErrorTurnoYaExiste(turno.fechaHora);
                         }
-                        return medico;
+                        this.validarDisponibilidadMedico(medico, turno.fechaHora);
+                        return this.turnoRepository.crear({
+                            ...turno,
+                            medico,
+                            sede,
+                            paciente,
+                            practica
+                        });
                     });
-            })
-            .then(medico => {
-                this.validarDisponibilidadMedico(medico, turno.fechaHora);
-                return this.turnoRepository.crear(turno);
             });
     }
 
@@ -73,27 +77,43 @@ class TurnoService {
             .then(turno => {
                 this.validarExistencia(id, turno);
 
-                const medicoId = datos.medico ?? turno.medico;
+                const medicoId = datos.medico ?? (turno.medico?.id ?? turno.medico);
                 const fechaHora = datos.fechaHora ?? turno.fechaHora;
 
-                if (datos.medico || datos.fechaHora) {
-                    return this.medicoService.obtenerMedicoPorId(medicoId)
-                        .then(medico => {
-                            return this.turnoRepository.buscarPorMedicoYFecha(medicoId, fechaHora)
-                                .then(existente => {
-                                    if (existente && String(existente.id) !== String(id)) {
-                                        throw new ErrorTurnoYaExiste(fechaHora);
-                                    }
-                                    return medico;
-                                });
-                        })
-                        .then(medico => {
-                            this.validarDisponibilidadMedico(medico, fechaHora);
-                            return this.turnoRepository.actualizarPorId(id, datos);
-                        });
-                }
+                return Promise.all([
+                    datos.medico !== undefined
+                        ? this.medicoService.obtenerMedicoPorId(datos.medico)
+                        : Promise.resolve(undefined),
+                    datos.sede !== undefined
+                        ? this.sedeService.obtenerSedePorId(datos.sede)
+                        : Promise.resolve(undefined),
+                    datos.paciente !== undefined
+                        ? this.pacienteService.obtenerPacientePorId(datos.paciente)
+                        : Promise.resolve(undefined),
+                    datos.practica !== undefined
+                        ? this.practicaService.obtenerPracticaPorId(datos.practica)
+                        : Promise.resolve(undefined)
+                ]).then(([medico, sede, paciente, practica]) => {
+                    const datosEnriquecidos = { ...datos };
+                    if (medico !== undefined) datosEnriquecidos.medico = medico;
+                    if (sede !== undefined) datosEnriquecidos.sede = sede;
+                    if (paciente !== undefined) datosEnriquecidos.paciente = paciente;
+                    if (practica !== undefined) datosEnriquecidos.practica = practica;
 
-                return this.turnoRepository.actualizarPorId(id, datos);
+                    if (datos.medico || datos.fechaHora) {
+                        return this.turnoRepository.buscarPorMedicoYFecha(medicoId, fechaHora)
+                            .then(existente => {
+                                if (existente && String(existente.id) !== String(id)) {
+                                    throw new ErrorTurnoYaExiste(fechaHora);
+                                }
+                                const medicoParaValidar = medico ?? turno.medico;
+                                this.validarDisponibilidadMedico(medicoParaValidar, fechaHora);
+                                return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
+                            });
+                    }
+
+                    return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
+                });
             });
     }
 
@@ -133,9 +153,9 @@ class TurnoService {
         const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
 
         const tieneDisponibilidad = medico.disponibilidades.some(d => {
-            const horaDesde = parseInt(d.toJSON().horaDesde.split(':')[0]) * 60 + parseInt(d.toJSON().horaDesde.split(':')[1]);
-            const horaHasta = parseInt(d.toJSON().horaHasta.split(':')[0]) * 60 + parseInt(d.toJSON().horaHasta.split(':')[1]);
-            return d.toJSON().diaSemana === diaSemana &&
+            const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
+            const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
+            return d.diaSemana === diaSemana &&
                 horaTurno >= horaDesde &&
                 horaTurno <= horaHasta;
         });
@@ -144,6 +164,40 @@ class TurnoService {
             throw new ErrorTurnoSinDisponibilidad(fechaHora);
         }
     }
+
+    obtenerTurnosPorPacienteYEstado(pacienteId, estado) {
+    return this.turnoRepository.buscarPorPaciente(pacienteId)
+        .then(turnos => {
+            const ahora = new Date();
+            
+            switch (estado) {
+
+                case "futuros":
+                    return turnos.filter(t =>
+                        new Date(t.fechaHora) > ahora &&
+                        t.estado !== "CANCELADO"
+                    );
+
+                case "cancelados":
+                    return turnos.filter(t =>
+                        t.estado === "CANCELADO"
+                    );
+
+                case "realizados":
+                    return turnos.filter(t =>
+                        t.estado === "REALIZADO"
+                    );
+
+                case "en_curso":
+                    return turnos.filter(t =>
+                        t.estado === "EN_CURSO"
+                    );
+
+                default:
+                    return turnos;
+            }
+        });
+}
 
     static instance() {
         this._instance ||= new this();

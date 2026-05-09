@@ -10,6 +10,7 @@ import medicoRouter from './medicoRouter.js';
 import turnoRouter from './turnoRouter.js';
 import usuarioRouter from './usuarioRouter.js';
 const router = express.Router();
+import { swaggerRouter } from './swaggerRouter.js';
 
 router.use('/healthcheck', healthcheckRouter);
 router.use('/pacientes', pacienteRouter);
@@ -21,4 +22,6 @@ router.use('/especialidades', especialidadRouter);
 router.use('/medicos', medicoRouter);
 router.use('/turnos', turnoRouter);
 router.use('/usuarios', usuarioRouter);
+router.use(swaggerRouter());
+
 export default router;

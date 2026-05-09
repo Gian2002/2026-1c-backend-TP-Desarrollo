@@ -19,6 +19,8 @@ router.route('/:id')
 router.route('/:id/disponibilidades')
   .get((req, res) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res))
   .post((req, res) => medicoController.agregarDisponibilidadesPorMedicoId(req, res))
+  .put((req, res) => medicoController.actualizarDisponibilidadesPorMedicoId(req, res))
+  .delete((req, res) => medicoController.eliminarDisponibilidadPorMedicoId(req, res))
 
 router.route("/:id/turnos")
     .get((req, res) =>

@@ -25,9 +25,24 @@ class ErrorMedicoCamposFaltantes extends MedicoError {
   }
 }
 
+class ErrorDisponibilidadCamposFaltantes extends MedicoError {
+  constructor(payload) {
+    const fields = ['diaSemana', 'horaDesde', 'horaHasta'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
+class ErrorDisponibilidadesVacias extends MedicoError {
+  constructor() {
+    super(400, `Debe enviar al menos una disponibilidad`);
+  }
+}
+
 export {
   MedicoError,
   ErrorMedicoNoEncontrado,
   ErrorMedicoYaExiste,
-  ErrorMedicoCamposFaltantes
+  ErrorMedicoCamposFaltantes,
+  ErrorDisponibilidadCamposFaltantes,
+  ErrorDisponibilidadesVacias
 };

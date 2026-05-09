@@ -56,6 +56,22 @@ class MedicoController {
       }));
   }
 
+  actualizarDisponibilidadesPorMedicoId(req, res) {
+    return this.medicoService.actualizarDisponibilidadesPorMedicoId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+          message: `Disponibilidades actualizadas correctamente`,
+          data: medico
+      }));
+  }
+
+  eliminarDisponibilidadPorMedicoId(req, res) {
+    return this.medicoService.eliminarDisponibilidadPorMedicoId(req.params.id, req.body)
+      .then(medico => res.status(200).json({
+        message: `Disponibilidad eliminada correctamente`,
+        data: medico
+      }));
+}
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

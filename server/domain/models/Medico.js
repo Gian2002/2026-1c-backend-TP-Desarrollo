@@ -79,10 +79,28 @@ class Medico {
    * @param {DisponibilidadHoraria} disponibilidad
    * @returns {void}
    */
+
+  // Agrega nuevas disponibilidades, sumado a las que ya tenia el medico
   definirDisponibilidad(disponibilidad) {
     disponibilidad.forEach(dispo => {
       this.#disponibilidades.push(new DisponibilidadHoraria(DiaSemana[dispo.diaSemana], dispo.horaDesde, dispo.horaHasta));
     });
+  }
+
+  // Reemplaza toda la disponibilidad del medico con la nueva lista
+  reemplazarDisponibilidad(disponibilidades) {
+    this.#disponibilidades = [];
+    disponibilidades.forEach(dispo => {
+      this.#disponibilidades.push(new DisponibilidadHoraria(DiaSemana[dispo.diaSemana], dispo.horaDesde, dispo.horaHasta));
+    });
+  }
+
+  eliminarDisponibilidad(diaSemana, horaDesde, horaHasta) {
+    this.#disponibilidades = this.#disponibilidades.filter(d => 
+      !(d.diaSemana === DiaSemana[diaSemana] && 
+        d.horaDesde === horaDesde && 
+        d.horaHasta === horaHasta)
+    );
   }
   
 }

@@ -96,6 +96,36 @@ class MedicosRepository {
         });
     }
 
+    reemplazarDisponibilidadesPorId(id, body) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                this.buscarPorId(id).then(medico => {
+                    if (!medico || !body || !body.disponibilidades) {
+                        return resolve(null);
+                    }
+
+                    medico.reemplazarDisponibilidad(body.disponibilidades);
+                    resolve(medico);
+                });
+            });
+        });
+    }
+
+    eliminarDisponibilidadPorMedicoId(id, diaSemana, horaDesde, horaHasta) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                this.buscarPorId(id).then(medico => {
+                    if (!medico) {
+                        return resolve(null);
+                    }
+
+                    medico.eliminarDisponibilidad(diaSemana, horaDesde, horaHasta);
+                    resolve(medico);
+                });
+            });
+        });
+    }
+
     static instance() {
         this._instance ||= new this();
         return this._instance;

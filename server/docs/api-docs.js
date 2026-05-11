@@ -1,5 +1,6 @@
 import pacientePaths from "./pacientePaths.js";
 import medicoPaths from "./medicoPaths.js";
+import especialidadPaths from "./especialidadPaths.js";
 
 export default {
   openapi: "3.0.0",
@@ -13,10 +14,13 @@ export default {
     {
       name: "Pacientes",
       description: "Operaciones sobre pacientes"
-    }],
+    }, 
+  {    name: "Especialidaes",
+      description: "Operaciones sobre especialidades de los médicos"}],
 
   paths: {
     ...pacientePaths,
-    ...medicoPaths
+    ...medicoPaths,
+    ...especialidadPaths
   }
 }

@@ -31,7 +31,7 @@ class PracticaService {
     crearPractica(practica) {
 
         if (!practica || !practica.codigo || !practica.nombre || !practica.duracionTurnoEnMins || !practica.costo) {
-            throw new ErrorPracticaCamposFaltantes(practica);
+            return Promise.reject(new ErrorPracticaCamposFaltantes(practica));
         }
 
         return this.practicaRepository.buscarPorCodigo(practica.codigo)

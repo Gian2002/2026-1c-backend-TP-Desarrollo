@@ -50,7 +50,7 @@ class TurnoService {
     crearTurno(turno) {
 
         if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
-            throw new ErrorTurnoCamposFaltantes(turno);
+            return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
         }
 
         let validaciones = [
@@ -232,18 +232,12 @@ realizarTurnoPorId(id, usuario = null) {
 
             const ahora = new Date();
             const fechaTurno = new Date(turno.fechaHora);
+            const diferenciaHoras = (ahora - fechaTurno) / (1000 * 60 * 60);
 
-            if (fechaTurno > ahora) {
-                throw new ErrorTurnoFueraDeHorario();
+            if (fechaTurno > ahora || diferenciaHoras > 48) {
+                    throw new ErrorTurnoFueraDeHorario();
             }
-
-            const diferenciaHoras =
-                (ahora - fechaTurno) / (1000 * 60 * 60);
-
-            if (diferenciaHoras > 48) {
-                throw new ErrorTurnoFueraDeHorario();
-            }
-
+            
             return this.registrarCambioEstado(
                 turno,
                 EstadoTurno.REALIZADO,

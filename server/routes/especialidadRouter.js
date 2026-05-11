@@ -1,23 +1,19 @@
 import express from 'express';
-import EspecialidadController from '../controller/especialidadController.js';
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { especialidadController } from '../controller/index.js';
 
-const especialidadController = EspecialidadController.instance();
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route('/')
-    .get(asyncHandler((req, res) => especialidadController.obtenerEspecialidades(req, res)))
-    .post(asyncHandler((req, res) => especialidadController.crearEspecialidad(req, res)));
+    .get(asyncHandler((req, res, next) => especialidadController.obtenerEspecialidades(req, res, next)))
+    .post(asyncHandler((req, res, next) => especialidadController.crearEspecialidad(req, res, next)));
 
 router.route('/:id')
-    .get(asyncHandler((req, res) => especialidadController.obtenerEspecialidadPorId(req, res)))
-    .put(asyncHandler((req, res) => especialidadController.actualizarEspecialidadPorId(req, res)))
-    .delete(asyncHandler((req, res) => especialidadController.eliminarEspecialidadPorId(req, res)));
+    .get(asyncHandler((req, res, next) => especialidadController.obtenerEspecialidadPorId(req, res, next)))
+    .put(asyncHandler((req, res, next) => especialidadController.actualizarEspecialidadPorId(req, res, next)))
+    .delete(asyncHandler((req, res, next) => especialidadController.eliminarEspecialidadPorId(req, res, next)));
 
 // router.route('/nombre/:nombre')
-//     .get(asyncHandler((req, res) => especialidadController.obtenerEspecialidadPorNombre(req, res)));
+//     .get(asyncHandler((req, res, next) => especialidadController.obtenerEspecialidadPorNombre(req, res, next)));
     
 export default router;

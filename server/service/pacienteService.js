@@ -1,4 +1,4 @@
-import PacientesRepository from '../repositories/pacientesRepository.js';
+import PacienteRepository from '../repositories/pacienteRepository.js';
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
 import PlanRepository from '../repositories/planRepository.js';
 import {
@@ -11,21 +11,21 @@ class PacienteService {
     static _instance;
 
     constructor({
-        pacientesRepository = PacientesRepository.instance(),
+        pacienteRepository = PacienteRepository.instance(),
         planRepository = PlanRepository.instance(),
         obraSocialRepository = ObraSocialRepository.instance()
     } = {}) {
-        this.pacientesRepository = pacientesRepository;
+        this.pacienteRepository = pacienteRepository;
         this.obraSocialRepository = obraSocialRepository;
         this.planRepository = planRepository;
     }
 
     obtenerPacientes() {
-        return this.pacientesRepository.obtenerTodos();
+        return this.pacienteRepository.obtenerTodos();
     }
 
     obtenerPacientePorId(id) {
-        return this.pacientesRepository.buscarPorId(id)
+        return this.pacienteRepository.buscarPorId(id)
             .then(paciente => this.validarExistencia(id, paciente));
     }
 
@@ -33,10 +33,10 @@ class PacienteService {
     crearPaciente(paciente) {
 
     if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento) {
-        throw new ErrorPacienteCamposFaltantes(paciente);
+        return Promise.reject(new ErrorPacienteCamposFaltantes(paciente));
     }
 
-    return this.pacientesRepository.buscarPorDni(paciente.dni)
+    return this.pacienteRepository.buscarPorDni(paciente.dni)
 
     .then(existente => {
         if (existente) {
@@ -73,15 +73,15 @@ class PacienteService {
             historialEstados: []
         };
 
-        return this.pacientesRepository.crear(pacienteFinal);
+        return this.pacienteRepository.crear(pacienteFinal);
     });
     }
 
 
     eliminarPacientePorId(id) {
-        return this.pacientesRepository.buscarPorId(id).then((paciente) => {
+        return this.pacienteRepository.buscarPorId(id).then((paciente) => {
             this.validarExistencia(id, paciente);
-            return this.pacientesRepository.eliminarPorId(paciente.id);
+            return this.pacienteRepository.eliminarPorId(paciente.id);
         });
     }
 
@@ -91,7 +91,7 @@ class PacienteService {
     let obraSocial = null;
     let plan = null;
 
-    return this.pacientesRepository.buscarPorId(id)
+    return this.pacienteRepository.buscarPorId(id)
         .then(existente => {
             this.validarExistencia(id, existente);
         })
@@ -129,7 +129,7 @@ class PacienteService {
                 plan
             };
 
-            return this.pacientesRepository.actualizarPorId(id, pacienteActualizado);
+            return this.pacienteRepository.actualizarPorId(id, pacienteActualizado);
         });
 }
 

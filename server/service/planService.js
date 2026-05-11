@@ -23,7 +23,6 @@ class PlanService {
         this.practicaRepository = practicaRepository;
         this.especialidadRepository = especialidadRepository;
     }
-
     obtenerPlanes() {
         return this.planRepository.obtenerTodos();
     }

@@ -1,38 +1,33 @@
 import express from 'express';
-import PlanController from '../controller/planController.js';
-
-const planController = PlanController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { planController } from '../controller/index.js';
 
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route("/")
-	.get(asyncHandler((req, res) => planController.obtenerPlanes(req, res)))
-	.post(asyncHandler((req, res) => planController.crearPlan(req, res)));
+	.get(asyncHandler((req, res, next) => planController.obtenerPlanes(req, res, next)))
+	.post(asyncHandler((req, res, next) => planController.crearPlan(req, res, next)));
 
 router.route("/:id")
-	.get(asyncHandler((req, res) => planController.obtenerPlanPorId(req, res)))
-	.put(asyncHandler((req, res) => planController.actualizarPlanPorId(req, res)))
-	.delete(asyncHandler((req, res) => planController.eliminarPlanPorId(req, res)));
+	.get(asyncHandler((req, res, next) => planController.obtenerPlanPorId(req, res, next)))
+	.put(asyncHandler((req, res, next) => planController.actualizarPlanPorId(req, res, next)))
+	.delete(asyncHandler((req, res, next) => planController.eliminarPlanPorId(req, res, next)));
 
 // Rutas para coberturas prácticas
 router.route('/:id/coberturas-practica')
-	.get(asyncHandler((req, res) => planController.obtenerCoberturasPracticaPorPlanId(req, res)))
-	.post(asyncHandler((req, res) => planController.agregarCoberturaPractica(req, res)));
+	.get(asyncHandler((req, res, next) => planController.obtenerCoberturasPracticaPorPlanId(req, res, next)))
+	.post(asyncHandler((req, res, next) => planController.agregarCoberturaPractica(req, res, next)));
 
 router.route('/:id/coberturas-practica/:practicaId')
-	.put(asyncHandler((req, res) => planController.actualizarCoberturaPractica(req, res)))
-	.delete(asyncHandler((req, res) => planController.eliminarCoberturaPractica(req, res)));
+	.put(asyncHandler((req, res, next) => planController.actualizarCoberturaPractica(req, res, next)))
+	.delete(asyncHandler((req, res, next) => planController.eliminarCoberturaPractica(req, res, next)));
 
 // Rutas para coberturas especialidad
 router.route('/:id/coberturas-especialidad')
-	.get(asyncHandler((req, res) => planController.obtenerCoberturasEspecialidadPorPlanId(req, res)))
-	.post(asyncHandler((req, res) => planController.agregarCoberturaEspecialidad(req, res)));
+	.get(asyncHandler((req, res, next) => planController.obtenerCoberturasEspecialidadPorPlanId(req, res, next)))
+	.post(asyncHandler((req, res, next) => planController.agregarCoberturaEspecialidad(req, res, next)));
 
 router.route('/:id/coberturas-especialidad/:especialidadId')
-	.put(asyncHandler((req, res) => planController.actualizarCoberturaEspecialidad(req, res)))
-	.delete(asyncHandler((req, res) => planController.eliminarCoberturaEspecialidad(req, res)));
+	.put(asyncHandler((req, res, next) => planController.actualizarCoberturaEspecialidad(req, res, next)))
+	.delete(asyncHandler((req, res, next) => planController.eliminarCoberturaEspecialidad(req, res, next)));
 export default router;

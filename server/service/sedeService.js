@@ -14,6 +14,7 @@ class SedeService {
         this.sedeRepository = sedeRepository;
     }
 
+
     obtenerSedes() {
         return this.sedeRepository.obtenerTodos();
     }
@@ -29,7 +30,7 @@ class SedeService {
 
     crearSede(sede) {
         if (!sede || !sede.nombre || !sede.direccion) {
-            throw new ErrorSedeCamposFaltantes(sede);
+            return Promise.reject(new ErrorSedeCamposFaltantes(sede));
         }
 
         return this.sedeRepository.buscarPorNombre(sede.nombre)

@@ -2,7 +2,7 @@ import Medico from '../domain/models/Medico.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 
-class MedicosRepository {
+class MedicoRepository {
 
     static _instance;
 
@@ -14,7 +14,7 @@ class MedicosRepository {
     }
 
     obtenerTodos() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos);
             });
@@ -22,7 +22,7 @@ class MedicosRepository {
     }
 
     crear(medico) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 const nuevoMedico = new Medico(medico.usuario, medico.matricula, medico.nombre, medico.especialidades || [], medico.practicas || [], medico.sedes || [], medico.disponibilidades || []);
                 this.medicos.push(nuevoMedico);
@@ -32,7 +32,7 @@ class MedicosRepository {
     }
 
     buscarPorId(id) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos.find(m => m.id === id) ?? null);
             });
@@ -40,7 +40,7 @@ class MedicosRepository {
     }
 
     buscarPorMatricula(matricula) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos.find(m => m.matricula === matricula) ?? null);
             });
@@ -107,4 +107,4 @@ function asincronico(callback) {
     setTimeout(callback, 500);
 }
 
-export default MedicosRepository
+export default MedicoRepository;

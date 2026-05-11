@@ -1,24 +1,19 @@
 import express from 'express';
-import SedeController from '../controller/sedeController.js';
-
-const sedeController = SedeController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { sedeController } from '../controller/index.js';
 
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route("/")
-  .get(asyncHandler((req, res) => sedeController.obtenerSedes(req, res)))
-  .post(asyncHandler((req, res) => sedeController.crearSede(req, res)));
+  .get(asyncHandler((req, res, next) => sedeController.obtenerSedes(req, res, next)))
+  .post(asyncHandler((req, res, next) => sedeController.crearSede(req, res, next)));
 
 router.route("/:id")
-  .get(asyncHandler((req, res) => sedeController.obtenerSedePorId(req, res)))
-  .put(asyncHandler((req, res) => sedeController.actualizarSedePorId(req, res)))
-  .delete(asyncHandler((req, res) => sedeController.eliminarSedePorId(req, res)));
+  .get(asyncHandler((req, res, next) => sedeController.obtenerSedePorId(req, res, next)))
+  .put(asyncHandler((req, res, next) => sedeController.actualizarSedePorId(req, res, next)))
+  .delete(asyncHandler((req, res, next) => sedeController.eliminarSedePorId(req, res, next)));
 
 // router.route('/nombre/:nombre')
-//   .get(asyncHandler((req, res) => sedeController.obtenerSedePorNombre(req, res)));
+//   .get(asyncHandler((req, res, next) => sedeController.obtenerSedePorNombre(req, res, next)));
 
 export default router;

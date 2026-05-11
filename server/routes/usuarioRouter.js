@@ -1,21 +1,16 @@
 import express from 'express';
-import UsuarioController from '../controller/usuarioController.js';
-
-const usuarioController = UsuarioController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { usuarioController } from '../controller/index.js';
 
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route('/')
-    .get(asyncHandler((req, res) => usuarioController.obtenerUsuarios(req, res)))
-    .post(asyncHandler((req, res) => usuarioController.crearUsuario(req, res)));
+    .get(asyncHandler((req, res, next) => usuarioController.obtenerUsuarios(req, res, next)))
+    .post(asyncHandler((req, res, next) => usuarioController.crearUsuario(req, res, next)));
 
 router.route('/:id')
-    .get(asyncHandler((req, res) => usuarioController.obtenerUsuarioPorId(req, res)))
-    .put(asyncHandler((req, res) => usuarioController.actualizarUsuarioPorId(req, res)))
-    .delete(asyncHandler((req, res) => usuarioController.eliminarUsuarioPorId(req, res)));
+    .get(asyncHandler((req, res, next) => usuarioController.obtenerUsuarioPorId(req, res, next)))
+    .put(asyncHandler((req, res, next) => usuarioController.actualizarUsuarioPorId(req, res, next)))
+    .delete(asyncHandler((req, res, next) => usuarioController.eliminarUsuarioPorId(req, res, next)));
 
 export default router;

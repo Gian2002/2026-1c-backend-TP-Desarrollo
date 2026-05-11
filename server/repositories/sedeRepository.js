@@ -35,7 +35,7 @@ class SedeRepository {
     }
 
     buscarPorNombre(nombre) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(
                     this.sedes.find(s => s.nombre.toLowerCase() === nombre.toLowerCase()) ?? null

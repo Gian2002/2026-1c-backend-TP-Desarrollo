@@ -1,15 +1,10 @@
 import express from 'express';
-import HealthcheckController from '../controller/healthcheckController.js';
-
-const healthcheckController = HealthcheckController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { healthcheckController } from '../controller/index.js';
 
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route("/")
-    .get(asyncHandler((req, res) => healthcheckController.checkHealth(req, res)));
+    .get(asyncHandler((req, res, next) => healthcheckController.checkHealth(req, res, next)));
 
 export default router;

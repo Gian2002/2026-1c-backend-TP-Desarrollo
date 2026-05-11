@@ -1,24 +1,19 @@
 import express from 'express';
-import PracticaController from '../controller/practicaController.js';
-
-const practicaControler = PracticaController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { practicaController } from '../controller/index.js';
 
 const router = express.Router();
 
-const asyncHandler = fn => (req, res, next) => {
-  Promise.resolve(fn(req, res)).catch(next);
-};
-
 router.route("/")
-    .get(asyncHandler((req, res) => practicaControler.obtenerPracticas(req, res)))
-    .post(asyncHandler((req, res) => practicaControler.crearPractica(req, res)));
+    .get(asyncHandler((req, res, next) => practicaController.obtenerPracticas(req, res, next)))
+    .post(asyncHandler((req, res, next) => practicaController.crearPractica(req, res, next)));
 
 router.route("/:id")
-    .get(asyncHandler((req, res) => practicaControler.obtenerPracticaPorId(req, res)))
-    .put(asyncHandler((req, res) => practicaControler.actualizarPracticaPorId(req, res)))
-    .delete(asyncHandler((req, res) => practicaControler.eliminarPracticaPorId(req, res)));
+    .get(asyncHandler((req, res, next) => practicaController.obtenerPracticaPorId(req, res, next)))
+    .put(asyncHandler((req, res, next) => practicaController.actualizarPracticaPorId(req, res, next)))
+    .delete(asyncHandler((req, res, next) => practicaController.eliminarPracticaPorId(req, res, next)));
 
 // router.route("/codigo/:codigo")
-//     .get(asyncHandler((req, res) => practicaControler.obtenerPracticaPorCodigo(req, res)))
+//     .get(asyncHandler((req, res, next) => practicaController.obtenerPracticaPorCodigo(req, res, next)))
 
 export default router;

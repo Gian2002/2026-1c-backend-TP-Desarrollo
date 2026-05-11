@@ -118,7 +118,11 @@ class FactoryNotificacion {
       mensaje = `Recordatorio: Mañana tienes turno con ${obtenerNombreEntidad(medico)} a las ${fechaHora}`;
     }
 
-    return new Notificacion(destinatarioId, esMedico ? 'sistema' : 'sistema', mensaje, new Date());
+      const fechaTurno = new Date(turno.fechaHora);
+      const diaVisible = new Date(fechaTurno);
+      diaVisible.setDate(diaVisible.getDate() - 1); // Esto no son 24hs exactas, pero es un dia antes.
+
+    return new Notificacion(destinatarioId, esMedico ? 'sistema' : 'sistema', mensaje, new Date(), null, false, diaVisible, turno.id ?? turno.id);
   }
 
 }

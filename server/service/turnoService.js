@@ -125,9 +125,13 @@ class TurnoService {
                 })
                 .then(turnoActualizado => {
                     // Notificar al paciente si el turno fue confirmado
-                        if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
+                    if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
                         this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
-                        }
+                    }
+                    // Si cambió la fecha de un turno confirmado, actualizar el recordatorio asociado
+                    if (datos.fechaHora !== undefined && (turnoActualizado.estado === EstadoTurno.CONFIRMADO || estadoAnterior === EstadoTurno.CONFIRMADO)) {
+                        this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
+                    }
                     return turnoActualizado;
                 });
             });
@@ -219,13 +223,6 @@ class TurnoService {
             }
         });
 }
-    // Obtener turnos de un paciente para una fecha específica.
-    // Es para enviar recordatorios al loguearse, hay que ver si lo sacamos
-    /**
-     * @param {string} pacienteId - ID del paciente o médico
-     * @param {Date} fecha - Fecha a buscar
-     * @returns {Promise<Turno[]>}
-     */
 
     static instance() {
         this._instance ||= new this();

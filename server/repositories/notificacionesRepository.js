@@ -14,8 +14,10 @@ class NotificacionRepository {
     obtenerPorUsuarioId(usuarioId) {
         return new Promise((resolve) => {
             asincronico(() => {
+                const hoy = new Date();
                 resolve(this.notificaciones.filter(
                     notificacion => String(notificacion.toJSON().destinatario) === String(usuarioId)
+                        && (notificacion.toJSON().diaVisible === null || new Date(notificacion.toJSON().diaVisible) <= hoy)
                 ));
             });
         });
@@ -24,9 +26,11 @@ class NotificacionRepository {
     obtenerNuevasPorUsuarioId(usuarioId) {
         return new Promise((resolve) => {
             asincronico(() => {
+                const hoy = new Date();
                 resolve(this.notificaciones.filter(
                     notificacion => String(notificacion.toJSON().destinatario) === String(usuarioId)
                         && !notificacion.toJSON().leida
+                        && (notificacion.toJSON().diaVisible === null || new Date(notificacion.toJSON().diaVisible) <= hoy)
                 ));
             });
         });
@@ -35,9 +39,11 @@ class NotificacionRepository {
     obtenerLeidasPorUsuarioId(usuarioId) {
         return new Promise((resolve) => {
             asincronico(() => {
+                const hoy = new Date();
                 resolve(this.notificaciones.filter(
                     notificacion => String(notificacion.toJSON().destinatario) === String(usuarioId)
                         && Boolean(notificacion.toJSON().leida)
+                        && (notificacion.toJSON().diaVisible === null || new Date(notificacion.toJSON().diaVisible) <= hoy)
                 ));
             });
         });
@@ -52,6 +58,27 @@ class NotificacionRepository {
                 ) ?? null);
             });
         });
+    }
+
+    buscarPorTurnoId(turnoId) {
+        return this.notificaciones.filter(n => String(n.toJSON().turnoId) === String(turnoId));
+    }
+
+    eliminarPorId(notificacionId) {
+        const idx = this.notificaciones.findIndex(n => String(n.id) === String(notificacionId));
+        if (idx === -1) return null;
+        const [removed] = this.notificaciones.splice(idx, 1);
+        return removed;
+    }
+
+    eliminarPorTurnoId(turnoId) {
+        const eliminadas = [];
+        for (let i = this.notificaciones.length - 1; i >= 0; i--) {
+            if (String(this.notificaciones[i].toJSON().turnoId) === String(turnoId)) {
+                eliminadas.push(this.notificaciones.splice(i, 1)[0]);
+            }
+        }
+        return eliminadas;
     }
 
     marcarComoLeida(usuarioId, notificacionId) {

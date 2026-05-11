@@ -3,6 +3,7 @@ import MedicoService from './medicoService.js';
 import SedeService from './sedeService.js';
 import PacienteService from './pacienteService.js';
 import PracticaService from './practicaService.js';
+import NotificacionesManager from '../domain/factories/NotificacionesManager.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 import {
@@ -21,13 +22,15 @@ class TurnoService {
         medicoService = MedicoService.instance(),
         sedeService = SedeService.instance(),
         pacienteService = PacienteService.instance(),
-        practicaService = PracticaService.instance()
+        practicaService = PracticaService.instance(),
+        notificacionesManager = NotificacionesManager.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
         this.medicoService = medicoService;
         this.sedeService = sedeService;
         this.pacienteService = pacienteService;
         this.practicaService = practicaService;
+        this.notificacionesManager = notificacionesManager;
     }
 
     obtenerTurnos() {
@@ -68,6 +71,11 @@ class TurnoService {
                             paciente,
                             practica
                         });
+                    })
+                    .then(turnoCreado => {
+                        // Notificar al médico de la nueva reserva
+                        this.notificacionesManager.notificarReservaTurno(turnoCreado);
+                        return turnoCreado;
                     });
             });
     }
@@ -79,6 +87,7 @@ class TurnoService {
 
                 const medicoId = datos.medico ?? (turno.medico?.id ?? turno.medico);
                 const fechaHora = datos.fechaHora ?? turno.fechaHora;
+                const estadoAnterior = turno.estado;
 
                 return Promise.all([
                     datos.medico !== undefined
@@ -113,6 +122,13 @@ class TurnoService {
                     }
 
                     return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
+                })
+                .then(turnoActualizado => {
+                    // Notificar al paciente si el turno fue confirmado
+                        if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
+                        this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
+                        }
+                    return turnoActualizado;
                 });
             });
     }
@@ -136,7 +152,13 @@ class TurnoService {
                 throw new ErrorTurnoCancelacionInvalida();
             }
 
-            return this.turnoRepository.cancelarPorId(turno.id);
+            return this.turnoRepository.cancelarPorId(turno.id)
+                .then(turnoCancelado => {
+                    // Aca se manda como parametro quien cancela, para que se notifique a la contraparte
+                    // Ahora esta hardcodeado como paciente, pero se podria pasar como parametro desde el controller o inferirlo del usuario logueado
+                    this.notificacionesManager.notificarCancelacionTurno(turnoCancelado, 'paciente');
+                    return turnoCancelado;
+                });
         });
     }
 
@@ -198,6 +220,23 @@ class TurnoService {
             }
         });
 }
+    // Obtener turnos de un paciente para una fecha específica.
+    // Es para enviar recordatorios al loguearse, hay que ver si lo sacamos
+    /**
+     * @param {string} pacienteId - ID del paciente o médico
+     * @param {Date} fecha - Fecha a buscar
+     * @returns {Promise<Turno[]>}
+     */
+    obtenerTurnosPorFecha(pacienteId, fecha) {
+        return this.turnoRepository.buscarPorPaciente(pacienteId)
+            .then(turnos => {
+                const fechaTarget = new Date(fecha).toDateString();
+                return turnos.filter(t => 
+                    new Date(t.fechaHora).toDateString() === fechaTarget &&
+                    t.estado === EstadoTurno.CONFIRMADO
+                );
+            });
+    }
 
     static instance() {
         this._instance ||= new this();

@@ -1,5 +1,6 @@
 import express from 'express';
 import UsuarioController from '../controller/usuarioController.js';
+import notificacionesRouter from './notificacionesRouter.js';
 
 const usuarioController = UsuarioController.instance();
 
@@ -13,5 +14,7 @@ router.route('/:id')
     .get((req, res) => usuarioController.obtenerUsuarioPorId(req, res))
     .put((req, res) => usuarioController.actualizarUsuarioPorId(req, res))
     .delete((req, res) => usuarioController.eliminarUsuarioPorId(req, res));
+
+router.use('/:id', notificacionesRouter);
 
 export default router;

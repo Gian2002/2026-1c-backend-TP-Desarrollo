@@ -67,7 +67,10 @@ class Notificacion {
   /**
    * @returns {void}
    */
-  marcarComoLeida() {}
+  marcarComoLeida() {
+    this.#leida = true;
+    this.#fechaHoraLeida = new Date();
+  }
 }
 
 export default Notificacion;

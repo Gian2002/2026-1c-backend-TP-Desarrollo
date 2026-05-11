@@ -7,10 +7,13 @@ import {
   ErrorMedicoYaExiste,
   ErrorMedicoNoEncontrado,
   ErrorDisponibilidadCamposFaltantes,
-  ErrorCamposFaltantesServicios,
+  ErrorCamposFaltantesEspecialidades,
+  ErrorCamposFaltantesPractica,
   ErrorDisponibilidadesVacias,
   ErrorEspecialidadNoAsignadaAlMedico,
-  ErrorEspecialidadYaAsignada
+  ErrorEspecialidadYaAsignada,
+  ErrorPracticaYaAsignada,
+  ErrorPracticaNoAsignadaAlMedico
 } from '../errors/medicoErrors.js';
 
 class MedicoService {
@@ -142,7 +145,7 @@ class MedicoService {
   agregarEspecialidadPorMedicoId(idMedico, body) {
 
     if (!body || !body.nombre) {
-        throw new ErrorCamposFaltantesServicios(body);
+        throw new ErrorCamposFaltantesEspecialidades(body);
     }
 
     return Promise.all([
@@ -196,6 +199,65 @@ eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
     }
     return medico;
   }
+
+    obtenerPracticasPorMedicoId(id) {
+    return this.medicosRepository.buscarPorId(id)
+        .then(medico => {
+            this.validarExistencia(id, medico);
+            return medico.practicas;
+        });
+}
+
+agregarPracticaPorMedicoId(idMedico, body) {
+
+    if (!body || !body.codigo) {
+        throw new ErrorCamposFaltantesPractica(body);
+    }
+
+    return Promise.all([
+        this.medicosRepository.buscarPorId(idMedico),
+        this.practicaService.obtenerPracticaPorCodigo(body.codigo)
+    ])
+    .then(([medico, practica]) => {
+
+        this.validarExistencia(idMedico, medico);
+
+        const yaExiste = medico.practicas.some(
+            p => p.id === practica.id
+        );
+
+        if (yaExiste) {
+            throw new ErrorPracticaYaAsignada(body);
+        }
+
+        return this.medicosRepository.agregarPracticaPorMedicoId(
+            idMedico,
+            practica
+        );
+    });
+}
+
+eliminarPracticaPorMedicoId(idMedico, idPractica) {
+
+    return this.medicosRepository.buscarPorId(idMedico)
+        .then(medico => {
+
+            this.validarExistencia(idMedico, medico);
+
+            const existe = medico.practicas.some(
+                p => p.id === idPractica
+            );
+
+            if (!existe) {
+                throw new ErrorPracticaNoAsignadaAlMedico();
+            }
+
+            return this.medicosRepository.eliminarPracticaPorMedicoId(
+                idMedico,
+                idPractica
+            );
+        });
+}
 
   static instance() {
     this._instance ||= new this();

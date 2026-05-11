@@ -37,4 +37,15 @@ router.route('/:id/especialidades/:idEspecialidad')
         medicoController.eliminarEspecialidadPorMedicoId(req, res)
     );
 
+router.route('/:id/practicas')
+  .get((req, res) =>
+      medicoController.obtenerPracticasPorMedicoId(req, res))
+  .post((req, res) =>
+      medicoController.agregarPracticaPorMedicoId(req, res));
+
+router.route('/:id/practicas/:idPractica')
+    .delete((req, res) =>
+        medicoController.eliminarPracticaPorMedicoId(req, res)
+    );
+
 export default router;

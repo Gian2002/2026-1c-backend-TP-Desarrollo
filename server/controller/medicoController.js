@@ -109,6 +109,43 @@ eliminarEspecialidadPorMedicoId(req, res) {
         );
 }
 
+obtenerPracticasPorMedicoId(req, res) {
+    return this.medicoService
+        .obtenerPracticasPorMedicoId(req.params.id)
+        .then(practicas =>
+            res.status(200).json(practicas)
+        );
+}
+
+agregarPracticaPorMedicoId(req, res) {
+    return this.medicoService
+        .agregarPracticaPorMedicoId(
+            req.params.id,
+            req.body
+        )
+        .then(medico =>
+            res.status(201).json({
+                message: "Práctica agregada correctamente al médico",
+                data: medico
+            })
+        );
+}
+
+eliminarPracticaPorMedicoId(req, res) {
+
+    return this.medicoService
+        .eliminarPracticaPorMedicoId(
+            req.params.id,
+            req.params.idPractica
+        )
+        .then(medico =>
+            res.status(200).json({
+                message: "Práctica eliminada correctamente del médico",
+                data: medico
+            })
+        );
+}
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

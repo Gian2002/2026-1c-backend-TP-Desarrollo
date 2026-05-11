@@ -162,6 +162,42 @@ class MedicosRepository {
     });
 }
 
+agregarPracticaPorMedicoId(idMedico, practica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.agregarPractica(practica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
+eliminarPracticaPorMedicoId(idMedico, idPractica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.eliminarPractica(idPractica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
     static instance() {
         this._instance ||= new this();
         return this._instance;

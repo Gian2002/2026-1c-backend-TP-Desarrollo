@@ -74,6 +74,18 @@ class PracticaRepository {
         });
     }
 
+    buscarPorNombre(nombre) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+            resolve(
+                this.practicas.find(
+                    p => p.nombre === nombre
+                ) ?? null
+            );
+        });
+    });
+    }
+
     static _instance;
 
     static instance() {

@@ -12,11 +12,11 @@ class ErrorPracticaNoEncontrada extends PracticaErrors {
   }
 }
 
-// class ErrorPracticaNoEncontradaCodigo extends PracticaErrors {
-//   constructor(codigo) {
-//     super(404, `Practica con codigo: ${codigo} no encontrada`);
-//   }
-// }
+class ErrorPracticaNoEncontradaCodigo extends PracticaErrors {
+  constructor(codigo) {
+    super(404, `Practica con codigo: ${codigo} no encontrada`);
+ }
+}
 
 class ErrorPracticaYaExiste extends PracticaErrors {
   constructor(code) {
@@ -35,5 +35,6 @@ export {
   PracticaErrors,
   ErrorPracticaNoEncontrada,
   ErrorPracticaYaExiste,
+  ErrorPracticaNoEncontradaCodigo,
   ErrorPracticaCamposFaltantes
 };

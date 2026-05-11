@@ -70,6 +70,19 @@ class Medico {
     );
   }
 
+    get practicas() { 
+    return this.#practicas;
+  }
+
+  agregarPractica(practica) {
+    this.#practicas.push(practica);
+  }
+
+  eliminarPractica(idPractica) {
+    this.#practicas = this.#practicas.filter(
+      p => p.id !== idPractica
+    );
+  }
   actualizar(data) {
     if (data.usuario !== undefined) this.#usuario = data.usuario;
     if (data.matricula !== undefined) this.#matricula = data.matricula;

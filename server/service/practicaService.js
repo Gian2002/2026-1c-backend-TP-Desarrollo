@@ -2,7 +2,8 @@ import PracticaRepository from '../repositories/practicaRepository.js';
 import {
     ErrorPracticaCamposFaltantes,
     ErrorPracticaYaExiste,
-    ErrorPracticaNoEncontrada
+    ErrorPracticaNoEncontrada,
+    ErrorPracticaNoEncontradaCodigo
 } from '../errors/practicaErrors.js';
 
 class PracticaService {
@@ -22,11 +23,6 @@ class PracticaService {
         return this.practicaRepository.buscarPorId(id)
             .then(practica => this.validarExistencia(id, practica));
     }
-
-    // obtenerPracticaPorCodigo(codigo) {
-    //     return this.practicaRepository.buscarPorCodigo(codigo)
-    //         .then(practica => this.validarExistenciaCodigo(codigo, practica));
-    // }
 
     crearPractica(practica) {
 
@@ -78,19 +74,23 @@ class PracticaService {
             .then(practica => this.validarExistencia(id, practica));
     }
 
-    validarExistencia(id, practica) {
+    obtenerPracticaPorCodigo(codigo) {
+    return this.practicaRepository.buscarPorCodigo(codigo)
+        .then(practica =>
+            this.validarExistenciaCodigo(codigo, practica)
+        );}
+
+    validarExistenciaCodigo(codigo, practica) {
         if (!practica) {
-            throw new ErrorPracticaNoEncontrada(id);
-        }
+            throw new ErrorPracticaNoEncontradaCodigo(codigo);}
         return practica;
     }
 
-    // validarExistenciaCodigo(codigo, practica) {
-    //     if (!practica) {
-    //         throw new ErrorPracticaNoEncontradaCodigo(codigo);
-    //     }
-    //     return practica;
-    // }
+    validarExistencia(id, practica) {
+        if (!practica) {
+            throw new ErrorPracticaNoEncontrada(id);}
+        return practica;
+    }
 
     normalizarTexto(texto) {
         return texto

@@ -5,13 +5,17 @@ const usuarioController = UsuarioController.instance();
 
 const router = express.Router();
 
+const asyncHandler = fn => (req, res, next) => {
+  Promise.resolve(fn(req, res)).catch(next);
+};
+
 router.route('/')
-    .get((req, res) => usuarioController.obtenerUsuarios(req, res))
-    .post((req, res) => usuarioController.crearUsuario(req, res));
+    .get(asyncHandler((req, res) => usuarioController.obtenerUsuarios(req, res)))
+    .post(asyncHandler((req, res) => usuarioController.crearUsuario(req, res)));
 
 router.route('/:id')
-    .get((req, res) => usuarioController.obtenerUsuarioPorId(req, res))
-    .put((req, res) => usuarioController.actualizarUsuarioPorId(req, res))
-    .delete((req, res) => usuarioController.eliminarUsuarioPorId(req, res));
+    .get(asyncHandler((req, res) => usuarioController.obtenerUsuarioPorId(req, res)))
+    .put(asyncHandler((req, res) => usuarioController.actualizarUsuarioPorId(req, res)))
+    .delete(asyncHandler((req, res) => usuarioController.eliminarUsuarioPorId(req, res)));
 
 export default router;

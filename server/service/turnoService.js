@@ -81,6 +81,7 @@ class TurnoService {
     }
 
     actualizarTurnoPorId(id, datos) {
+
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
@@ -167,12 +168,17 @@ class TurnoService {
 
     validarDisponibilidadMedico(medico, fechaHora) {
         const fechaTurno = new Date(fechaHora);
+        // console.log('Fecha del turno:', fechaTurno);
         const diaSemana = fechaTurno.getDay();
+        // console.log('Día de semana del turno:', diaSemana);
         const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
+        // console.log('Hora del turno:', horaTurno / 60);
+        // console.log('Hora del turno en minutos:', horaTurno);
 
         const tieneDisponibilidad = medico.disponibilidades.some(d => {
             const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
             const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
+            // console.log(`Disponibilidad: ${d.diaSemana} de ${d.horaDesde} a ${d.horaHasta} (en minutos: ${horaDesde} a ${horaHasta})`);
             return d.diaSemana === diaSemana &&
                 horaTurno >= horaDesde &&
                 horaTurno <= horaHasta;

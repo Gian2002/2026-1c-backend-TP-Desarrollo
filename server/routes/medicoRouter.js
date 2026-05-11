@@ -7,21 +7,25 @@ const medicoController = MedicoController.instance();
 
 const router = express.Router();
 
+const asyncHandler = fn => (req, res, next) => {
+  Promise.resolve(fn(req, res)).catch(next);
+};
+
 router.route('/')
-  .get((req, res) => medicoController.obtenerMedicos(req, res))
-  .post((req, res) => medicoController.crearMedico(req, res))
+  .get(asyncHandler((req, res) => medicoController.obtenerMedicos(req, res)))
+  .post(asyncHandler((req, res) => medicoController.crearMedico(req, res)))
 
 router.route('/:id')
-  .get((req, res) => medicoController.obtenerMedicoPorId(req, res))
-  .put((req, res) => medicoController.actualizarMedicoPorId(req, res))
-  .delete((req, res) => medicoController.eliminarMedicoPorId(req, res))
+  .get(asyncHandler((req, res) => medicoController.obtenerMedicoPorId(req, res)))
+  .put(asyncHandler((req, res) => medicoController.actualizarMedicoPorId(req, res)))
+  .delete(asyncHandler((req, res) => medicoController.eliminarMedicoPorId(req, res)))
 
 router.route('/:id/disponibilidades')
-  .get((req, res) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res))
-  .post((req, res) => medicoController.agregarDisponibilidadesPorMedicoId(req, res))
+  .get(asyncHandler((req, res) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res)))
+  .post(asyncHandler((req, res) => medicoController.agregarDisponibilidadesPorMedicoId(req, res)))
 
 router.route("/:id/turnos")
-    .get((req, res) =>
-        turnoController.obtenerTurnosPorMedico(req, res))  
+    .get(asyncHandler((req, res) =>
+        turnoController.obtenerTurnosPorMedico(req, res)))  
 
 export default router;

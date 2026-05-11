@@ -1,0 +1,14 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: sweet_medical_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: sweet_medical
+    volumes:
+      - sweet_medical_data:/data/db
+
+volumes:
+  sweet_medical_data:

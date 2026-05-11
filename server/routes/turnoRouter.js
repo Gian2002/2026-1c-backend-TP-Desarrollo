@@ -18,7 +18,6 @@ router.route('/:id/cancelar')
   .patch((req, res) => turnoController.cancelarTurno(req, res))
 
 router.route('/:id/realizar')
-  .patch((req, res) =>
-      turnoController.realizarTurno(req, res))
+  .patch((req, res) => turnoController.realizarTurno(req, res))
 
 export default router;

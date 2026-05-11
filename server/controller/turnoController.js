@@ -27,6 +27,18 @@ class TurnoController{
             }));
     }
 
+    reservarTurno(req, res) {
+        const turno = {
+            ...req.body,
+            paciente: req.params.id
+        };
+        return this.turnoService.crearTurno(turno)
+            .then(turno => res.status(201).json({
+                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')} creado correctamente`,
+                data: turno
+            }));
+    }
+    
     actualizarTurnoPorId(req, res) {
         return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
             .then(turno => res.status(200).json({

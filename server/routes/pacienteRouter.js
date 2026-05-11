@@ -17,6 +17,7 @@ router.route("/:id")
     .delete((req, res) => pacienteController.eliminarPacientePorId(req, res));
 
 router.route("/:id/turnos")
-    .get((req, res) => turnoController.obtenerTurnosPorPaciente(req, res));
+    .get((req, res) => turnoController.obtenerTurnosPorPaciente(req, res))
+    .post((req, res) => turnoController.reservarTurno(req, res));
     
 export default router;

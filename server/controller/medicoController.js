@@ -94,6 +94,21 @@ agregarEspecialidadPorMedicoId(req, res) {
         );
 }
 
+eliminarEspecialidadPorMedicoId(req, res) {
+
+    return this.medicoService
+        .eliminarEspecialidadPorMedicoId(
+            req.params.id,
+            req.params.idEspecialidad
+        )
+        .then(medico =>
+            res.status(200).json({
+                message: "Especialidad eliminada correctamente del médico",
+                data: medico
+            })
+        );
+}
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

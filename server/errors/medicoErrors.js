@@ -44,6 +44,12 @@ class ErrorEspecialidadYaAsignada extends MedicoError {
     }
 }
 
+class ErrorEspecialidadNoAsignadaAlMedico extends MedicoError {
+    constructor(nombre) {
+        super(404, `El médico no tiene una especialidad con ese id`);
+    }
+}
+
 class ErrorCamposFaltantesServicios extends MedicoError {
   constructor(payload) {
     const fields = ['nombre'].filter(field => !payload[field]);
@@ -59,5 +65,6 @@ export {
   ErrorDisponibilidadCamposFaltantes,
   ErrorEspecialidadYaAsignada,
   ErrorCamposFaltantesServicios,
+  ErrorEspecialidadNoAsignadaAlMedico,
   ErrorDisponibilidadesVacias
 };

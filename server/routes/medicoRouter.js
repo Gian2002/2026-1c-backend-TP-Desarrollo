@@ -32,4 +32,9 @@ router.route('/:id/especialidades')
   .post((req, res) =>
       medicoController.agregarEspecialidadPorMedicoId(req, res));
 
+router.route('/:id/especialidades/:idEspecialidad')
+    .delete((req, res) =>
+        medicoController.eliminarEspecialidadPorMedicoId(req, res)
+    );
+
 export default router;

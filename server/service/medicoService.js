@@ -9,6 +9,7 @@ import {
   ErrorDisponibilidadCamposFaltantes,
   ErrorCamposFaltantesServicios,
   ErrorDisponibilidadesVacias,
+  ErrorEspecialidadNoAsignadaAlMedico,
   ErrorEspecialidadYaAsignada
 } from '../errors/medicoErrors.js';
 
@@ -165,6 +166,28 @@ class MedicoService {
             especialidad
         );
     });
+}
+
+eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
+
+    return this.medicosRepository.buscarPorId(idMedico)
+        .then(medico => {
+
+            this.validarExistencia(idMedico, medico);
+
+            const existe = medico.especialidades.some(
+                e => e.id === idEspecialidad
+            );
+
+            if (!existe) {
+                throw new ErrorEspecialidadNoAsignadaAlMedico();
+            }
+
+            return this.medicosRepository.eliminarEspecialidadPorMedicoId(
+                idMedico,
+                idEspecialidad
+            );
+        });
 }
 
   validarExistencia(id, medico) {

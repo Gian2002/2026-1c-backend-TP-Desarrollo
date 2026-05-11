@@ -47,8 +47,8 @@ export default {
             },
 
             example: {
-              nombre: "Cardiología",
-              duracionTurnoEnMins: 30,
+              nombre: "Podología",
+              duracionTurnoEnMins: 10,
               costoConsulta: 15000
             }
           }

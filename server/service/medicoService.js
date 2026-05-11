@@ -128,6 +128,14 @@ class MedicoService {
     });
   }
 
+  obtenerEspecialidadesPorMedicoId(id) {
+    return this.medicosRepository.buscarPorId(id)
+        .then(medico => {
+            this.validarExistencia(id, medico);
+            return medico.especialidades;
+        });
+}
+
   validarExistencia(id, medico) {
     if (!medico) {
       throw new ErrorMedicoNoEncontrado(id);

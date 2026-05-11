@@ -72,6 +72,14 @@ class MedicoController {
       }));
 }
 
+  obtenerEspecialidadesPorMedicoId(req, res) {
+    return this.medicoService
+        .obtenerEspecialidadesPorMedicoId(req.params.id)
+        .then(especialidades =>
+            res.status(200).json(especialidades)
+        );
+}
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

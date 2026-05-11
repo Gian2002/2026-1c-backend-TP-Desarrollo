@@ -53,6 +53,23 @@ class Medico {
 
   get disponibilidades() {return this.#disponibilidades;}
 
+  get especialidades() { return this.#especialidades;}
+
+  agregarEspecialidad(especialidad) {
+  this.#especialidades.push(especialidad);}
+
+  eliminarEspecialidad(idEspecialidad) {
+    this.#especialidades = this.#especialidades.filter(
+      e => e.id !== idEspecialidad
+    );
+  }
+
+  reemplazarEspecialidad(idEspecialidad, nuevaEspecialidad) {
+    this.#especialidades = this.#especialidades.map(e =>
+      e.id === idEspecialidad ? nuevaEspecialidad : e
+    );
+  }
+
   actualizar(data) {
     if (data.usuario !== undefined) this.#usuario = data.usuario;
     if (data.matricula !== undefined) this.#matricula = data.matricula;

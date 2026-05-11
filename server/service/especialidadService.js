@@ -32,17 +32,39 @@ class EspecialidadService {
             throw new ErrorEspecialidadCamposFaltantes(especialidad);
         }
 
-        return this.especialidadRepository.buscarPorNombre(especialidad.nombre)
-            .then(existente => {
+         return this.especialidadRepository.obtenerTodos()
+            .then(especialidades => {
+                const nombreNormalizado = this.normalizarTexto(especialidad.nombre);
+                const existente = especialidades.find(e =>
+                    this.normalizarTexto(e.nombre) === nombreNormalizado
+                );
+
                 if (existente) {
                     throw new ErrorEspecialidadYaExiste(especialidad.nombre);
                 }
+
                 return this.especialidadRepository.crear(especialidad);
             });
     }
 
     actualizarEspecialidadPorId(id, especialidad) {
-        return this.especialidadRepository.actualizarPorId(id, especialidad)
+        return this.especialidadRepository.obtenerTodos()
+            .then(especialidades => {
+                if (especialidad.nombre) {
+                    const nombreNormalizado =
+                        this.normalizarTexto(especialidad.nombre);
+                    const existente = especialidades.find(e =>
+                        e.id !== id &&
+                        this.normalizarTexto(e.nombre) === nombreNormalizado
+                    );
+
+                    if (existente) {
+                        throw new ErrorEspecialidadYaExiste(especialidad.nombre);
+                    }
+                }
+
+                return this.especialidadRepository.actualizarPorId(id, especialidad);
+            })
             .then(e => this.validarExistencia(id, e));
     }
 
@@ -63,6 +85,14 @@ class EspecialidadService {
     static instance() {
         this._instance ||= new this();
         return this._instance;
+    }
+
+    normalizarTexto(texto) {
+        return texto
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
     }
 }
 

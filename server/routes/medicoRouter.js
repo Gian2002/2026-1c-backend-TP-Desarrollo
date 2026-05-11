@@ -24,6 +24,12 @@ router.route('/:id/disponibilidades')
 
 router.route("/:id/turnos")
     .get((req, res) =>
-        turnoController.obtenerTurnosPorMedico(req, res))  
+        turnoController.obtenerTurnosPorMedico(req, res)) 
+    
+router.route('/:id/especialidades')
+  .get((req, res) =>
+      medicoController.obtenerEspecialidadesPorMedicoId(req, res))
+  .post((req, res) =>
+      medicoController.agregarEspecialidadPorMedicoId(req, res));
 
 export default router;

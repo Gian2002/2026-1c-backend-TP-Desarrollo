@@ -34,12 +34,18 @@ class PracticaService {
             throw new ErrorPracticaCamposFaltantes(practica);
         }
 
-        return this.practicaRepository.buscarPorCodigo(practica.codigo)
-            .then(existente => {
-                if (existente) {
-                    throw new ErrorPracticaYaExiste(practica.codigo);
-                }
+        return this.practicaRepository.obtenerTodos()
+            .then(practicas => {
+                const nombreNormalizado =
+                    this.normalizarTexto(practica.nombre);
 
+                const existente = practicas.find(p =>
+                    this.normalizarTexto(p.nombre) === nombreNormalizado
+                );
+
+                if (existente) {
+                    throw new ErrorPracticaYaExiste(practica.nombre);
+                }
                 return this.practicaRepository.crear(practica);
             });
     }
@@ -52,7 +58,23 @@ class PracticaService {
     }
 
     actualizarPracticaPorId(id, practica) {
-        return this.practicaRepository.actualizarPorId(id, practica)
+          return this.practicaRepository.obtenerTodos()
+            .then(practicas => {
+                if (practica.nombre) {
+                    const nombreNormalizado =
+                        this.normalizarTexto(practica.nombre);
+
+                    const existente = practicas.find(p =>
+                        p.id !== id &&
+                        this.normalizarTexto(p.nombre) === nombreNormalizado
+                    );
+
+                    if (existente) {
+                        throw new ErrorPracticaYaExiste(practica.nombre);
+                    }
+                }
+                return this.practicaRepository.actualizarPorId(id, practica);
+            })
             .then(practica => this.validarExistencia(id, practica));
     }
 
@@ -69,6 +91,14 @@ class PracticaService {
     //     }
     //     return practica;
     // }
+
+    normalizarTexto(texto) {
+        return texto
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
 
     static instance() {
         this._instance ||= new this();

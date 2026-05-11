@@ -1,6 +1,7 @@
 import Medico from '../domain/models/Medico.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
+import Especialidad from '../domain/models/Especialidad.js';
 
 class MedicosRepository {
 
@@ -8,7 +9,7 @@ class MedicosRepository {
 
     constructor() {
         this.medicos = [
-            new Medico(null, "12345", "Dr.House", [], [], [], [new DisponibilidadHoraria(DiaSemana.SABADO, "09:00", "13:00")]),
+            new Medico(null, "12345", "Dr.House", [1], [], [], [new DisponibilidadHoraria(DiaSemana.SABADO, "09:00", "13:00")]),
             new Medico(null, "12346", "Dr.Gray", [], [], [], [])
         ];
     }

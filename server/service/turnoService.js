@@ -140,7 +140,7 @@ class TurnoService {
         });
     }
 
-    cancelarTurnoPorId(id) {
+    cancelarTurnoPorId(id, solicitante) {
         return this.turnoRepository.buscarPorId(id).then((turno) => {
             this.validarExistencia(id, turno);
 
@@ -154,9 +154,8 @@ class TurnoService {
 
             return this.turnoRepository.cancelarPorId(turno.id)
                 .then(turnoCancelado => {
-                    // Aca se manda como parametro quien cancela, para que se notifique a la contraparte
-                    // Ahora esta hardcodeado como paciente, pero se podria pasar como parametro desde el controller o inferirlo del usuario logueado
-                    this.notificacionesManager.notificarCancelacionTurno(turnoCancelado, 'paciente');
+                    // Solicitante debe ser 'paciente' o 'medico' (o el rol que correspondan)
+                    this.notificacionesManager.notificarCancelacionTurno(turnoCancelado, solicitante);
                     return turnoCancelado;
                 });
         });
@@ -227,16 +226,6 @@ class TurnoService {
      * @param {Date} fecha - Fecha a buscar
      * @returns {Promise<Turno[]>}
      */
-    obtenerTurnosPorFecha(pacienteId, fecha) {
-        return this.turnoRepository.buscarPorPaciente(pacienteId)
-            .then(turnos => {
-                const fechaTarget = new Date(fecha).toDateString();
-                return turnos.filter(t => 
-                    new Date(t.fechaHora).toDateString() === fechaTarget &&
-                    t.estado === EstadoTurno.CONFIRMADO
-                );
-            });
-    }
 
     static instance() {
         this._instance ||= new this();

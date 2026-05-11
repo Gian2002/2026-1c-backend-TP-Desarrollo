@@ -44,7 +44,7 @@ class TurnoController{
     }
 
     cancelarTurno(req, res) {
-        return this.turnoService.cancelarTurnoPorId(req.params.id)
+        return this.turnoService.cancelarTurnoPorId(req.params.id, req.body.solicitante)
             .then(turno => res.status(200).json({
                 message: `Turno con fecha ${turno.fechaHora} cancelado correctamente`,
                 data: turno

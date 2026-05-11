@@ -51,7 +51,7 @@ class NotificacionesManager {
      * @param {string} solicitante - 'medico' o 'paciente'
      * @returns {Promise<Notificacion>}
      */
-    notificarCancelacionTurno(turno, solicitante = 'paciente') {
+    notificarCancelacionTurno(turno, solicitante) {
         try {
             const notificacion = this.factory.crearNotificacionCancelacionTurno(turno, solicitante);
             return this.persistirNotificacion(notificacion);
@@ -62,85 +62,16 @@ class NotificacionesManager {
     }
 
     /**
-     * @param {Turno} turno
-     * @returns {Promise<Notificacion[]>}
-     */
-    notificarRecordatorioDiaPrevio(turno) {
-        try {
-            const notificacionMedico = this.factory.crearNotificacionRecordatorioDiaPrevio(
-                turno,
-                turno.medico.id || turno.medico,
-                true
-            );
-            const notificacionPaciente = this.factory.crearNotificacionRecordatorioDiaPrevio(
-                turno,
-                turno.paciente.id || turno.paciente,
-                false
-            );
-
-            return Promise.all([
-                this.persistirNotificacion(notificacionMedico),
-                this.persistirNotificacion(notificacionPaciente)
-            ]);
-        } catch (error) {
-            console.error('Error al crear notificaciones de recordatorio:', error);
-            return Promise.resolve([]);
-        }
-    }
-
-    /**
      * Notificar recordatorios al usuario loguearse.
-     * Se llama desde el controller de login.
+     * Se llamaria desde el controller de login.
      * Busca turnos confirmados para mañana y envía recordatorios a médico y paciente.
-     * 
+     * En algun momento se vera como se implementa
      * @param {string} usuarioId - ID del usuario que se loguea
      * @param {TurnoService} turnoService - instancia del servicio de turnos
      * @returns {Promise<Notificacion[]>}
      */
     async notificarRecordatorioAlLoguearse(usuarioId, turnoService) {
-        try {
-            const ahora = new Date();
-            const mañana = new Date(ahora);
-            mañana.setDate(mañana.getDate() + 1);
-
-            // Buscar turnos del usuario para mañana
-            const turnos = await turnoService.obtenerTurnosPorPacienteYEstado(usuarioId, 'futuros');
-            const turnosMañana = turnos.filter(t => {
-                const fechaTurno = new Date(t.fechaHora);
-                return fechaTurno.toDateString() === mañana.toDateString();
-            });
-
-            if (turnosMañana.length === 0) {
-                return Promise.resolve([]);
-            }
-
-            // Crear recordatorios para cada turno
-            const notificaciones = [];
-            for (const turno of turnosMañana) {
-                // Recordatorio para el paciente
-                const notifPaciente = this.factory.crearNotificacionRecordatorioDiaPrevio(
-                    turno,
-                    turno.paciente.id || turno.paciente,
-                    false
-                );
-                notificaciones.push(await this.persistirNotificacion(notifPaciente));
-
-                // Recordatorio para el médico (si se loguea un médico, notificar)
-                if (String(turno.medico.id || turno.medico) === String(usuarioId)) {
-                    const notifMedico = this.factory.crearNotificacionRecordatorioDiaPrevio(
-                        turno,
-                        turno.medico.id || turno.medico,
-                        true
-                    );
-                    notificaciones.push(await this.persistirNotificacion(notifMedico));
-                }
-            }
-
-            return Promise.resolve(notificaciones);
-        } catch (error) {
-            console.error('Error al notificar recordatorios al login:', error);
-            return Promise.resolve([]);
-        }
+     
     }
 
     /**

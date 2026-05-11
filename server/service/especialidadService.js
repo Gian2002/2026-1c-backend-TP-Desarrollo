@@ -2,6 +2,7 @@ import EspecialidadRepository from '../repositories/especialidadRepository.js';
 import {
     ErrorEspecialidadCamposFaltantes,
     ErrorEspecialidadYaExiste,
+    ErrorEspecialidadNoEncontradaNombre,
     ErrorEspecialidadNoEncontrada
 } from '../errors/especialidadErrors.js';
 
@@ -21,6 +22,16 @@ class EspecialidadService {
     obtenerEspecialidadPorId(id) {
         return this.especialidadRepository.buscarPorId(id)
             .then(especialidad => this.validarExistencia(id, especialidad));
+    }
+
+    obtenerEspecialidadPorNombre(nombre) {
+    return this.especialidadRepository.buscarPorNombre(nombre)
+        .then(especialidad => {
+            if (!especialidad) {
+                throw new ErrorEspecialidadNoEncontradaNombre(nombre);
+            }
+            return especialidad;
+        });
     }
 
     // obtenerEspecialidadPorNombre(nombre) {

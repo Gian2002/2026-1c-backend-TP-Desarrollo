@@ -127,6 +127,23 @@ class MedicosRepository {
         });
     }
 
+    agregarEspecialidadPorMedicoId(idMedico, especialidad) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.especialidades.push(especialidad); 
+
+                resolve(medico);
+            });
+
+        });
+    });
+    }
+
     static instance() {
         this._instance ||= new this();
         return this._instance;

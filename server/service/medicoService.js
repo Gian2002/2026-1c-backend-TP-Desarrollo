@@ -7,7 +7,9 @@ import {
   ErrorMedicoYaExiste,
   ErrorMedicoNoEncontrado,
   ErrorDisponibilidadCamposFaltantes,
-  ErrorDisponibilidadesVacias
+  ErrorCamposFaltantesServicios,
+  ErrorDisponibilidadesVacias,
+  ErrorEspecialidadYaAsignada
 } from '../errors/medicoErrors.js';
 
 class MedicoService {
@@ -134,6 +136,35 @@ class MedicoService {
             this.validarExistencia(id, medico);
             return medico.especialidades;
         });
+}
+
+  agregarEspecialidadPorMedicoId(idMedico, body) {
+
+    if (!body || !body.nombre) {
+        throw new ErrorCamposFaltantesServicios(body);
+    }
+
+    return Promise.all([
+        this.medicosRepository.buscarPorId(idMedico),
+        this.especialidadService.obtenerEspecialidadPorNombre(body.nombre)
+    ])
+    .then(([medico, especialidad]) => {
+
+        this.validarExistencia(idMedico, medico);
+
+        const yaExiste = medico.especialidades.some(
+            e => e.id === especialidad.id
+        );
+
+        if (yaExiste) {
+            throw new ErrorEspecialidadYaAsignada(body);
+        }
+
+        return this.medicosRepository.agregarEspecialidadPorMedicoId(
+            idMedico,
+            especialidad
+        );
+    });
 }
 
   validarExistencia(id, medico) {

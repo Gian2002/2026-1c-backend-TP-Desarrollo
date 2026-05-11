@@ -38,11 +38,26 @@ class ErrorDisponibilidadesVacias extends MedicoError {
   }
 }
 
+class ErrorEspecialidadYaAsignada extends MedicoError {
+    constructor(nombre) {
+        super(409, `El médico ya tiene esa especialidad`);
+    }
+}
+
+class ErrorCamposFaltantesServicios extends MedicoError {
+  constructor(payload) {
+    const fields = ['nombre'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
 export {
   MedicoError,
   ErrorMedicoNoEncontrado,
   ErrorMedicoYaExiste,
   ErrorMedicoCamposFaltantes,
   ErrorDisponibilidadCamposFaltantes,
+  ErrorEspecialidadYaAsignada,
+  ErrorCamposFaltantesServicios,
   ErrorDisponibilidadesVacias
 };

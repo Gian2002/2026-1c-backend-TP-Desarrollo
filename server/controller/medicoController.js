@@ -80,6 +80,20 @@ class MedicoController {
         );
 }
 
+agregarEspecialidadPorMedicoId(req, res) {
+    return this.medicoService
+        .agregarEspecialidadPorMedicoId(
+            req.params.id,
+            req.body
+        )
+        .then(medico =>
+            res.status(201).json({
+                message: "Especialidad agregada correctamente al médico",
+                data: medico
+            })
+        );
+}
+
   static instance() {
     this._instance ||= new this();
     return this._instance;

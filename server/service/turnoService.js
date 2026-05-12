@@ -48,7 +48,6 @@ class TurnoService {
     }
 
     crearTurno(turno) {
-
         if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
             return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
         }
@@ -69,13 +68,17 @@ class TurnoService {
                             throw new ErrorTurnoYaExiste(turno.fechaHora);
                         }
                         this.validarDisponibilidadMedico(medico, turno.fechaHora);
-                        return this.turnoRepository.crear({
-                            ...turno,
-                            medico,
-                            sede,
-                            paciente,
-                            practica
-                        });
+                        return this.turnoRepository.buscarTurnosPorMedicoYDia(turno.medico, turno.fechaHora)
+                            .then(turnosDelDia => {
+                                this.validarSolapamiento(turnosDelDia, turno.fechaHora, practica.duracionTurnoEnMins);
+                                return this.turnoRepository.crear({
+                                    ...turno,
+                                    medico,
+                                    sede,
+                                    paciente,
+                                    practica
+                                });
+                            });
                     });
             });
     }
@@ -186,6 +189,25 @@ class TurnoService {
 
         if (!tieneDisponibilidad) {
             throw new ErrorTurnoSinDisponibilidad(fechaHora);
+        }
+    }
+
+    validarSolapamiento(turnosDelDia, fechaHora, duracionEnMins) {
+        const inicioNuevo = new Date(fechaHora).getTime();
+        const finNuevo = inicioNuevo + duracionEnMins * 60 * 1000;
+
+        const seSolapa = turnosDelDia.some(t => {
+            const inicioExistente = new Date(t.fechaHora).getTime();
+            const duracion = typeof t.practica === 'object'
+                ? (t.practica?.duracionTurnoEnMins ?? duracionEnMins)
+                : duracionEnMins;
+            const finExistente = inicioExistente + duracion * 60 * 1000;
+
+            return inicioNuevo < finExistente && finNuevo > inicioExistente;
+        });
+
+        if (seSolapa) {
+            throw new ErrorTurnoYaExiste(fechaHora);
         }
     }
 

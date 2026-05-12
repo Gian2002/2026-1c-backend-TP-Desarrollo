@@ -84,6 +84,30 @@ class TurnoRepository {
         });
     }
 
+    buscarTurnosPorMedicoYDia(medicoId, fecha) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                const fechaBuscada = new Date(fecha);
+                resolve(
+                    this.turnos.filter(t => {
+                        const tMedicoId = t.medico?.id !== undefined
+                            ? String(t.medico.id)
+                            : String(t.medico);
+
+                        const tFecha = new Date(t.fechaHora);
+
+                        return tMedicoId === String(medicoId) &&
+                            tFecha.getFullYear() === fechaBuscada.getFullYear() &&
+                            tFecha.getMonth() === fechaBuscada.getMonth() &&
+                            tFecha.getDate() === fechaBuscada.getDate() &&
+                            t.estado !== EstadoTurno.CANCELADO;
+                    })
+                    
+                );
+            });
+        });
+    }
+
     buscarPorUsuario(tipo, usuarioId) {
     return new Promise((resolve) => {
         asincronico(() => {

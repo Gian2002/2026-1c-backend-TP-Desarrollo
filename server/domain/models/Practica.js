@@ -43,6 +43,10 @@ class Practica {
 
   get codigo() {return this.#codigo;}
 
+  get duracionTurnoEnMins() { return this.#duracionTurnoEnMins; }
+
+  get nombre() {return this.#nombre;}
+
   actualizar(data) {
     if (data.codigo !== undefined) this.#codigo = data.codigo;
     if (data.nombre !== undefined) this.#nombre = data.nombre;

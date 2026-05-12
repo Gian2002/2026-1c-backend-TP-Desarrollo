@@ -1,5 +1,9 @@
 import Medico from '../domain/models/Medico.js';
+import Usuario from '../domain/models/Usuario.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
+import EspecialidadRepository from './especialidadRepository.js';
+import PracticaRepository from './practicaRepository.js';
+import SedeRepository from './sedeRepository.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 
 class MedicosRepository {
@@ -7,9 +11,45 @@ class MedicosRepository {
     static _instance;
 
     constructor() {
+        const especialidades = EspecialidadRepository.instance().especialidades;
+        const practicas = PracticaRepository.instance().practicas;
+        const sedes = SedeRepository.instance().sedes;
+
+        const [cardio, pediatria, dermatologia] = especialidades;
+        const [labSang, oftControl, odontoClean] = practicas;
+        const [centro, norte] = sedes;
+
         this.medicos = [
-            new Medico(null, "12345", "Dr.House", [], [], [], [new DisponibilidadHoraria(DiaSemana.SABADO, "09:00", "13:00")]),
-            new Medico(null, "12346", "Dr.Gray", [], [], [], [])
+            new Medico(
+                new Usuario('dhouse', '1234'),
+                "12345", "Dr. House",
+                [cardio, pediatria],
+                [labSang, oftControl],
+                [centro, norte],
+                [
+                    // Cardiología en Centro: lunes 09-13
+                    new DisponibilidadHoraria(DiaSemana.LUNES, "09:00", "13:00", centro, cardio, null),
+                    // Pediatría en Centro: miércoles 14-18
+                    new DisponibilidadHoraria(DiaSemana.MIERCOLES, "14:00", "18:00", centro, pediatria, null),
+                    // LAB-SANG en Norte: sábado 09-13
+                    new DisponibilidadHoraria(DiaSemana.SABADO, "09:00", "13:00", norte, null, labSang),
+                    // OFT-CONTROL en Centro: lunes 14-17
+                    new DisponibilidadHoraria(DiaSemana.LUNES, "14:00", "17:00", centro, null, oftControl)
+                ]
+            ),
+            new Medico(
+                new Usuario('dgray', '1234'),
+                "12346", "Dra. Gray",
+                [dermatologia],
+                [odontoClean],
+                [centro],
+                [
+                    // Dermatología en Centro: martes 10-16
+                    new DisponibilidadHoraria(DiaSemana.MARTES, "10:00", "16:00", centro, dermatologia, null),
+                    // ODONTO-CLEAN en Centro: jueves 10-16
+                    new DisponibilidadHoraria(DiaSemana.JUEVES, "10:00", "16:00", centro, null, odontoClean)
+                ]
+            )
         ];
     }
 

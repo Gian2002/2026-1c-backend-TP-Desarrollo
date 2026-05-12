@@ -1,12 +1,43 @@
 import Plan from '../domain/models/Plan.js';
+import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
+import CoberturaPractica from '../domain/models/CoberturaPractica.js';
+import EspecialidadRepository from './especialidadRepository.js';
+import PracticaRepository from './practicaRepository.js';
+import { NivelCobertura } from '../domain/enums/Enums.js';
 
 class PlanRepository {
 
     constructor() {
 
+        const especialidades = EspecialidadRepository.instance().especialidades;
+        const practicas = PracticaRepository.instance().practicas;
+
+        const [cardio, pediatria, dermatologia] = especialidades;
+        const [labSang, oftControl, odontoClean] = practicas;
+
         this.planes = [
-            new Plan('Básico', [], []),
-            new Plan('Premium', [], [])
+            new Plan('Básico',
+                [
+                    new CoberturaEspecialidad(cardio, NivelCobertura.PARCIAL, 30),
+                    new CoberturaEspecialidad(pediatria, NivelCobertura.PARCIAL, 50)
+                ],
+                [
+                    new CoberturaPractica(labSang, NivelCobertura.TOTAL),
+                    new CoberturaPractica(oftControl, NivelCobertura.PARCIAL, 40)
+                ]
+            ),
+            new Plan('Premium',
+                [
+                    new CoberturaEspecialidad(cardio, NivelCobertura.TOTAL),
+                    new CoberturaEspecialidad(pediatria, NivelCobertura.TOTAL),
+                    new CoberturaEspecialidad(dermatologia, NivelCobertura.PARCIAL, 80)
+                ],
+                [
+                    new CoberturaPractica(labSang, NivelCobertura.TOTAL),
+                    new CoberturaPractica(oftControl, NivelCobertura.TOTAL),
+                    new CoberturaPractica(odontoClean, NivelCobertura.PARCIAL, 60)
+                ]
+            )
         ];
     }
 

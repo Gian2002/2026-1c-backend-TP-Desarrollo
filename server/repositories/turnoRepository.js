@@ -1,13 +1,11 @@
 import Turno from '../domain/models/Turno.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 class TurnoRepository {
-    
+
     constructor() {
-        this.turnos = [
-            new Turno("1", "2", new Date("2026-05-07"), "1", EstadoTurno.EN_CURSO, "1", 0),
-            new Turno("2", "1", new Date("2026-07-05"), "1", EstadoTurno.CONFIRMADO, "2", 0),
-            new Turno("2", "1", new Date("2026-05-13"), "1", EstadoTurno.CANCELADO, "2", 0)
-        ];
+        // Sin turnos seed: el flujo de prueba arranca consultando GET /turnos/disponibles
+        // y reservando con POST /turnos, así los datos quedan coherentes con los demás repos.
+        this.turnos = [];
     }
 
     obtenerTodos() {
@@ -21,7 +19,16 @@ class TurnoRepository {
     crear(turno) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, turno.practica, EstadoTurno.CONFIRMADO, turno.sede, turno.costo);
+                const nuevoTurno = new Turno(
+                    turno.medico,
+                    turno.paciente,
+                    turno.fechaHora,
+                    turno.practica ?? null,
+                    turno.estado ?? EstadoTurno.RESERVADO,
+                    turno.sede,
+                    turno.costo,
+                    turno.especialidad ?? null
+                );
                 this.turnos.push(nuevoTurno);
                 resolve(nuevoTurno);
             });

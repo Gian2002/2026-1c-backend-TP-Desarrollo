@@ -1,11 +1,15 @@
 import ObraSocial from '../domain/models/ObraSocial.js';
+import PlanRepository from './planRepository.js';
 
 class obraSocialRepository {
     constructor() {
+        const planes = PlanRepository.instance().planes;
+        const [basico, premium] = planes;
+
         this.obraSociales = [
-            new ObraSocial("OSDE", []),
-            new ObraSocial("Luis Pasteur", []),
-            new ObraSocial("Galeno", [])
+            new ObraSocial("OSDE", [basico, premium]),
+            new ObraSocial("Luis Pasteur", [basico]),
+            new ObraSocial("Galeno", [premium])
         ];
     }
 

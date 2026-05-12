@@ -1,11 +1,27 @@
 import Paciente from '../domain/models/Paciente.js';
+import Usuario from '../domain/models/Usuario.js';
+import ObraSocialRepository from './obraSocialRepository.js';
+import PlanRepository from './planRepository.js';
 
 class PacientesRepository {
 
   constructor() {
+    const obrasSociales = ObraSocialRepository.instance().obraSociales;
+    const planes = PlanRepository.instance().planes;
+
     this.pacientes = [
-      new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
-      new Paciente(null, "Carolina Lorenzini", "35923446", new Date("1980-04-12"), null, null, [])
+      new Paciente(
+        new Usuario('lmessi', '1234'),
+        "Leo Messi", "35123456", new Date("1995-04-12"),
+        obrasSociales[0],  // OSDE
+        planes[1]          // Premium
+      ),
+      new Paciente(
+        new Usuario('clorenzini', '1234'),
+        "Carolina Lorenzini", "35923446", new Date("1980-04-12"),
+        obrasSociales[1],  // Luis Pasteur
+        planes[0]          // Básico
+      )
     ];
   }
 

@@ -10,7 +10,7 @@ class SedeController {
     }
 
     obtenerSedes(req, res) {
-        return this.sedeService.obtenerSedes(req.params.id)
+        return this.sedeService.obtenerSedes()
             .then(sedes => res.status(200).json(sedes));
     }
 

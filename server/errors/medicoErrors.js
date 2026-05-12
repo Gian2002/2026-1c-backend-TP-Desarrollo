@@ -31,6 +31,12 @@ class ErrorDisponibilidadCamposFaltantes extends MedicoError {
   }
 }
 
+class ErrorDisponibilidadesVacias extends MedicoError {
+  constructor() {
+    super(400, 'Debe enviar al menos una disponibilidad');
+  }
+}
+
 class ErrorDisponibilidadServiciosAmbiguos extends MedicoError {
   constructor() {
     super(400, 'Una disponibilidad no puede indicar especialidadId y practicaId al mismo tiempo.');
@@ -49,13 +55,58 @@ class ErrorDisponibilidadServicioInvalido extends MedicoError {
   }
 }
 
+class ErrorEspecialidadYaAsignada extends MedicoError {
+  constructor() {
+    super(409, 'El médico ya tiene esa especialidad');
+  }
+}
+
+class ErrorEspecialidadNoAsignadaAlMedico extends MedicoError {
+  constructor() {
+    super(404, 'El médico no tiene una especialidad con ese id');
+  }
+}
+
+class ErrorCamposFaltantesEspecialidades extends MedicoError {
+  constructor(payload) {
+    const fields = ['nombre'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
+class ErrorCamposFaltantesPractica extends MedicoError {
+  constructor(payload) {
+    const fields = ['codigo'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
+class ErrorPracticaYaAsignada extends MedicoError {
+  constructor() {
+    super(409, 'El médico ya tiene esa práctica');
+  }
+}
+
+class ErrorPracticaNoAsignadaAlMedico extends MedicoError {
+  constructor() {
+    super(404, 'El médico no tiene una práctica con ese id');
+  }
+}
+
 export {
   MedicoError,
   ErrorMedicoNoEncontrado,
   ErrorMedicoYaExiste,
   ErrorMedicoCamposFaltantes,
   ErrorDisponibilidadCamposFaltantes,
+  ErrorDisponibilidadesVacias,
   ErrorDisponibilidadServiciosAmbiguos,
   ErrorDisponibilidadSedeInvalida,
-  ErrorDisponibilidadServicioInvalido
+  ErrorDisponibilidadServicioInvalido,
+  ErrorEspecialidadYaAsignada,
+  ErrorEspecialidadNoAsignadaAlMedico,
+  ErrorCamposFaltantesEspecialidades,
+  ErrorCamposFaltantesPractica,
+  ErrorPracticaYaAsignada,
+  ErrorPracticaNoAsignadaAlMedico
 };

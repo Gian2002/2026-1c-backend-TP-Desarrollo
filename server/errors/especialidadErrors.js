@@ -12,6 +12,11 @@ class ErrorEspecialidadNoEncontrada extends EspecialidadError {
     }
 }
 
+class ErrorEspecialidadNoEncontradaNombre extends EspecialidadError {
+    constructor(nombre) {
+        super(404, `Especialidad con nombre ${nombre} no encontrada`);
+    }
+}
 class ErrorEspecialidadYaExiste extends EspecialidadError {
     constructor(nombre) {
         super(409, `Ya existe una especialidad con nombre ${nombre}`);
@@ -30,5 +35,6 @@ export {
     EspecialidadError,
     ErrorEspecialidadNoEncontrada,
     ErrorEspecialidadYaExiste,
+    ErrorEspecialidadNoEncontradaNombre,
     ErrorEspecialidadCamposFaltantes
 };

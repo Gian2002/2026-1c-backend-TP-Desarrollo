@@ -5,8 +5,9 @@ import EspecialidadRepository from './especialidadRepository.js';
 import PracticaRepository from './practicaRepository.js';
 import SedeRepository from './sedeRepository.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
+import Especialidad from '../domain/models/Especialidad.js';
 
-class MedicosRepository {
+class MedicoRepository {
 
     static _instance;
 
@@ -54,7 +55,7 @@ class MedicosRepository {
     }
 
     obtenerTodos() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos);
             });
@@ -62,7 +63,7 @@ class MedicosRepository {
     }
 
     crear(medico) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 const nuevoMedico = new Medico(medico.usuario, medico.matricula, medico.nombre, medico.especialidades || [], medico.practicas || [], medico.sedes || [], medico.disponibilidades || []);
                 this.medicos.push(nuevoMedico);
@@ -72,7 +73,7 @@ class MedicosRepository {
     }
 
     buscarPorId(id) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos.find(m => m.id === id) ?? null);
             });
@@ -80,7 +81,7 @@ class MedicosRepository {
     }
 
     buscarPorMatricula(matricula) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.medicos.find(m => m.matricula === matricula) ?? null);
             });
@@ -136,6 +137,107 @@ class MedicosRepository {
         });
     }
 
+    reemplazarDisponibilidadesPorId(id, body) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                this.buscarPorId(id).then(medico => {
+                    if (!medico || !body || !body.disponibilidades) {
+                        return resolve(null);
+                    }
+
+                    medico.reemplazarDisponibilidad(body.disponibilidades);
+                    resolve(medico);
+                });
+            });
+        });
+    }
+
+    eliminarDisponibilidadPorMedicoId(id, diaSemana, horaDesde, horaHasta) {
+        return new Promise((resolve) => {
+            asincronico(() => {
+                this.buscarPorId(id).then(medico => {
+                    if (!medico) {
+                        return resolve(null);
+                    }
+
+                    medico.eliminarDisponibilidad(diaSemana, horaDesde, horaHasta);
+                    resolve(medico);
+                });
+            });
+        });
+    }
+
+    agregarEspecialidadPorMedicoId(idMedico, especialidad) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.especialidades.push(especialidad); 
+
+                resolve(medico);
+            });
+
+        });
+    });
+    }
+
+    eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.eliminarEspecialidad(idEspecialidad);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
+agregarPracticaPorMedicoId(idMedico, practica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.agregarPractica(practica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
+eliminarPracticaPorMedicoId(idMedico, idPractica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.eliminarPractica(idPractica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
     static instance() {
         this._instance ||= new this();
         return this._instance;
@@ -147,4 +249,4 @@ function asincronico(callback) {
     setTimeout(callback, 500);
 }
 
-export default MedicosRepository
+export default MedicoRepository;

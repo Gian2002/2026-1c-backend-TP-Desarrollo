@@ -3,7 +3,7 @@ import Usuario from '../domain/models/Usuario.js';
 import ObraSocialRepository from './obraSocialRepository.js';
 import PlanRepository from './planRepository.js';
 
-class PacientesRepository {
+class PacienteRepository {
 
   constructor() {
     const obrasSociales = ObraSocialRepository.instance().obraSociales;
@@ -26,7 +26,7 @@ class PacientesRepository {
   }
 
   obtenerTodos() {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       asincronico(() => {
         resolve(this.pacientes);
       });
@@ -34,7 +34,7 @@ class PacientesRepository {
   }
 
   crear(paciente) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       asincronico(() => {
         const nuevoPaciente = new Paciente(paciente.usuario, paciente.nombre, paciente.dni, paciente.fechaNacimiento, paciente.obraSocial, paciente.plan, []);
         this.pacientes.push(nuevoPaciente);
@@ -44,7 +44,7 @@ class PacientesRepository {
   }
 
   buscarPorId(id) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       asincronico(() => {
         resolve(this.pacientes.find(p => String(p.id) === String(id)) ?? null);
       });
@@ -52,7 +52,7 @@ class PacientesRepository {
   }
 
   buscarPorDni(dni) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       asincronico(() => {
         resolve(this.pacientes.find(p => p.dni === dni) ?? null);
       });
@@ -182,4 +182,4 @@ function asincronico(callback) {
   setTimeout(callback, 500);
 }
 
-export default PacientesRepository;
+export default PacienteRepository;

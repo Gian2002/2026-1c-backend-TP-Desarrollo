@@ -24,15 +24,18 @@ class TurnoController {
             .then(turno => res.status(201).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  creado correctamente`,
                 data: turno
-            }));
+            }))
     }
 
     actualizarTurnoPorId(req, res) {
+        // console.log('Datos recibidos para actualización:', req.body);
         return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
-            .then(turno => res.status(200).json({
+            .then(turno => {
+                res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  actualizado correctamente`,
                 data: turno
-            }));
+                });
+            })
     }
 
     eliminarTurnoPorId(req, res) {
@@ -40,7 +43,7 @@ class TurnoController {
             .then(turno => res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  eliminado correctamente`,
                 data: turno
-            }));
+            }))
     }
 
     cancelarTurno(req, res) {

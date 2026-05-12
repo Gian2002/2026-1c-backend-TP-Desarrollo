@@ -30,7 +30,7 @@ class ObraSocialService {
     crearObraSocial(obraSocial) {
 
     if (!obraSocial || !obraSocial.nombre) {
-        throw new ErrorObraSocialCamposFaltantes(obraSocial);
+        return Promise.reject(new ErrorObraSocialCamposFaltantes(obraSocial));
     }
 
     const planesIds = obraSocial.planesIds || [];

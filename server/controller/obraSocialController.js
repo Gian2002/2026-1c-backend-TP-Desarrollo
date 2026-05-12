@@ -9,8 +9,8 @@ class obraSocialController {
         this.obraSocialService = service;
     }
 
-    obtenerObraSocial(req, res) {
-        return this.obraSocialService.obtenerObrasSociales(req.params.id)
+    obtenerObrasSociales(req, res) {
+        return this.obraSocialService.obtenerObrasSociales()
             .then(os => res.status(200).json(os));
     }
 

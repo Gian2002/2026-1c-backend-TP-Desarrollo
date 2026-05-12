@@ -63,6 +63,31 @@ class Medico {
 
   get disponibilidades() {return this.#disponibilidades;}
 
+  agregarEspecialidad(especialidad) {
+    this.#especialidades.push(especialidad);
+  }
+
+  eliminarEspecialidad(idEspecialidad) {
+    this.#especialidades = this.#especialidades.filter(
+      e => e.id !== idEspecialidad
+    );
+  }
+
+  reemplazarEspecialidad(idEspecialidad, nuevaEspecialidad) {
+    this.#especialidades = this.#especialidades.map(e =>
+      e.id === idEspecialidad ? nuevaEspecialidad : e
+    );
+  }
+
+  agregarPractica(practica) {
+    this.#practicas.push(practica);
+  }
+
+  eliminarPractica(idPractica) {
+    this.#practicas = this.#practicas.filter(
+      p => p.id !== idPractica
+    );
+  }
   actualizar(data) {
     if (data.usuario !== undefined) this.#usuario = data.usuario;
     if (data.matricula !== undefined) this.#matricula = data.matricula;
@@ -91,6 +116,20 @@ class Medico {
    */
   definirDisponibilidad(disponibilidades) {
     disponibilidades.forEach(d => this.#disponibilidades.push(d));
+  }
+
+  // Reemplaza toda la disponibilidad del medico con instancias ya construidas
+  reemplazarDisponibilidad(disponibilidades) {
+    this.#disponibilidades = [...disponibilidades];
+  }
+
+  eliminarDisponibilidad(diaSemana, horaDesde, horaHasta) {
+    const dia = typeof diaSemana === 'number' ? diaSemana : DiaSemana[diaSemana];
+    this.#disponibilidades = this.#disponibilidades.filter(d =>
+      !(d.diaSemana === dia &&
+        d.horaDesde === horaDesde &&
+        d.horaHasta === horaHasta)
+    );
   }
   
 }

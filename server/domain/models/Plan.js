@@ -50,7 +50,7 @@ class Plan {
    * @param {Practica} practica
    * @returns {{ nivel: string, porcentajeCobertura: number }}
    */
-  obtenerCobertura(practica) {
+  obtenerCoberturaP(practica) {
     const cobertura = this.#coberturasPractica.find(
       c => String(c.idPractica ?? c.practica?.id) === String(practica?.id)
     );

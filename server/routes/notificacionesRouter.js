@@ -1,4 +1,5 @@
 import express from 'express';
+import asyncHandler from '../middlewares/asyncHandler.js';
 import NotificacionesController from '../controller/notificacionesController.js';
 
 const notificacionesController = NotificacionesController.instance();
@@ -6,12 +7,12 @@ const notificacionesController = NotificacionesController.instance();
 const router = express.Router({ mergeParams: true });
 
 router.route('/notificacionesNuevas')
-    .get((req, res) => notificacionesController.obtenerNotificacionesNuevas(req, res));
+    .get(asyncHandler((req, res, next) => notificacionesController.obtenerNotificacionesNuevas(req, res, next)));
 
 router.route('/notificacionesLeidas')
-    .get((req, res) => notificacionesController.obtenerNotificacionesLeidas(req, res));
+    .get(asyncHandler((req, res, next) => notificacionesController.obtenerNotificacionesLeidas(req, res, next)));
 
 router.route('/notificacionesNuevas/:notificacionId')
-    .put((req, res) => notificacionesController.marcarNotificacionComoLeida(req, res));
+    .put(asyncHandler((req, res, next) => notificacionesController.marcarNotificacionComoLeida(req, res, next)));
 
 export default router;

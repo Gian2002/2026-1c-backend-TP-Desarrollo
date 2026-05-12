@@ -34,11 +34,9 @@ class ErrorUsuarioCamposFaltantes extends UsuarioError {
 }
 
 class ErrorPasswordInvalida extends UsuarioError {
-    constructor() {
-        super(
-            400,
-            'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.'
-        );
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
     }
 }
 

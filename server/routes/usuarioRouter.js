@@ -1,4 +1,5 @@
 import express from 'express';
+import asyncHandler from '../middlewares/asyncHandler.js';
 import UsuarioController from '../controller/usuarioController.js';
 import notificacionesRouter from './notificacionesRouter.js';
 

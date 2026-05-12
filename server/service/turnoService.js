@@ -3,6 +3,7 @@ import MedicoService from './medicoService.js';
 import SedeService from './sedeService.js';
 import PacienteService from './pacienteService.js';
 import PracticaService from './practicaService.js';
+import NotificacionesManager from '../domain/factories/NotificacionesManager.js';
 import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
@@ -28,7 +29,8 @@ class TurnoService {
         medicoService = MedicoService.instance(),
         sedeService = SedeService.instance(),
         pacienteService = PacienteService.instance(),
-        practicaService = PracticaService.instance()
+        practicaService = PracticaService.instance(),
+        notificacionesManager = NotificacionesManager.instance()
     } = {}) {
         this.turnoRepository = turnoRepository;
         this.cambioEstadoTurnoRepository = cambioEstadoTurnoRepository;
@@ -36,6 +38,7 @@ class TurnoService {
         this.sedeService = sedeService;
         this.pacienteService = pacienteService;
         this.practicaService = practicaService;
+        this.notificacionesManager = notificacionesManager;
     }
 
     obtenerTurnos() {
@@ -68,17 +71,18 @@ class TurnoService {
                             throw new ErrorTurnoYaExiste(turno.fechaHora);
                         }
                         this.validarDisponibilidadMedico(medico, turno.fechaHora);
-                        return this.turnoRepository.buscarTurnosPorMedicoYDia(turno.medico, turno.fechaHora)
-                            .then(turnosDelDia => {
-                                this.validarSolapamiento(turnosDelDia, turno.fechaHora, practica.duracionTurnoEnMins);
-                                return this.turnoRepository.crear({
-                                    ...turno,
-                                    medico,
-                                    sede,
-                                    paciente,
-                                    practica
-                                });
-                            });
+                        return this.turnoRepository.crear({
+                            ...turno,
+                            medico,
+                            sede,
+                            paciente,
+                            practica
+                        });
+                    })
+                    .then(turnoCreado => {
+                        // Notificar al médico de la nueva reserva
+                        this.notificacionesManager.notificarReservaTurno(turnoCreado);
+                        return turnoCreado;
                     });
             });
     }
@@ -91,6 +95,7 @@ class TurnoService {
 
                 const medicoId = datos.medico ?? (turno.medico?.id ?? turno.medico);
                 const fechaHora = datos.fechaHora ?? turno.fechaHora;
+                const estadoAnterior = turno.estado;
 
                 return Promise.all([
                     datos.medico !== undefined
@@ -125,6 +130,17 @@ class TurnoService {
                     }
 
                     return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
+                })
+                .then(turnoActualizado => {
+                    // Notificar al paciente si el turno fue confirmado
+                    if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
+                        this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
+                    }
+                    // Si cambió la fecha de un turno confirmado, actualizar el recordatorio asociado
+                    if (datos.fechaHora !== undefined && (turnoActualizado.estado === EstadoTurno.CONFIRMADO || estadoAnterior === EstadoTurno.CONFIRMADO)) {
+                        this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
+                    }
+                    return turnoActualizado;
                 });
             });
     }
@@ -136,11 +152,8 @@ class TurnoService {
         });
     }
 
-   cancelarTurnoPorId(id, usuario = null, motivo = 'Cancelación de turno') {
-
-    return this.turnoRepository.buscarPorId(id)
-        .then((turno) => {
-
+    cancelarTurnoPorId(id, solicitante) {
+        return this.turnoRepository.buscarPorId(id).then((turno) => {
             this.validarExistencia(id, turno);
 
             const fechaAhora = new Date();
@@ -153,12 +166,12 @@ class TurnoService {
                 throw new ErrorTurnoCancelacionInvalida();
             }
 
-            return this.registrarCambioEstado(
-                turno,
-                EstadoTurno.CANCELADO,
-                usuario,
-                motivo
-            );
+            return this.turnoRepository.cancelarPorId(turno.id)
+                .then(turnoCancelado => {
+                    // Solicitante debe ser 'paciente' o 'medico' (o el rol que correspondan)
+                    this.notificacionesManager.notificarCancelacionTurno(turnoCancelado, solicitante);
+                    return turnoCancelado;
+                });
         });
 }
 

@@ -47,20 +47,11 @@ class TurnoController{
     }
 
     cancelarTurno(req, res) {
-
-    const { motivo } = req.body;
-
-    return this.turnoService
-        .cancelarTurnoPorId(
-            req.params.id,
-            null,
-            motivo
-        )
-        .then(turno => res.status(200).json({
-            message:
-                `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')} cancelado correctamente`,
-            data: turno
-        }))
+        return this.turnoService.cancelarTurnoPorId(req.params.id, req.body.solicitante)
+            .then(turno => res.status(200).json({
+                message: `Turno con fecha ${turno.fechaHora} cancelado correctamente`,
+                data: turno
+            }));
     }
 
    obtenerTurnosPorPaciente(req, res) {

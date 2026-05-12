@@ -9,6 +9,8 @@ class Notificacion {
   #fechaHoraCreacion;
   #fechaHoraLeida;
   #leida;
+  #diaVisible;
+  #turnoId;
 
   static numId = 1;
 
@@ -19,8 +21,10 @@ class Notificacion {
    * @param {Date} fechaHoraCreacion
    * @param {Date|null} fechaHoraLeida
    * @param {boolean} leida
+  * @param {Date|null} diaVisible - fecha a partir de la cual la notificación es visible
+   * @param {string|null} turnoId - id del turno relacionado (si aplica)
    */
-  constructor(destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida = null, leida = false) {
+  constructor(destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida = null, leida = false, diaVisible = null, turnoId = null) {
     /** @type {string} */
     this.#id = String(Notificacion.numId);
     /** @type {Usuario} */
@@ -35,6 +39,10 @@ class Notificacion {
     this.#fechaHoraLeida = fechaHoraLeida;
     /** @type {boolean} */
     this.#leida = leida;
+    /** @type {Date|null} */
+    this.#diaVisible = diaVisible;
+    /** @type {string|null} */
+    this.#turnoId = turnoId;
 
     Notificacion.numId++;
   }
@@ -50,6 +58,8 @@ class Notificacion {
     if (data.fechaHoraCreacion !== undefined) this.#fechaHoraCreacion = data.fechaHoraCreacion;
     if (data.fechaHoraLeida !== undefined) this.#fechaHoraLeida = data.fechaHoraLeida;
     if (data.leida !== undefined) this.#leida = data.leida;
+    if (data.diaVisible !== undefined) this.#diaVisible = data.diaVisible;
+    if (data.turnoId !== undefined) this.#turnoId = data.turnoId;
   }
 
   toJSON() {
@@ -61,13 +71,18 @@ class Notificacion {
       fechaHoraCreacion: this.#fechaHoraCreacion,
       fechaHoraLeida: this.#fechaHoraLeida,
       leida: this.#leida
+      , diaVisible: this.#diaVisible
+      , turnoId: this.#turnoId
     };
   }
 
   /**
    * @returns {void}
    */
-  marcarComoLeida() {}
+  marcarComoLeida() {
+    this.#leida = true;
+    this.#fechaHoraLeida = new Date();
+  }
 }
 
 export default Notificacion;

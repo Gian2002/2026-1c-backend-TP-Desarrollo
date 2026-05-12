@@ -38,11 +38,55 @@ class ErrorDisponibilidadesVacias extends MedicoError {
   }
 }
 
+class ErrorEspecialidadYaAsignada extends MedicoError {
+    constructor(nombre) {
+        super(409, `El médico ya tiene esa especialidad`);
+    }
+}
+
+class ErrorEspecialidadNoAsignadaAlMedico extends MedicoError {
+    constructor(nombre) {
+        super(404, `El médico no tiene una especialidad con ese id`);
+    }
+}
+
+class ErrorCamposFaltantesEspecialidades extends MedicoError {
+  constructor(payload) {
+    const fields = ['nombre'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
+class ErrorCamposFaltantesPractica extends MedicoError {
+  constructor(payload) {
+    const fields = ['codigo'].filter(field => !payload[field]);
+    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
+  }
+}
+
+class ErrorPracticaYaAsignada extends MedicoError {
+    constructor() {
+        super(409, `El médico ya tiene esa práctica`);
+    }
+}
+
+class ErrorPracticaNoAsignadaAlMedico extends MedicoError {
+    constructor() {
+        super(404, `El médico no tiene una práctica con ese id`);
+    }
+}
+
 export {
   MedicoError,
   ErrorMedicoNoEncontrado,
   ErrorMedicoYaExiste,
   ErrorMedicoCamposFaltantes,
   ErrorDisponibilidadCamposFaltantes,
-  ErrorDisponibilidadesVacias
+  ErrorEspecialidadYaAsignada,
+  ErrorCamposFaltantesPractica,
+  ErrorCamposFaltantesEspecialidades,
+  ErrorEspecialidadNoAsignadaAlMedico,
+  ErrorDisponibilidadesVacias,
+  ErrorPracticaYaAsignada,
+  ErrorPracticaNoAsignadaAlMedico
 };

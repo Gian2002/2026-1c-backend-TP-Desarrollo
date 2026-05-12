@@ -1,6 +1,7 @@
 import Medico from '../domain/models/Medico.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
+import Especialidad from '../domain/models/Especialidad.js';
 
 class MedicosRepository {
 
@@ -125,6 +126,77 @@ class MedicosRepository {
             });
         });
     }
+
+    agregarEspecialidadPorMedicoId(idMedico, especialidad) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.especialidades.push(especialidad); 
+
+                resolve(medico);
+            });
+
+        });
+    });
+    }
+
+    eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.eliminarEspecialidad(idEspecialidad);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
+agregarPracticaPorMedicoId(idMedico, practica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.agregarPractica(practica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
+
+eliminarPracticaPorMedicoId(idMedico, idPractica) {
+
+    return new Promise((resolve) => {
+        asincronico(() => {
+
+            this.buscarPorId(idMedico).then(medico => {
+
+                if (!medico) return resolve(null);
+
+                medico.eliminarPractica(idPractica);
+
+                resolve(medico);
+            });
+
+        });
+    });
+}
 
     static instance() {
         this._instance ||= new this();

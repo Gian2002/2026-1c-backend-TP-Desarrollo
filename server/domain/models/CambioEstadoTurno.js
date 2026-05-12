@@ -29,6 +29,26 @@ class CambioEstadoTurno {
     this.#motivo = motivo;
   }
 
+  get fechaHoraIngreso() {
+    return this.#fechaHoraIngreso;
+}
+
+  get estado() {
+      return this.#estado;
+  }
+
+  get turno() {
+      return this.#turno;
+  }
+
+  get usuario() {
+      return this.#usuario;
+  }
+
+  get motivo() {
+      return this.#motivo;
+  }
+
   actualizar(data) {
     if (data.fechaHoraIngreso !== undefined) this.#fechaHoraIngreso = data.fechaHoraIngreso;
     if (data.estado !== undefined) this.#estado = data.estado;
@@ -39,13 +59,15 @@ class CambioEstadoTurno {
 
   toJSON() {
     return {
-      fechaHoraIngreso: this.#fechaHoraIngreso,
-      estado: this.#estado,
-      turno: this.#turno,
-      usuario: this.#usuario,
-      motivo: this.#motivo
+        fechaHoraIngreso: this.#fechaHoraIngreso,
+        estado: this.#estado,
+        turno: {
+            id: this.#turno?.id
+        },
+        usuario: this.#usuario,
+        motivo: this.#motivo
     };
-  }
+}
 }
 
 export default CambioEstadoTurno;

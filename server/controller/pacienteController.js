@@ -10,7 +10,7 @@ class PacienteController {
     }
 
     obtenerPacientes(req, res) {
-        return this.pacienteService.obtenerPacientes(req.params.id)
+        return this.pacienteService.obtenerPacientes()
             .then(pacientes => res.status(200).json(pacientes));
     }
 

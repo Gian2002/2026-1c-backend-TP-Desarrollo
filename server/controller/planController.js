@@ -9,7 +9,7 @@ class PlanController {
     }
 
     obtenerPlanes(req, res) {
-        return this.planService.obtenerPlanes(req.params.id)
+        return this.planService.obtenerPlanes()
             .then(planes => res.status(200).json(planes));
     }
 
@@ -48,8 +48,10 @@ class PlanController {
     return this._instance;
     }
 
+//////////////////////////////////////////////
     // Métodos para coberturas prácticas
-    
+//////////////////////////////////////////////
+
     obtenerCoberturasPracticaPorPlanId(req, res) {
         return this.planService.obtenerCoberturasPractica(req.params.id)
             .then(coberturas => res.status(200).json(coberturas));
@@ -79,7 +81,9 @@ class PlanController {
             }));
     }
 
+//////////////////////////////////////////////
     // Métodos para coberturas de especialidad
+//////////////////////////////////////////////
 
     obtenerCoberturasEspecialidadPorPlanId(req, res) {
         return this.planService.obtenerCoberturasEspecialidad(req.params.id)

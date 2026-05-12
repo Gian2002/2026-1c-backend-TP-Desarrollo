@@ -7,6 +7,8 @@ import NotificacionesManager from '../domain/factories/NotificacionesManager.js'
 import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
+import { fechaHoraSchema } from '../validators/turnoValidator.js';
+import { ErrorFechaHoraInvalida } from '../errors/turnoErrors.js';
 
 import {
     ErrorTurnoCamposFaltantes,
@@ -50,10 +52,19 @@ class TurnoService {
             .then(turno => this.validarExistencia(id, turno));
     }
 
+    validarFechaHora(fechaHora) {
+    const resultado = fechaHoraSchema.safeParse(fechaHora);
+    if (!resultado.success) {
+        throw new ErrorFechaHoraInvalida(resultado.error.issues);
+    }
+    }
+
     crearTurno(turno) {
         if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
             return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
         }
+
+        this.validarFechaHora(turno.fechaHora);
 
         let validaciones = [
             this.medicoService.obtenerMedicoPorId(turno.medico),
@@ -88,6 +99,10 @@ class TurnoService {
     }
 
     actualizarTurnoPorId(id, datos) {
+
+        if (datos.fechaHora !== undefined) {
+        this.validarFechaHora(datos.fechaHora);
+        }
 
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {

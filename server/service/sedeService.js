@@ -4,6 +4,8 @@ import {
     ErrorSedeYaExiste,
     ErrorSedeNoEncontrada
 } from '../errors/sedeErrors.js';
+import { nombreSedeSchema, direccionSedeSchema } from '../validators/sedeValidator.js';
+import { ErrorSedeInvalida } from '../errors/sedeErrors.js';
 
 class SedeService {
     static _instance;
@@ -28,10 +30,33 @@ class SedeService {
         return this.sedeRepository.buscarPorNombre(nombre);
     }
 
+    validarNombreSede(sede) {
+        if (sede.nombre !== undefined) {
+        const resultado = nombreSedeSchema.safeParse(sede.nombre);
+        
+            if (!resultado.success) {
+            throw new ErrorSedeInvalida(resultado.error.issues);
+            }
+        }
+    }   
+
+    validarDireccionSede(sede) {
+        if (sede.direccion !== undefined) {
+        const resultado = direccionSedeSchema.safeParse(sede.direccion);
+        
+            if (!resultado.success) {
+            throw new ErrorSedeInvalida(resultado.error.issues);
+            }
+        }
+    } 
+
     crearSede(sede) {
         if (!sede || !sede.nombre || !sede.direccion) {
             return Promise.reject(new ErrorSedeCamposFaltantes(sede));
         }
+
+        this.validarNombreSede(sede);
+        this.validarDireccionSede(sede);
 
         return this.sedeRepository.buscarPorNombre(sede.nombre)
             .then(existente => {
@@ -51,6 +76,9 @@ class SedeService {
     }
 
     actualizarSedePorId(id, sede) {
+        this.validarNombreSede(sede);
+        this.validarDireccionSede(sede);
+        
         return this.sedeRepository.actualizarPorId(id, sede)
             .then(sede => this.validarExistencia(id, sede));
     }

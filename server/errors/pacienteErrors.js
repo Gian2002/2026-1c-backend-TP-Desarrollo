@@ -25,9 +25,17 @@ class ErrorPacienteCamposFaltantes extends PacienteError {
   }
 }
 
+class ErrorPacienteInvalido extends PacienteError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 export {
   PacienteError,
   ErrorPacienteNoEncontrado,
   ErrorPacienteYaExiste,
-  ErrorPacienteCamposFaltantes
+  ErrorPacienteCamposFaltantes,
+  ErrorPacienteInvalido
 };

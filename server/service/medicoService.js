@@ -67,6 +67,10 @@ class MedicoService {
     this.validarNombre(medico.nombre);
     this.validarMatricula(medico.matricula);
 
+    if(medico.disponibilidades) {
+        this.validarDisponibilidades(medico.disponibilidades);
+    }
+
     return this.medicoRepository.buscarPorMatricula(medico.matricula)
       .then(medicoExistente => {
         if (medicoExistente) {

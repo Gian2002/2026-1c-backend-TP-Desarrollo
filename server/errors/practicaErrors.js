@@ -24,6 +24,13 @@ class ErrorPracticaYaExiste extends PracticaErrors {
   }
 }
 
+class ErrorPracticaInvalida extends PracticaErrors {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 class ErrorPracticaCamposFaltantes extends PracticaErrors {
   constructor(payload) {
     const fields = ['codigo', 'nombre', 'duracionTurnoEnMins','costo' ].filter(field => !payload[field]);
@@ -36,5 +43,6 @@ export {
   ErrorPracticaNoEncontrada,
   ErrorPracticaYaExiste,
   ErrorPracticaNoEncontradaCodigo,
-  ErrorPracticaCamposFaltantes
+  ErrorPracticaCamposFaltantes,
+  ErrorPracticaInvalida
 };

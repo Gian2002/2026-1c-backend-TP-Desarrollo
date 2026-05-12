@@ -40,7 +40,7 @@ class EspecialidadService {
 
     crearEspecialidad(especialidad) {
         if (!especialidad || !especialidad.nombre || !especialidad.duracionTurnoEnMins || !especialidad.costoConsulta) {
-            throw new ErrorEspecialidadCamposFaltantes(especialidad);
+            return Promise.reject(new ErrorEspecialidadCamposFaltantes(especialidad));
         }
 
          return this.especialidadRepository.obtenerTodos()

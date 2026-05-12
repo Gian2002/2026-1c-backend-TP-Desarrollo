@@ -49,7 +49,7 @@ class TurnoService {
 
     crearTurno(turno) {
         if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
-            throw new ErrorTurnoCamposFaltantes(turno);
+            return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
         }
 
         let validaciones = [
@@ -84,6 +84,7 @@ class TurnoService {
     }
 
     actualizarTurnoPorId(id, datos) {
+
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
@@ -170,12 +171,17 @@ class TurnoService {
 
     validarDisponibilidadMedico(medico, fechaHora) {
         const fechaTurno = new Date(fechaHora);
+        // console.log('Fecha del turno:', fechaTurno);
         const diaSemana = fechaTurno.getDay();
+        // console.log('Día de semana del turno:', diaSemana);
         const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
+        // console.log('Hora del turno:', horaTurno / 60);
+        // console.log('Hora del turno en minutos:', horaTurno);
 
         const tieneDisponibilidad = medico.disponibilidades.some(d => {
             const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
             const horaHasta = parseInt(d.horaHasta.split(':')[0]) * 60 + parseInt(d.horaHasta.split(':')[1]);
+            // console.log(`Disponibilidad: ${d.diaSemana} de ${d.horaDesde} a ${d.horaHasta} (en minutos: ${horaDesde} a ${horaHasta})`);
             return d.diaSemana === diaSemana &&
                 horaTurno >= horaDesde &&
                 horaTurno <= horaHasta;
@@ -248,18 +254,12 @@ realizarTurnoPorId(id, usuario = null) {
 
             const ahora = new Date();
             const fechaTurno = new Date(turno.fechaHora);
+            const diferenciaHoras = (ahora - fechaTurno) / (1000 * 60 * 60);
 
-            if (fechaTurno > ahora) {
-                throw new ErrorTurnoFueraDeHorario();
+            if (fechaTurno > ahora || diferenciaHoras > 48) {
+                    throw new ErrorTurnoFueraDeHorario();
             }
-
-            const diferenciaHoras =
-                (ahora - fechaTurno) / (1000 * 60 * 60);
-
-            if (diferenciaHoras > 48) {
-                throw new ErrorTurnoFueraDeHorario();
-            }
-
+            
             return this.registrarCambioEstado(
                 turno,
                 EstadoTurno.REALIZADO,

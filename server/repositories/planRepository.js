@@ -11,7 +11,7 @@ class PlanRepository {
     }
 
     obtenerTodos() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.planes);
             });
@@ -19,7 +19,7 @@ class PlanRepository {
     }
 
     crear(plan) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 const nuevoPlan = new Plan(plan.nombre, plan.coberturasEspecialidad, plan.coberturasPractica);
                 this.planes.push(nuevoPlan);
@@ -29,7 +29,7 @@ class PlanRepository {
     }
 
     buscarPorId(id) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.planes.find(p => String(p.id) === String(id)) ?? null);
             });
@@ -37,7 +37,7 @@ class PlanRepository {
     }
 
     buscarPorNombre(nombre) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.planes.find(p => p.nombre === nombre) ?? null);
             });

@@ -10,7 +10,7 @@ class obraSocialRepository {
     }
 
     obtenerTodos() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.obraSociales);
             });
@@ -33,7 +33,7 @@ class obraSocialRepository {
     }
 
     buscarPorId(id) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.obraSociales.find(p => String(p.id) === String(id)) ?? null);
             });

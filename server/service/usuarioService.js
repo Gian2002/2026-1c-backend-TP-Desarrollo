@@ -26,23 +26,22 @@ class UsuarioService {
             .then(usuario => this.validarExistencia(id, usuario));
     }
 
+
     validarPassword(password) {
 
-    const regex =
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
 
     if (!regex.test(password)) {
-        throw new ErrorPasswordInvalida();
+       throw new ErrorPasswordInvalida();
     }
     }
+
 
     crearUsuario(usuario) {
 
-        if (!usuario ||
-            !usuario.nombreUsuario ||
-            !usuario.password) {
+        if (!usuario || !usuario.nombreUsuario || !usuario.password) {
 
-            throw new ErrorUsuarioCamposFaltantes(usuario);
+            return Promise.reject(new ErrorUsuarioCamposFaltantes(usuario));
         }
 
          this.validarPassword(usuario.password);

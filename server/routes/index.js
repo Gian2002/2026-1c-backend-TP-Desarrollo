@@ -8,7 +8,7 @@ import sedeRouter from './sedesRouter.js';
 import especialidadRouter from './especialidadRouter.js';
 import medicoRouter from './medicoRouter.js';
 import turnoRouter from './turnoRouter.js';
-
+import usuarioRouter from './usuarioRouter.js';
 const router = express.Router();
 
 router.use('/healthcheck', healthcheckRouter);
@@ -20,5 +20,5 @@ router.use('/sedes', sedeRouter);
 router.use('/especialidades', especialidadRouter);
 router.use('/medicos', medicoRouter);
 router.use('/turnos', turnoRouter);
-
+router.use('/usuarios', usuarioRouter);
 export default router;

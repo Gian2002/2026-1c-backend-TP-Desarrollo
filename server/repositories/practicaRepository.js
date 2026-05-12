@@ -10,7 +10,7 @@ class PracticaRepository {
     }
 
     obtenerTodos() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.practicas);
             });
@@ -18,7 +18,7 @@ class PracticaRepository {
     }
 
     crear(practica) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 const nuevaPractica = new Practica(practica.codigo, practica.nombre, practica.duracionTurnoEnMins, practica.costo);
                 this.practicas.push(nuevaPractica);
@@ -28,7 +28,7 @@ class PracticaRepository {
     }
 
     buscarPorId(id) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(this.practicas.find(p => p.id === id) ?? null);
             });
@@ -36,7 +36,7 @@ class PracticaRepository {
     }
 
     buscarPorCodigo(codigo) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             asincronico(() => {
                 resolve(
                     this.practicas.find(p => p.codigo.toLowerCase() === codigo.toLowerCase()) ?? null
@@ -74,6 +74,18 @@ class PracticaRepository {
         });
     }
 
+    buscarPorNombre(nombre) {
+    return new Promise((resolve) => {
+        asincronico(() => {
+            resolve(
+                this.practicas.find(
+                    p => p.nombre === nombre
+                ) ?? null
+            );
+        });
+    });
+    }
+
     static _instance;
 
     static instance() {
@@ -88,5 +100,3 @@ function asincronico(callback) {
 }
 
 export default PracticaRepository;
-
-export const practicaRepository = PracticaRepository.instance();

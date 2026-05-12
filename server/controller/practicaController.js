@@ -10,7 +10,7 @@ class PracticaController {
     }
 
     obtenerPracticas(req, res) {
-        return this.practicaService.obtenerPracticas(req.params.id)
+        return this.practicaService.obtenerPracticas()
             .then(practicas => res.status(200).json(practicas));
     }
 

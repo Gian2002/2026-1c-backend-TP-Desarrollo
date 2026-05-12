@@ -7,6 +7,7 @@ import PlanService from './planService.js';
 import PracticaService from './practicaService.js';
 import SedeService from './sedeService.js';
 import UsuarioService from './usuarioService.js';
+import NotificacionesService from './notificacionesService.js';
 import HealthcheckService from './healthcheckService.js';
 
 export const pacienteService = PacienteService.instance();
@@ -18,4 +19,5 @@ export const planService = PlanService.instance();
 export const practicaService = PracticaService.instance();
 export const sedeService = SedeService.instance();
 export const usuarioService = UsuarioService.instance();
+export const notificacionesService = NotificacionesService.instance();
 export const healthcheckService = HealthcheckService.instance();

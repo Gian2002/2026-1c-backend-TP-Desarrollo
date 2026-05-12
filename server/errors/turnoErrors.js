@@ -68,6 +68,54 @@ class ErrorTurnoFueraDeHorario extends TurnoError {
     }
   }
 
+class ErrorTurnoBusquedaPacienteRequerido extends TurnoError {
+    constructor() {
+        super(400, 'El parámetro pacienteId es obligatorio para buscar turnos disponibles');
+    }
+}
+
+class ErrorTurnoBusquedaRangoFechasInvalido extends TurnoError {
+    constructor(fechaDesde, fechaHasta) {
+        super(400, `Rango de fechas inválido: desde ${fechaDesde} hasta ${fechaHasta}`);
+    }
+}
+
+class ErrorTurnoBusquedaOrdenInvalido extends TurnoError {
+    constructor(ordenarPor, direccion) {
+        super(400, `Parámetros de orden inválidos: ordenarPor=${ordenarPor}, direccion=${direccion}. ordenarPor debe ser 'fecha' o 'costo'; direccion debe ser 'asc' o 'desc'.`);
+    }
+}
+
+class ErrorReservaServicioRequerido extends TurnoError {
+    constructor() {
+        super(400, 'Debe indicarse especialidadId o practicaId para reservar el turno');
+    }
+}
+
+class ErrorReservaServiciosAmbiguos extends TurnoError {
+    constructor() {
+        super(400, 'No se pueden indicar especialidadId y practicaId a la vez');
+    }
+}
+
+class ErrorReservaSlotNoDisponible extends TurnoError {
+    constructor(fechaHora) {
+        super(409, `El slot solicitado (${fechaHora}) no está disponible para el médico/servicio indicados`);
+    }
+}
+
+class ErrorTurnoAutorRequerido extends TurnoError {
+    constructor() {
+        super(400, 'El parámetro usuarioId es obligatorio para identificar quién realiza la acción sobre el turno');
+    }
+}
+
+class ErrorTurnoAutorNoAutorizado extends TurnoError {
+    constructor() {
+        super(403, 'El usuarioId indicado no corresponde al paciente ni al médico del turno');
+    }
+}
+
 export {
   TurnoError,
   ErrorTurnoNoEncontrado,
@@ -75,8 +123,16 @@ export {
   ErrorTurnoCamposFaltantes,
   ErrorTurnoCancelacionInvalida,
   ErrorTurnoSinDisponibilidad,
-  ErrorTurnoEstadoInvalido, 
+  ErrorTurnoEstadoInvalido,
   ErrorTurnoYaCancelado,
   ErrorTurnoYaRealizado,
-  ErrorTurnoFueraDeHorario 
+  ErrorTurnoFueraDeHorario,
+  ErrorTurnoBusquedaPacienteRequerido,
+  ErrorTurnoBusquedaRangoFechasInvalido,
+  ErrorTurnoBusquedaOrdenInvalido,
+  ErrorReservaServicioRequerido,
+  ErrorReservaServiciosAmbiguos,
+  ErrorReservaSlotNoDisponible,
+  ErrorTurnoAutorRequerido,
+  ErrorTurnoAutorNoAutorizado
 };

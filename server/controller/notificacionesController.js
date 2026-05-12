@@ -1,0 +1,41 @@
+import { notificacionesService } from '../service/index.js';
+
+class NotificacionesController {
+
+    static _instance;
+    
+    constructor({
+        notificacionesService: service = notificacionesService
+    } = {}) {
+        this.notificacionesService = service;
+    }
+
+    obtenerNotificacionesNuevas(req, res) {
+        return this.notificacionesService
+            .obtenerNotificacionesNuevasPorUsuarioId(req.params.id)
+            .then(notificaciones => res.status(200).json(notificaciones));
+    }
+
+    obtenerNotificacionesLeidas(req, res) {
+        return this.notificacionesService
+            .obtenerNotificacionesLeidasPorUsuarioId(req.params.id)
+            .then(notificaciones => res.status(200).json(notificaciones));
+    }
+
+    marcarNotificacionComoLeida(req, res) {
+        return this.notificacionesService
+            .marcarNotificacionComoLeida(req.params.id, req.params.notificacionId)
+            .then(notificacion => res.status(200).json({
+                message: `Notificacion con id ${notificacion.id} marcada como leida`,
+                data: notificacion
+            }));
+    }
+
+    static instance() {
+        this._instance ||= new this();
+
+        return this._instance;
+    }
+}
+
+export default NotificacionesController;

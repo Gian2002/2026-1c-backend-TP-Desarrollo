@@ -1,23 +1,28 @@
 import express from 'express';
-import TurnoController from '../controller/turnoController.js';
-
-const turnoController = TurnoController.instance();
+import asyncHandler from '../middlewares/asyncHandler.js';
+import { turnoController } from '../controller/index.js';
 
 const router = express.Router();
 
 router.route('/')
-  .get((req, res) => turnoController.obtenerTurnos(req, res))
-  .post((req, res) => turnoController.crearTurno(req, res))
-  
+  .get(asyncHandler((req, res, next) => turnoController.obtenerTurnos(req, res, next)))
+  .post(asyncHandler((req, res, next) => turnoController.crearTurno(req, res, next)))
+
+router.route('/disponibles')
+  .get(asyncHandler((req, res, next) => turnoController.buscarTurnosDisponibles(req, res, next)))
+
 router.route('/:id')
-  .get((req, res) => turnoController.obtenerTurnoPorId(req, res))
-  .put((req, res) => turnoController.actualizarTurnoPorId(req, res))
-  .delete((req, res) => turnoController.eliminarTurnoPorId(req, res))  
+  .get(asyncHandler((req, res, next) => turnoController.obtenerTurnoPorId(req, res, next)))
+  .put(asyncHandler((req, res, next) => turnoController.actualizarTurnoPorId(req, res, next)))
+  .delete(asyncHandler((req, res, next) => turnoController.eliminarTurnoPorId(req, res, next)))
 
 router.route('/:id/cancelar')
-  .patch((req, res) => turnoController.cancelarTurno(req, res))
+  .patch(asyncHandler((req, res, next) => turnoController.cancelarTurno(req, res, next)))
+
+router.route('/:id/reprogramar')
+  .patch(asyncHandler((req, res, next) => turnoController.reprogramarTurno(req, res, next)))
 
 router.route('/:id/realizar')
-  .patch((req, res) => turnoController.realizarTurno(req, res))
+  .patch(asyncHandler((req, res, next) => turnoController.realizarTurno(req, res, next)));
 
 export default router;

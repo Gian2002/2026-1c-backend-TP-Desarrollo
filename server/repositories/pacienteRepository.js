@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { PacienteModel } from '../domain/schemas/PacienteSchema.js';
 
-class PacientesRepository {
+class PacienteRepository {
 
   obtenerTodos() {
     return PacienteModel.find().exec();

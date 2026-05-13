@@ -1,0 +1,433 @@
+const ESTADO_TURNO = [
+  "DISPONIBLE",
+  "RESERVADO",
+  "CONFIRMADO",
+  "EN_CURSO",
+  "CANCELADO",
+  "REALIZADO"
+];
+
+const ReferenciaSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    nombre: { type: "string", example: "Cardiología" }
+  }
+};
+
+const SedeRefSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    nombre: { type: "string", example: "Sede Centro" },
+    direccion: { type: "string", example: "Av. Corrientes 1234" }
+  }
+};
+
+const CambioEstadoTurnoSchema = {
+  type: "object",
+  properties: {
+    fechaHoraIngreso: { type: "string", format: "date-time" },
+    estado: { type: "string", enum: ESTADO_TURNO },
+    turno: {
+      type: "object",
+      properties: { id: { type: "string" } }
+    },
+    usuario: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        nombreUsuario: { type: "string" }
+      }
+    },
+    motivo: { type: "string", nullable: true }
+  }
+};
+
+const TurnoSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    medico: ReferenciaSchema,
+    paciente: ReferenciaSchema,
+    fechaHora: { type: "string", format: "date-time", example: "2026-06-12T14:30:00.000Z" },
+    practica: { ...ReferenciaSchema, nullable: true },
+    especialidad: { ...ReferenciaSchema, nullable: true },
+    estado: { type: "string", enum: ESTADO_TURNO, example: "RESERVADO" },
+    sede: SedeRefSchema,
+    costo: { type: "number", example: 15000 },
+    historialEstados: {
+      type: "array",
+      items: CambioEstadoTurnoSchema
+    }
+  }
+};
+
+const TurnoDisponibleSchema = {
+  type: "object",
+  description: "Slot de turno disponible para reservar",
+  properties: {
+    medico: ReferenciaSchema,
+    sede: SedeRefSchema,
+    especialidad: { ...ReferenciaSchema, nullable: true },
+    practica: { ...ReferenciaSchema, nullable: true },
+    fechaHora: { type: "string", format: "date-time" },
+    costoEstimado: { type: "number", example: 15000 }
+  }
+};
+
+export default {
+  "/turnos": {
+    get: {
+      tags: ["Turnos"],
+      summary: "Obtiene todos los turnos",
+      description: "Retorna la lista completa de turnos del sistema.",
+      responses: {
+        200: {
+          description: "Lista de turnos obtenida correctamente",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: TurnoSchema }
+            }
+          }
+        }
+      }
+    },
+
+    post: {
+      tags: ["Turnos"],
+      summary: "Crea un turno",
+      description: "Reserva un nuevo turno. Debe especificarse exactamente uno entre especialidadId o practicaId.",
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                pacienteId: { type: "string" },
+                medicoId: { type: "string" },
+                fechaHora: { type: "string", format: "date-time" },
+                sedeId: { type: "string" },
+                especialidadId: { type: "string", nullable: true },
+                practicaId: { type: "string", nullable: true }
+              },
+              required: ["pacienteId", "medicoId", "fechaHora", "sedeId"]
+            },
+            example: {
+              pacienteId: "1",
+              medicoId: "1",
+              fechaHora: "2026-06-12T14:30:00.000Z",
+              sedeId: "1",
+              especialidadId: "1"
+            }
+          }
+        }
+      },
+      responses: {
+        201: {
+          description: "Turno creado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos (incluye especialidad/práctica no XOR, médico no disponible, fuera de disponibilidad)" },
+        404: { description: "Paciente, médico, sede, especialidad o práctica no encontrada" },
+        409: { description: "El médico ya tiene un turno reservado en ese horario" }
+      }
+    }
+  },
+
+  "/turnos/disponibles": {
+    get: {
+      tags: ["Turnos"],
+      summary: "Busca turnos disponibles",
+      description: "Devuelve los slots disponibles para reservar aplicando filtros. El campo pacienteId es obligatorio para que el sistema considere la cobertura de su plan.",
+      parameters: [
+        {
+          name: "pacienteId",
+          in: "query",
+          required: true,
+          description: "ID del paciente que busca turno (necesario para calcular cobertura)",
+          schema: { type: "string" }
+        },
+        {
+          name: "medicoId",
+          in: "query",
+          required: false,
+          description: "Filtrar por médico",
+          schema: { type: "string" }
+        },
+        {
+          name: "especialidadId",
+          in: "query",
+          required: false,
+          description: "Filtrar por especialidad",
+          schema: { type: "string" }
+        },
+        {
+          name: "practicaId",
+          in: "query",
+          required: false,
+          description: "Filtrar por práctica",
+          schema: { type: "string" }
+        },
+        {
+          name: "sedeId",
+          in: "query",
+          required: false,
+          description: "Filtrar por sede",
+          schema: { type: "string" }
+        },
+        {
+          name: "fechaDesde",
+          in: "query",
+          required: false,
+          description: "Fecha y hora desde la cual buscar",
+          schema: { type: "string", format: "date-time" }
+        },
+        {
+          name: "fechaHasta",
+          in: "query",
+          required: false,
+          description: "Fecha y hora límite",
+          schema: { type: "string", format: "date-time" }
+        },
+        {
+          name: "ordenarPor",
+          in: "query",
+          required: false,
+          description: "Campo por el cual ordenar los resultados (ej. fechaHora, costoEstimado)",
+          schema: { type: "string", example: "fechaHora" }
+        },
+        {
+          name: "direccion",
+          in: "query",
+          required: false,
+          description: "Dirección de ordenamiento",
+          schema: { type: "string", enum: ["ASC", "DESC"], example: "ASC" }
+        }
+      ],
+      responses: {
+        200: {
+          description: "Listado de turnos disponibles",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: TurnoDisponibleSchema }
+            }
+          }
+        },
+        400: { description: "Parámetros inválidos o pacienteId faltante" },
+        404: { description: "Paciente no encontrado" }
+      }
+    }
+  },
+
+  "/turnos/{id}": {
+    get: {
+      tags: ["Turnos"],
+      summary: "Obtiene un turno por ID",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Turno encontrado",
+          content: { "application/json": { schema: TurnoSchema } }
+        },
+        404: { description: "Turno no encontrado" }
+      }
+    },
+
+    put: {
+      tags: ["Turnos"],
+      summary: "Actualiza un turno",
+      description: "Actualiza los campos de un turno existente. Todos los campos son opcionales.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                medico: { type: "string", description: "ID del médico" },
+                paciente: { type: "string", description: "ID del paciente" },
+                fechaHora: { type: "string", format: "date-time" },
+                practica: { type: "string", description: "ID de la práctica" },
+                especialidad: { type: "string", description: "ID de la especialidad" },
+                estado: { type: "string", enum: ESTADO_TURNO },
+                sede: { type: "string", description: "ID de la sede" },
+                costo: { type: "number" }
+              }
+            },
+            example: {
+              estado: "CONFIRMADO",
+              fechaHora: "2026-06-12T15:00:00.000Z"
+            }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Turno actualizado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos" },
+        404: { description: "Turno no encontrado" }
+      }
+    },
+
+    delete: {
+      tags: ["Turnos"],
+      summary: "Elimina un turno",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Turno eliminado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        404: { description: "Turno no encontrado" }
+      }
+    }
+  },
+
+  "/turnos/{id}/cancelar": {
+    patch: {
+      tags: ["Turnos"],
+      summary: "Cancela un turno",
+      description: "Cambia el estado del turno a CANCELADO y registra un cambio de estado en el historial.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                usuarioId: { type: "string", description: "ID del usuario que realiza la cancelación" },
+                motivo: { type: "string", description: "Motivo opcional de la cancelación" }
+              },
+              required: ["usuarioId"]
+            },
+            example: { usuarioId: "1", motivo: "El paciente no puede asistir" }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Turno cancelado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos o turno en estado no cancelable" },
+        404: { description: "Turno o usuario no encontrado" }
+      }
+    }
+  },
+
+  "/turnos/{id}/reprogramar": {
+    patch: {
+      tags: ["Turnos"],
+      summary: "Reprograma un turno",
+      description: "Cambia la fecha y hora del turno y registra el cambio en el historial.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                usuarioId: { type: "string", description: "ID del usuario que reprograma" },
+                nuevaFechaHora: { type: "string", format: "date-time" },
+                motivo: { type: "string" }
+              },
+              required: ["usuarioId", "nuevaFechaHora"]
+            },
+            example: {
+              usuarioId: "1",
+              nuevaFechaHora: "2026-06-15T10:00:00.000Z",
+              motivo: "El médico solicitó el cambio"
+            }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Turno reprogramado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos o el médico no tiene disponibilidad en la nueva fecha" },
+        404: { description: "Turno o usuario no encontrado" },
+        409: { description: "Conflicto: ya existe otro turno en esa fecha y hora" }
+      }
+    }
+  },
+
+  "/turnos/{id}/realizar": {
+    patch: {
+      tags: ["Turnos"],
+      summary: "Marca un turno como realizado",
+      description: "Cambia el estado del turno a REALIZADO. No requiere body.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Turno marcado como realizado",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "El turno no puede marcarse como realizado en su estado actual" },
+        404: { description: "Turno no encontrado" }
+      }
+    }
+  }
+};

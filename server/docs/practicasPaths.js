@@ -1,3 +1,14 @@
+const PracticaSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    codigo: { type: "string", example: "ECO001" },
+    nombre: { type: "string", example: "Ecografía abdominal" },
+    duracionTurnoEnMins: { type: "integer", example: 40 },
+    costo: { type: "number", example: 25000 }
+  }
+};
+
 export default {
   "/practicas": {
     get: {
@@ -7,7 +18,12 @@ export default {
 
       responses: {
         200: {
-          description: "Lista de prácticas obtenida correctamente"
+          description: "Lista de prácticas obtenida correctamente",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: PracticaSchema }
+            }
+          }
         }
       }
     },
@@ -63,7 +79,18 @@ export default {
 
       responses: {
         201: {
-          description: "Práctica creada correctamente"
+          description: "Práctica creada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: PracticaSchema
+                }
+              }
+            }
+          }
         },
 
         400: {
@@ -98,7 +125,10 @@ export default {
 
       responses: {
         200: {
-          description: "Práctica encontrada"
+          description: "Práctica encontrada",
+          content: {
+            "application/json": { schema: PracticaSchema }
+          }
         },
 
         404: {
@@ -165,7 +195,18 @@ export default {
 
       responses: {
         200: {
-          description: "Práctica actualizada correctamente"
+          description: "Práctica actualizada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: PracticaSchema
+                }
+              }
+            }
+          }
         },
 
         400: {
@@ -202,7 +243,18 @@ export default {
 
       responses: {
         200: {
-          description: "Práctica eliminada correctamente"
+          description: "Práctica eliminada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: PracticaSchema
+                }
+              }
+            }
+          }
         },
 
         404: {

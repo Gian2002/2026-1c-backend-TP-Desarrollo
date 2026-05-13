@@ -1,0 +1,255 @@
+const UsuarioSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    nombreUsuario: { type: "string", example: "juan.perez" },
+    password: { type: "string", example: "******", description: "Hash o credencial almacenada" }
+  }
+};
+
+const UsuarioRefSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    nombreUsuario: { type: "string", example: "juan.perez" }
+  }
+};
+
+const NotificacionSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    destinatario: UsuarioRefSchema,
+    remitente: UsuarioRefSchema,
+    mensaje: { type: "string", example: "Su turno fue confirmado" },
+    fechaHoraCreacion: { type: "string", format: "date-time" },
+    fechaHoraLeida: { type: "string", format: "date-time", nullable: true },
+    leida: { type: "boolean", example: false },
+    diaVisible: { type: "string", format: "date-time", nullable: true },
+    turnoId: { type: "string", nullable: true, example: "1" }
+  }
+};
+
+export default {
+  "/usuarios": {
+    get: {
+      tags: ["Usuarios"],
+      summary: "Obtiene todos los usuarios",
+      description: "Retorna la lista completa de usuarios registrados.",
+      responses: {
+        200: {
+          description: "Lista de usuarios obtenida correctamente",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: UsuarioSchema }
+            }
+          }
+        }
+      }
+    },
+
+    post: {
+      tags: ["Usuarios"],
+      summary: "Crea un usuario",
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                nombreUsuario: { type: "string" },
+                password: { type: "string" }
+              },
+              required: ["nombreUsuario", "password"]
+            },
+            example: {
+              nombreUsuario: "juan.perez",
+              password: "secret123"
+            }
+          }
+        }
+      },
+      responses: {
+        201: {
+          description: "Usuario creado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: UsuarioSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos" },
+        409: { description: "Ya existe un usuario con ese nombreUsuario" }
+      }
+    }
+  },
+
+  "/usuarios/{id}": {
+    get: {
+      tags: ["Usuarios"],
+      summary: "Obtiene un usuario por ID",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Usuario encontrado",
+          content: { "application/json": { schema: UsuarioSchema } }
+        },
+        404: { description: "Usuario no encontrado" }
+      }
+    },
+
+    put: {
+      tags: ["Usuarios"],
+      summary: "Actualiza un usuario",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                nombreUsuario: { type: "string" },
+                password: { type: "string" }
+              }
+            },
+            example: { nombreUsuario: "juan.perez", password: "newSecret456" }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Usuario actualizado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: UsuarioSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Datos inválidos" },
+        404: { description: "Usuario no encontrado" }
+      }
+    },
+
+    delete: {
+      tags: ["Usuarios"],
+      summary: "Elimina un usuario",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Usuario eliminado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: UsuarioSchema }
+              }
+            }
+          }
+        },
+        404: { description: "Usuario no encontrado" }
+      }
+    }
+  },
+
+  "/usuarios/{id}/notificaciones": {
+    get: {
+      tags: ["Notificaciones"],
+      summary: "Obtiene todas las notificaciones del usuario",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Listado de notificaciones",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: NotificacionSchema }
+            }
+          }
+        },
+        404: { description: "Usuario no encontrado" }
+      }
+    }
+  },
+
+  "/usuarios/{id}/notificacionesNuevas": {
+    get: {
+      tags: ["Notificaciones"],
+      summary: "Obtiene las notificaciones no leídas del usuario",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Listado de notificaciones no leídas",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: NotificacionSchema }
+            }
+          }
+        },
+        404: { description: "Usuario no encontrado" }
+      }
+    }
+  },
+
+  "/usuarios/{id}/notificacionesLeidas": {
+    get: {
+      tags: ["Notificaciones"],
+      summary: "Obtiene las notificaciones leídas del usuario",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Listado de notificaciones leídas",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: NotificacionSchema }
+            }
+          }
+        },
+        404: { description: "Usuario no encontrado" }
+      }
+    }
+  },
+
+  "/usuarios/{id}/notificacionesNuevas/{notificacionId}": {
+    put: {
+      tags: ["Notificaciones"],
+      summary: "Marca una notificación como leída",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } },
+        { name: "notificacionId", in: "path", required: true, description: "ID de la notificación", schema: { type: "string" } }
+      ],
+      responses: {
+        200: {
+          description: "Notificación marcada como leída",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: NotificacionSchema }
+              }
+            }
+          }
+        },
+        404: { description: "Usuario o notificación no encontrada" }
+      }
+    }
+  }
+};

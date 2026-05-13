@@ -7,9 +7,7 @@ import EspecialidadService from './especialidadService.js';
 import NotificacionesManager from '../domain/factories/NotificacionesManager.js';
 import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import Agenda from '../domain/models/Agenda.js';
-import { EstadoTurno, NivelCobertura } from '../domain/enums/Enums.js';
-import { DiaSemana } from '../domain/enums/Enums.js';
-import { EstadoTurno } from '../domain/enums/Enums.js';
+import { EstadoTurno, NivelCobertura, DiaSemana } from '../domain/enums/Enums.js';
 import { fechaHoraSchema } from '../validators/turnoValidator.js';
 import { ErrorFechaHoraInvalida } from '../errors/turnoErrors.js';
 
@@ -121,61 +119,24 @@ class TurnoService {
                     costo: costoFinal,
                     estado: EstadoTurno.RESERVADO
                 });
-    validarFechaHora(fechaHora) {
-    const resultado = fechaHoraSchema.safeParse(fechaHora);
-    if (!resultado.success) {
-        throw new ErrorFechaHoraInvalida(resultado.error.issues);
-    }
-    }
-
-    crearTurno(turno) {
-        if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
-            return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
-        }
-
-        this.validarFechaHora(turno.fechaHora);
-
-        let validaciones = [
-            this.medicoService.obtenerMedicoPorId(turno.medico),
-            this.sedeService.obtenerSedePorId(turno.sede),
-            this.pacienteService.obtenerPacientePorId(turno.paciente),
-            this.practicaService.obtenerPracticaPorId(turno.practica)
-        ];
-
-        return Promise.all(validaciones)
-            .then(([medico, sede, paciente, practica]) => {
-
-                return this.turnoRepository.buscarPorMedicoYFecha(turno.medico, turno.fechaHora)
-                    .then(existente => {
-                        if (existente) {
-                            throw new ErrorTurnoYaExiste(turno.fechaHora);
-                        }
-                        this.validarDisponibilidadMedico(medico, turno.fechaHora);
-                        return this.turnoRepository.crear({
-                            ...turno,
-                            medico,
-                            sede,
-                            paciente,
-                            practica
-                        });
-                    })
-                    .then(turnoCreado => {
-                        // Notificar al médico de la nueva reserva
-                        this.notificacionesManager.notificarReservaTurno(turnoCreado);
-                        return turnoCreado;
-                    });
             });
         }).then(turnoCreado => {
-            // Notificar al médico de la nueva reserva
             this.notificacionesManager.notificarReservaTurno(turnoCreado);
             return turnoCreado;
         });
     }
 
+    validarFechaHora(fechaHora) {
+        const resultado = fechaHoraSchema.safeParse(fechaHora);
+        if (!resultado.success) {
+            throw new ErrorFechaHoraInvalida(resultado.error.issues);
+        }
+    }
+
     actualizarTurnoPorId(id, datos) {
 
         if (datos.fechaHora !== undefined) {
-        this.validarFechaHora(datos.fechaHora);
+            this.validarFechaHora(datos.fechaHora);
         }
 
         return this.turnoRepository.buscarPorId(id)
@@ -220,17 +181,17 @@ class TurnoService {
 
                     return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
                 })
-                .then(turnoActualizado => {
-                    // Notificar al paciente si el turno fue confirmado
-                    if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
-                        this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
-                    }
-                    // Si cambió la fecha de un turno confirmado, actualizar el recordatorio asociado
-                    if (datos.fechaHora !== undefined && (turnoActualizado.estado === EstadoTurno.CONFIRMADO || estadoAnterior === EstadoTurno.CONFIRMADO)) {
-                        this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
-                    }
-                    return turnoActualizado;
-                });
+                    .then(turnoActualizado => {
+                        // Notificar al paciente si el turno fue confirmado
+                        if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
+                            this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
+                        }
+                        // Si cambió la fecha de un turno confirmado, actualizar el recordatorio asociado
+                        if (datos.fechaHora !== undefined && (turnoActualizado.estado === EstadoTurno.CONFIRMADO || estadoAnterior === EstadoTurno.CONFIRMADO)) {
+                            this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
+                        }
+                        return turnoActualizado;
+                    });
             });
     }
 
@@ -580,7 +541,7 @@ class TurnoService {
         if (slot.especialidad) {
             const cob = (plan.coberturasEspecialidad ?? []).find(
                 c => String(c.especialidad?._id ?? c.especialidad?.id ?? c.especialidad) ===
-                     String(slot.especialidad?._id ?? slot.especialidad?.id ?? slot.especialidad)
+                    String(slot.especialidad?._id ?? slot.especialidad?.id ?? slot.especialidad)
             );
             if (!cob) return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
             return { nivel: cob.nivel, porcentajeCobertura: cob.porcentajeCobertura ?? 0 };
@@ -588,7 +549,7 @@ class TurnoService {
         if (slot.practica) {
             const cob = (plan.coberturasPractica ?? []).find(
                 c => String(c.practica?._id ?? c.practica?.id ?? c.practica) ===
-                     String(slot.practica?._id ?? slot.practica?.id ?? slot.practica)
+                    String(slot.practica?._id ?? slot.practica?.id ?? slot.practica)
             );
             if (!cob) return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
             return { nivel: cob.nivel, porcentajeCobertura: cob.porcentajeCobertura ?? 0 };

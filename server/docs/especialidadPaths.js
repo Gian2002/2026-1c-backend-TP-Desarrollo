@@ -1,3 +1,13 @@
+const EspecialidadSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    nombre: { type: "string", example: "Cardiología" },
+    duracionTurnoEnMins: { type: "integer", example: 30 },
+    costoConsulta: { type: "number", example: 15000 }
+  }
+};
+
 export default {
   "/especialidades": {
     get: {
@@ -7,7 +17,12 @@ export default {
 
       responses: {
         200: {
-          description: "Lista de especialidades obtenida correctamente"
+          description: "Lista de especialidades obtenida correctamente",
+          content: {
+            "application/json": {
+              schema: { type: "array", items: EspecialidadSchema }
+            }
+          }
         }
       }
     },
@@ -57,7 +72,18 @@ export default {
 
       responses: {
         201: {
-          description: "Especialidad creada correctamente"
+          description: "Especialidad creada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: EspecialidadSchema
+                }
+              }
+            }
+          }
         },
 
         400: {
@@ -92,7 +118,10 @@ export default {
 
       responses: {
         200: {
-          description: "Especialidad encontrada"
+          description: "Especialidad encontrada",
+          content: {
+            "application/json": { schema: EspecialidadSchema }
+          }
         },
 
         404: {
@@ -154,7 +183,18 @@ export default {
 
       responses: {
         200: {
-          description: "Especialidad actualizada correctamente"
+          description: "Especialidad actualizada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: EspecialidadSchema
+                }
+              }
+            }
+          }
         },
 
         400: {
@@ -191,7 +231,18 @@ export default {
 
       responses: {
         200: {
-          description: "Especialidad eliminada correctamente"
+          description: "Especialidad eliminada correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  message: { type: "string" },
+                  data: EspecialidadSchema
+                }
+              }
+            }
+          }
         },
 
         404: {

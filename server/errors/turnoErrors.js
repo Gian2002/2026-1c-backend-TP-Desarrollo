@@ -141,6 +141,6 @@ export {
   ErrorReservaServiciosAmbiguos,
   ErrorReservaSlotNoDisponible,
   ErrorTurnoAutorRequerido,
-  ErrorTurnoAutorNoAutorizado
+  ErrorTurnoAutorNoAutorizado,
   ErrorFechaHoraInvalida
 };

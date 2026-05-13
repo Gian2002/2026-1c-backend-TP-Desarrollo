@@ -14,7 +14,7 @@ class Agenda {
    * @param {{fechaDesde?: Date, fechaHasta?: Date, sedeId?: string, turnosOcupados?: object[]}} [opciones]
    * @returns {object[]} slots con shape { medico, especialidad, practica:null, sede, fechaHora, duracionMins, costoBase }
    */
-  static generarTurnosPara(especialidad, medico, opciones = {}) {
+  static generarTurnosParaEspecialidad(especialidad, medico, opciones = {}) {
     if (!especialidad || !medico) return [];
     return Agenda._generarSlotsParaServicio({
       medico,
@@ -69,7 +69,7 @@ class Agenda {
       : (especialidadId ? [] : practicas);
 
     for (const esp of especialidadesEnAlcance) {
-      slots.push(...Agenda.generarTurnosPara(esp, medico, resto));
+      slots.push(...Agenda.generarTurnosParaEspecialidad(esp, medico, resto));
     }
     for (const pr of practicasEnAlcance) {
       slots.push(...Agenda.generarTurnosParaPractica(pr, medico, resto));
@@ -124,7 +124,7 @@ class Agenda {
 
         for (let m = minutosInicio; m + duracion <= minutosFin; m += duracion) {
           const fechaHora = new Date(cursor);
-          fechaHora.setHours(Math.floor(m / 60), m % 60, 0, 0);
+          fechaHora.setUTCHours(Math.floor(m / 60), m % 60, 0, 0);
 
           if (fechaHora < ahora) continue;
           if (Agenda._estaOcupado(fechaHora, duracion, ocupadosPorMedico)) continue;
@@ -141,33 +141,32 @@ class Agenda {
         }
       }
 
-      cursor.setDate(cursor.getDate() + 1);
-      cursor.setHours(0, 0, 0, 0);
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+      cursor.setUTCHours(0, 0, 0, 0);
     }
 
     return slots;
   }
 
   static _diaSemanaEnumDe(date) {
-    const jsDay = date.getDay();
-    return jsDay === 0 ? DiaSemana.DOMINGO : jsDay;
+    return date.getUTCDay();
   }
 
   static _inicioDelDia(date) {
     const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
+    d.setUTCHours(0, 0, 0, 0);
     return d;
   }
 
   static _finDelDia(date) {
     const d = new Date(date);
-    d.setHours(23, 59, 59, 999);
+    d.setUTCHours(23, 59, 59, 999);
     return d;
   }
 
   static _sumarDias(date, dias) {
     const d = new Date(date);
-    d.setDate(d.getDate() + dias);
+    d.setUTCDate(d.getUTCDate() + dias);
     return d;
   }
 

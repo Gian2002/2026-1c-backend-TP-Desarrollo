@@ -38,7 +38,7 @@ const PacienteSchema = {
     usuario: UsuarioRefSchema,
     nombre: { type: "string", example: "Juan Pérez" },
     dni: { type: "string", example: "30123456" },
-    fechaNacimiento: { type: "string", format: "date", example: "1990-04-15" },
+    fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z). Se acepta la medianoche UTC del día correspondiente.", example: "1990-04-15T00:00:00.000Z" },
     obraSocial: { ...ObraSocialRefSchema, nullable: true },
     plan: { ...PlanRefSchema, nullable: true }
   }
@@ -62,7 +62,7 @@ const TurnoSchema = {
         nombre: { type: "string" }
       }
     },
-    fechaHora: { type: "string", format: "date-time" },
+    fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z)." },
     estado: { type: "string", enum: ESTADO_TURNO },
     costo: { type: "number" }
   }
@@ -108,7 +108,7 @@ export default {
                 usuarioId: { type: "string" },
                 nombre: { type: "string" },
                 dni: { type: "string" },
-                fechaNacimiento: { type: "string", format: "date" },
+                fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z)." },
                 obraSocialId: { type: "string", nullable: true },
                 planId: { type: "string", nullable: true }
               },
@@ -118,7 +118,7 @@ export default {
               usuarioId: "1",
               nombre: "Juan Pérez",
               dni: "30123456",
-              fechaNacimiento: "1990-04-15",
+              fechaNacimiento: "1990-04-15T00:00:00.000Z",
               obraSocialId: "1",
               planId: "1"
             }
@@ -172,7 +172,7 @@ export default {
                 usuarioId: { type: "string" },
                 nombre: { type: "string" },
                 dni: { type: "string" },
-                fechaNacimiento: { type: "string", format: "date" },
+                fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z)." },
                 obraSocialId: { type: "string", nullable: true },
                 planId: { type: "string", nullable: true }
               }

@@ -27,7 +27,7 @@ const SedeRefSchema = {
 const CambioEstadoTurnoSchema = {
   type: "object",
   properties: {
-    fechaHoraIngreso: { type: "string", format: "date-time" },
+    fechaHoraIngreso: { type: "string", format: "date-time", description: "Momento del cambio de estado en UTC (ISO 8601 con sufijo Z)." },
     estado: { type: "string", enum: ESTADO_TURNO },
     turno: {
       type: "object",
@@ -50,7 +50,7 @@ const TurnoSchema = {
     id: { type: "string", example: "1" },
     medico: ReferenciaSchema,
     paciente: ReferenciaSchema,
-    fechaHora: { type: "string", format: "date-time", example: "2026-06-12T14:30:00.000Z" },
+    fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z).", example: "2026-06-12T14:30:00.000Z" },
     practica: { ...ReferenciaSchema, nullable: true },
     especialidad: { ...ReferenciaSchema, nullable: true },
     estado: { type: "string", enum: ESTADO_TURNO, example: "RESERVADO" },
@@ -72,7 +72,7 @@ const TurnoDisponibleSchema = {
     sede: SedeRefSchema,
     especialidad: { ...ReferenciaSchema, nullable: true, description: "Presente si el slot es por especialidad" },
     practica: { ...ReferenciaSchema, nullable: true, description: "Presente si el slot es por práctica" },
-    fechaHora: { type: "string", format: "date-time" },
+    fechaHora: { type: "string", format: "date-time", description: "Inicio del slot en UTC (ISO 8601 con sufijo Z)." },
     duracionMins: { type: "integer", example: 30 },
     costoBase: { type: "number", example: 5000 },
     nivelCobertura: { type: "string", example: "PARCIAL" },
@@ -112,7 +112,7 @@ export default {
               properties: {
                 pacienteId: { type: "string" },
                 medicoId: { type: "string" },
-                fechaHora: { type: "string", format: "date-time" },
+                fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z). Debe coincidir exactamente con un slot devuelto por `/turnos/disponibles`." },
                 sedeId: { type: "string" },
                 especialidadId: { type: "string", nullable: true },
                 practicaId: { type: "string", nullable: true }
@@ -193,14 +193,14 @@ export default {
           name: "fechaDesde",
           in: "query",
           required: false,
-          description: "Fecha y hora desde la cual buscar",
+          description: "Fecha y hora desde la cual buscar (UTC). Acepta ISO 8601 con sufijo Z (ej. `2026-06-12T00:00:00.000Z`) o sólo fecha `YYYY-MM-DD`, que se interpreta como `T00:00:00Z`.",
           schema: { type: "string", format: "date-time" }
         },
         {
           name: "fechaHasta",
           in: "query",
           required: false,
-          description: "Fecha y hora límite",
+          description: "Fecha y hora límite (UTC). Mismo formato que `fechaDesde`.",
           schema: { type: "string", format: "date-time" }
         },
         {
@@ -265,7 +265,7 @@ export default {
               properties: {
                 medico: { type: "string", description: "ID del médico" },
                 paciente: { type: "string", description: "ID del paciente" },
-                fechaHora: { type: "string", format: "date-time" },
+                fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z)." },
                 practica: { type: "string", description: "ID de la práctica" },
                 especialidad: { type: "string", description: "ID de la especialidad" },
                 estado: { type: "string", enum: ESTADO_TURNO },
@@ -378,7 +378,7 @@ export default {
               type: "object",
               properties: {
                 usuarioId: { type: "string", description: "ID del usuario que reprograma" },
-                nuevaFechaHora: { type: "string", format: "date-time" },
+                nuevaFechaHora: { type: "string", format: "date-time", description: "Nueva fecha y hora del turno en UTC (ISO 8601 con sufijo Z). Debe coincidir con un slot disponible." },
                 motivo: { type: "string" }
               },
               required: ["usuarioId", "nuevaFechaHora"]

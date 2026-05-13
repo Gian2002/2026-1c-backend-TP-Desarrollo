@@ -214,8 +214,8 @@ const medicoForTomorrow = await MedicoModel.findOne().exec();
 const pacienteForTomorrow = await PacienteModel.findOne({ dni: '35123456' }).exec() || await PacienteModel.findOne().exec();
 if (medicoForTomorrow && pacienteForTomorrow) {
   const mañana = new Date();
-  mañana.setDate(mañana.getDate() + 1);
-  mañana.setHours(9, 0, 0, 0);
+  mañana.setUTCDate(mañana.getUTCDate() + 1);
+  mañana.setUTCHours(9, 0, 0, 0);
   const turnoCreado = await upsert(TurnoModel, { medico: medicoForTomorrow._id, paciente: pacienteForTomorrow._id, fechaHora: mañana }, {
     medico: medicoForTomorrow._id,
     paciente: pacienteForTomorrow._id,

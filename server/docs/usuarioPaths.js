@@ -22,10 +22,10 @@ const NotificacionSchema = {
     destinatario: UsuarioRefSchema,
     remitente: UsuarioRefSchema,
     mensaje: { type: "string", example: "Su turno fue confirmado" },
-    fechaHoraCreacion: { type: "string", format: "date-time" },
-    fechaHoraLeida: { type: "string", format: "date-time", nullable: true },
+    fechaHoraCreacion: { type: "string", format: "date-time", description: "Momento de creación en UTC (ISO 8601 con sufijo Z)." },
+    fechaHoraLeida: { type: "string", format: "date-time", nullable: true, description: "Momento en que el usuario marcó la notificación como leída, en UTC." },
     leida: { type: "boolean", example: false },
-    diaVisible: { type: "string", format: "date-time", nullable: true },
+    diaVisible: { type: "string", format: "date-time", nullable: true, description: "A partir de este instante (UTC) la notificación se muestra al destinatario. Para recordatorios de turno, se setea 1 día UTC antes de la hora del turno." },
     turnoId: { type: "string", nullable: true, example: "1" }
   }
 };

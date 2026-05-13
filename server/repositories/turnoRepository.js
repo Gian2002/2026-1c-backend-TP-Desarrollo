@@ -78,9 +78,9 @@ class TurnoRepository {
   buscarTurnosPorMedicoYDia(medicoId, fecha) {
     if (!mongoose.isValidObjectId(medicoId)) return Promise.resolve([]);
     const inicio = new Date(fecha);
-    inicio.setHours(0, 0, 0, 0);
+    inicio.setUTCHours(0, 0, 0, 0);
     const fin = new Date(inicio);
-    fin.setDate(fin.getDate() + 1);
+    fin.setUTCDate(fin.getUTCDate() + 1);
     return TurnoModel.find({
       medico: medicoId,
       fechaHora: { $gte: inicio, $lt: fin },

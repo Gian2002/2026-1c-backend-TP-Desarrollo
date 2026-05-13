@@ -16,7 +16,7 @@ export default {
   info: {
     title: "API Sweet Medical",
     version: "1.0.0",
-    description: "API REST para la gestión de turnos médicos, profesionales, pacientes, obras sociales y cobertura de prestaciones."
+    description: "API REST para la gestión de turnos médicos, profesionales, pacientes, obras sociales y cobertura de prestaciones.\n\n**Convención de fechas y horas:** todos los campos `date-time` y los horarios de las disponibilidades (`horaDesde`/`horaHasta`) se interpretan en **UTC**. Los strings ISO 8601 deben terminar con `Z` (por ejemplo, `2026-06-12T14:30:00.000Z`). El servidor también responde fechas en UTC; la conversión a hora local es responsabilidad del cliente."
   },
 
   servers: [

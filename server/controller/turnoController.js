@@ -22,7 +22,7 @@ class TurnoController {
     crearTurno(req, res) {
         return this.turnoService.crearTurno(req.body)
             .then(turno => res.status(201).json({
-                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  creado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} creado correctamente`,
                 data: turno
             }))
     }
@@ -31,7 +31,7 @@ class TurnoController {
         return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
             .then(turno => {
                 res.status(200).json({
-                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  actualizado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} actualizado correctamente`,
                 data: turno
                 });
             })
@@ -40,7 +40,7 @@ class TurnoController {
     eliminarTurnoPorId(req, res) {
         return this.turnoService.eliminarTurnoPorId(req.params.id)
             .then(turno => res.status(200).json({
-                message: `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  eliminado correctamente`,
+                message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} eliminado correctamente`,
                 data: turno
             }))
     }
@@ -53,7 +53,7 @@ class TurnoController {
             .cancelarTurnoPorId(req.params.id, { usuarioId, motivo })
             .then(turno => res.status(200).json({
                 message:
-                    `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')} cancelado correctamente`,
+                    `Turno con fecha ${new Date(turno.fechaHora).toISOString()} cancelado correctamente`,
                 data: turno
             }));
     }
@@ -66,7 +66,7 @@ class TurnoController {
             .reprogramarTurnoPorId(req.params.id, { nuevaFechaHora, motivo, usuarioId })
             .then(turno => res.status(200).json({
                 message:
-                    `Turno reprogramado a ${new Date(turno.fechaHora).toLocaleString('es-AR')}`,
+                    `Turno reprogramado a ${new Date(turno.fechaHora).toISOString()}`,
                 data: turno
             }));
     }
@@ -105,7 +105,7 @@ class TurnoController {
             .realizarTurnoPorId(req.params.id)
             .then(turno => res.status(200).json({
                 message:
-                    `Turno con fecha ${new Date(turno.fechaHora).toLocaleString('es-AR')}  marcado como realizado`,
+                    `Turno con fecha ${new Date(turno.fechaHora).toISOString()} marcado como realizado`,
                 data: turno
             }));
     }

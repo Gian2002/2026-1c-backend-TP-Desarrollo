@@ -40,7 +40,7 @@ function mockTurnoRepo(turnos = []) {
 
 describe('Cancelación de turnos', () => {
 
-    function escenario({ fechaTurno = new Date('2026-05-10T15:00:00'), ahora = new Date('2026-05-10T13:00:00') } = {}) {
+    function escenario({ fechaTurno = new Date('2026-05-10T15:00:00Z'), ahora = new Date('2026-05-10T13:00:00Z') } = {}) {
         jest.useFakeTimers();
         jest.setSystemTime(ahora);
 
@@ -82,8 +82,8 @@ describe('Cancelación de turnos', () => {
 
     test('NO debe cancelar turno si falta menos de 1 hora', async () => {
         const { service, turno, usuarioPaciente } = escenario({
-            ahora: new Date('2026-05-10T15:00:00'),
-            fechaTurno: new Date('2026-05-10T15:30:00')
+            ahora: new Date('2026-05-10T15:00:00Z'),
+            fechaTurno: new Date('2026-05-10T15:30:00Z')
         });
         await expect(service.cancelarTurnoPorId(turno.id, {
             usuarioId: usuarioPaciente.id, motivo: 'tarde'
@@ -114,7 +114,7 @@ describe('Reserva de turno (POST /turnos)', () => {
 
     beforeEach(() => {
         jest.useFakeTimers();
-        jest.setSystemTime(new Date('2026-05-11T08:00:00'));
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
     });
 
     afterEach(() => {
@@ -134,7 +134,7 @@ describe('Reserva de turno (POST /turnos)', () => {
         const resultado = await turnoService.crearTurno({
             pacienteId: paciente.id,
             medicoId: medico.id,
-            fechaHora: new Date('2026-05-12T09:00:00'),
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
             especialidadId: esp.id,
             sedeId: sede.id
         });
@@ -159,7 +159,7 @@ describe('Reserva de turno (POST /turnos)', () => {
         await expect(turnoService.crearTurno({
             pacienteId: paciente.id,
             medicoId: medico.id,
-            fechaHora: new Date('2026-05-12T09:00:00'),
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
             especialidadId: esp.id,
             sedeId: sede.id
         })).rejects.toThrow(ErrorReservaSlotNoDisponible);
@@ -172,7 +172,7 @@ describe('Reserva de turno (POST /turnos)', () => {
         await expect(turnoService.crearTurno({
             pacienteId: '1',
             medicoId: '1',
-            fechaHora: new Date('2026-05-12T09:00:00'),
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
             sedeId: '1'
         })).rejects.toThrow(ErrorReservaServicioRequerido);
     });
@@ -182,7 +182,7 @@ describe('Reserva de turno (POST /turnos)', () => {
         await expect(turnoService.crearTurno({
             pacienteId: '1',
             medicoId: '1',
-            fechaHora: new Date('2026-05-12T09:00:00'),
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
             especialidadId: '1',
             practicaId: '1',
             sedeId: '1'
@@ -221,7 +221,7 @@ describe('Búsqueda de turnos disponibles', () => {
 
     beforeEach(() => {
         jest.useFakeTimers();
-        jest.setSystemTime(new Date('2026-05-11T08:00:00'));
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
     });
 
     afterEach(() => {
@@ -305,7 +305,7 @@ describe('Cancelación con autor identificado', () => {
         const medico = new Medico(usuarioMedico, 'M1', 'Dr. A', [], [], [], []);
         const paciente = new Paciente(usuarioPaciente, 'P1', '111', new Date('1990-01-01'), null, null);
         return {
-            turno: new Turno(medico, paciente, new Date('2026-05-10T15:00:00'), null, EstadoTurno.RESERVADO, null, 0),
+            turno: new Turno(medico, paciente, new Date('2026-05-10T15:00:00Z'), null, EstadoTurno.RESERVADO, null, 0),
             usuarioPaciente,
             usuarioMedico
         };
@@ -334,7 +334,7 @@ describe('Cancelación con autor identificado', () => {
 
     beforeEach(() => {
         jest.useFakeTimers();
-        jest.setSystemTime(new Date('2026-05-10T10:00:00'));
+        jest.setSystemTime(new Date('2026-05-10T10:00:00Z'));
     });
 
     afterEach(() => {

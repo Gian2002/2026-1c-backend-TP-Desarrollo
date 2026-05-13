@@ -46,10 +46,11 @@ const SedeRefSchema = {
 
 const DisponibilidadHorariaSchema = {
   type: "object",
+  description: "Franja horaria de atención del médico. `diaSemana`, `horaDesde` y `horaHasta` se interpretan en UTC.",
   properties: {
-    diaSemana: { type: "string", enum: DIA_SEMANA },
-    horaDesde: { type: "string", pattern: HORA_PATTERN, example: "08:00" },
-    horaHasta: { type: "string", pattern: HORA_PATTERN, example: "12:00" },
+    diaSemana: { type: "string", enum: DIA_SEMANA, description: "Día de la semana en UTC." },
+    horaDesde: { type: "string", pattern: HORA_PATTERN, description: "Hora de inicio en UTC, formato HH:MM (00:00–23:59).", example: "08:00" },
+    horaHasta: { type: "string", pattern: HORA_PATTERN, description: "Hora de fin en UTC, formato HH:MM (00:00–23:59).", example: "12:00" },
     sede: SedeRefSchema,
     especialidad: { ...RefSchema, nullable: true },
     practica: { ...RefSchema, nullable: true }
@@ -84,7 +85,7 @@ const TurnoSchema = {
     id: { type: "string", example: "1" },
     medico: RefSchema,
     paciente: PacienteRefSchema,
-    fechaHora: { type: "string", format: "date-time" },
+    fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z)." },
     practica: { ...RefSchema, nullable: true },
     especialidad: { ...RefSchema, nullable: true },
     estado: { type: "string", enum: ESTADO_TURNO },
@@ -270,7 +271,7 @@ export default {
     post: {
       tags: ["Médicos"],
       summary: "Agrega disponibilidades horarias al médico",
-      description: "Cada disponibilidad debe especificar la sede y exactamente una entre especialidadId o practicaId.",
+      description: "Cada disponibilidad debe especificar la sede y exactamente una entre especialidadId o practicaId. **`diaSemana`, `horaDesde` y `horaHasta` se interpretan en UTC** — si el médico atiende en un huso distinto, convertir antes de enviar.",
       parameters: [MedicoIdParam],
       requestBody: {
         required: true,
@@ -284,9 +285,9 @@ export default {
                   items: {
                     type: "object",
                     properties: {
-                      diaSemana: { type: "string", enum: DIA_SEMANA },
-                      horaDesde: { type: "string", pattern: HORA_PATTERN, example: "08:00" },
-                      horaHasta: { type: "string", pattern: HORA_PATTERN, example: "12:00" },
+                      diaSemana: { type: "string", enum: DIA_SEMANA, description: "Día de la semana en UTC." },
+                      horaDesde: { type: "string", pattern: HORA_PATTERN, description: "Hora de inicio en UTC, formato HH:MM.", example: "08:00" },
+                      horaHasta: { type: "string", pattern: HORA_PATTERN, description: "Hora de fin en UTC, formato HH:MM.", example: "12:00" },
                       sedeId: { type: "string" },
                       especialidadId: { type: "string", nullable: true },
                       practicaId: { type: "string", nullable: true }
@@ -338,7 +339,7 @@ export default {
     put: {
       tags: ["Médicos"],
       summary: "Reemplaza todas las disponibilidades del médico",
-      description: "Sobrescribe el listado completo de disponibilidades del médico con el array recibido.",
+      description: "Sobrescribe el listado completo de disponibilidades del médico con el array recibido. **`diaSemana`, `horaDesde` y `horaHasta` se interpretan en UTC.**",
       parameters: [MedicoIdParam],
       requestBody: {
         required: true,
@@ -352,9 +353,9 @@ export default {
                   items: {
                     type: "object",
                     properties: {
-                      diaSemana: { type: "string", enum: DIA_SEMANA },
-                      horaDesde: { type: "string", pattern: HORA_PATTERN },
-                      horaHasta: { type: "string", pattern: HORA_PATTERN },
+                      diaSemana: { type: "string", enum: DIA_SEMANA, description: "Día de la semana en UTC." },
+                      horaDesde: { type: "string", pattern: HORA_PATTERN, description: "Hora de inicio en UTC, formato HH:MM." },
+                      horaHasta: { type: "string", pattern: HORA_PATTERN, description: "Hora de fin en UTC, formato HH:MM." },
                       sedeId: { type: "string" },
                       especialidadId: { type: "string", nullable: true },
                       practicaId: { type: "string", nullable: true }
@@ -388,6 +389,7 @@ export default {
     delete: {
       tags: ["Médicos"],
       summary: "Elimina una disponibilidad horaria específica",
+      description: "**`diaSemana`, `horaDesde` y `horaHasta` se interpretan en UTC** y deben coincidir con los valores cargados.",
       parameters: [MedicoIdParam],
       requestBody: {
         required: true,
@@ -396,9 +398,9 @@ export default {
             schema: {
               type: "object",
               properties: {
-                diaSemana: { type: "string", enum: DIA_SEMANA },
-                horaDesde: { type: "string", pattern: HORA_PATTERN },
-                horaHasta: { type: "string", pattern: HORA_PATTERN }
+                diaSemana: { type: "string", enum: DIA_SEMANA, description: "Día de la semana en UTC." },
+                horaDesde: { type: "string", pattern: HORA_PATTERN, description: "Hora de inicio en UTC, formato HH:MM." },
+                horaHasta: { type: "string", pattern: HORA_PATTERN, description: "Hora de fin en UTC, formato HH:MM." }
               },
               required: ["diaSemana", "horaDesde", "horaHasta"]
             },

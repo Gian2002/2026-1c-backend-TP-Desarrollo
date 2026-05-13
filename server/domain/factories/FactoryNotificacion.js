@@ -62,7 +62,7 @@ class FactoryNotificacion {
   static crearNotificacionAceptacionTurno(turno) {
     const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
     const medicoUsuarioId = obtenerIdUsuario(turno.medico);
-    const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
+    const fechaHora = new Date(turno.fechaHora).toISOString();
     const nombreMedico = obtenerNombreEntidad(turno.medico);
 
     const mensaje = `Tu turno fue confirmado con ${nombreMedico} para el ${fechaHora}`;
@@ -87,7 +87,7 @@ class FactoryNotificacion {
   static crearNotificacionCancelacionTurno(turno, usuarioIdCancelador) {
     const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
     const medicoUsuarioId = obtenerIdUsuario(turno.medico);
-    const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
+    const fechaHora = new Date(turno.fechaHora).toISOString();
     const idStr = String(usuarioIdCancelador);
 
     let destinatarioId;
@@ -129,13 +129,13 @@ class FactoryNotificacion {
    * @returns {Notificacion}
    */
   static crearNotificacionRecordatorioDiaPrevio(turno, destinatarioUsuarioId, esMedico = false) {
-    const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
+    const fechaHora = new Date(turno.fechaHora).toISOString();
     const contraparte = esMedico ? turno.paciente : turno.medico;
     const nombreContraparte = obtenerNombreEntidad(contraparte);
     const mensaje = `Recordatorio: Mañana tienes turno con ${nombreContraparte} a las ${fechaHora}`;
 
     const diaVisible = new Date(turno.fechaHora);
-    diaVisible.setDate(diaVisible.getDate() - 1); // un día antes (no son 24hs exactas)
+    diaVisible.setUTCDate(diaVisible.getUTCDate() - 1);
 
     return new Notificacion(
       destinatarioUsuarioId,

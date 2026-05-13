@@ -323,8 +323,8 @@ class TurnoService {
 
     validarDisponibilidadMedico(medico, fechaHora) {
         const fechaTurno = new Date(fechaHora);
-        const diaSemana = fechaTurno.getDay();
-        const horaTurno = fechaTurno.getHours() * 60 + fechaTurno.getMinutes();
+        const diaSemana = fechaTurno.getUTCDay();
+        const horaTurno = fechaTurno.getUTCHours() * 60 + fechaTurno.getUTCMinutes();
 
         const tieneDisponibilidad = medico.disponibilidades.some(d => {
             const horaDesde = parseInt(d.horaDesde.split(':')[0]) * 60 + parseInt(d.horaDesde.split(':')[1]);
@@ -583,9 +583,8 @@ class TurnoService {
         if (!valor) return null;
         if (valor instanceof Date) return valor;
         if (typeof valor === 'string') {
-            const match = valor.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (match) {
-                return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+                return new Date(`${valor}T00:00:00.000Z`);
             }
             return new Date(valor);
         }

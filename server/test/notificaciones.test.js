@@ -52,10 +52,10 @@ describe('Notificaciones (integración con DB)', () => {
 		// Buscar un turno RESERVADO que ocurra mañana (seed debe proveerlo)
 		const now = new Date();
 		const startTomorrow = new Date(now);
-		startTomorrow.setDate(now.getDate() + 1);
-		startTomorrow.setHours(0, 0, 0, 0);
+		startTomorrow.setUTCDate(now.getUTCDate() + 1);
+		startTomorrow.setUTCHours(0, 0, 0, 0);
 		const startDayAfter = new Date(startTomorrow);
-		startDayAfter.setDate(startTomorrow.getDate() + 1);
+		startDayAfter.setUTCDate(startTomorrow.getUTCDate() + 1);
 
 		const turnoDoc = await TurnoModel.findOne({
 			estado: EstadoTurno.RESERVADO,

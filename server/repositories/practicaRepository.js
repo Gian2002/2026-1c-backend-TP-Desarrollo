@@ -1,102 +1,53 @@
-import Practica from '../domain/models/Practica.js';
+import mongoose from 'mongoose';
+import { PracticaModel } from '../domain/schemas/PracticaSchema.js';
 
 class PracticaRepository {
-    constructor() {
-        this.practicas = [
-            new Practica("LAB-SANG", "Extracción para análisis de sangre", 15, 12000),
-            new Practica("OFT-CONTROL", "Control oftalmológico", 25, 10000),
-            new Practica("ODONTO-CLEAN", "Limpieza dental", 45, 25000)
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.practicas);
-            });
-        });
-    }
+  obtenerTodos() {
+    return PracticaModel.find().exec();
+  }
 
-    crear(practica) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevaPractica = new Practica(practica.codigo, practica.nombre, practica.duracionTurnoEnMins, practica.costo);
-                this.practicas.push(nuevaPractica);
-                resolve(nuevaPractica);
-            });
-        });
-    }
-
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.practicas.find(p => p.id === id) ?? null);
-            });
-        });
-    }
-
-    buscarPorCodigo(codigo) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.practicas.find(p => p.codigo.toLowerCase() === codigo.toLowerCase()) ?? null
-                );
-            });
-        });
-    }
-
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                this.buscarPorId(id).then(practica => {
-
-                    if (!practica || !datos) {
-                        return resolve(null);
-                    }
-
-                    practica.actualizar(datos);
-                    resolve(practica);
-                });
-
-            });
-        });
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const eliminado = this.practicas.find(p => p.id === id);
-                this.practicas = this.practicas.filter(p => p.id !== id);
-
-                resolve(eliminado);
-            });
-        });
-    }
-
-    buscarPorNombre(nombre) {
-    return new Promise((resolve) => {
-        asincronico(() => {
-            resolve(
-                this.practicas.find(
-                    p => p.nombre === nombre
-                ) ?? null
-            );
-        });
+  crear(practica) {
+    return PracticaModel.create({
+      codigo: practica.codigo,
+      nombre: practica.nombre,
+      duracionTurnoEnMins: practica.duracionTurnoEnMins,
+      costo: practica.costo,
     });
-    }
+  }
 
-    static _instance;
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PracticaModel.findById(id).exec();
+  }
 
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
+  buscarPorCodigo(codigo) {
+    return PracticaModel.findOne({
+      codigo: new RegExp(`^${codigo}$`, 'i')
+    }).exec();
+  }
 
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.codigo !== undefined) update.codigo = datos.codigo;
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.duracionTurnoEnMins !== undefined) update.duracionTurnoEnMins = datos.duracionTurnoEnMins;
+    if (datos.costo !== undefined) update.costo = datos.costo;
+    return PracticaModel.findByIdAndUpdate(id, update, { new: true }).exec();
+  }
+
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PracticaModel.findByIdAndDelete(id).exec();
+  }
+
+  static _instance;
+
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default PracticaRepository;

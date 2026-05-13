@@ -6,6 +6,9 @@ const notificacionesController = NotificacionesController.instance();
 
 const router = express.Router({ mergeParams: true });
 
+router.route('/notificaciones')
+    .get((req, res) => notificacionesController.obtenerNotificaciones(req, res));
+
 router.route('/notificacionesNuevas')
     .get(asyncHandler((req, res, next) => notificacionesController.obtenerNotificacionesNuevas(req, res, next)));
 

@@ -7,8 +7,18 @@ import EspecialidadRepository from '../repositories/especialidadRepository.js';
 import {
     PlanError,
     ErrorPlanYaExiste,
-    ErrorPlanNoEncontrado
+    ErrorPlanNoEncontrado,
+    ErrorPorcentajeCoberturaInvalido
 } from '../errors/planErrors.js';
+import { NivelCobertura } from '../domain/enums/Enums.js';
+
+function validarPorcentajeCobertura(nivel, porcentaje) {
+    if (nivel !== NivelCobertura.PARCIAL) return;
+    const valido = typeof porcentaje === 'number' && porcentaje > 0 && porcentaje < 100;
+    if (!valido) {
+        throw new ErrorPorcentajeCoberturaInvalido(porcentaje);
+    }
+}
 
 
 class PlanService {
@@ -100,6 +110,12 @@ class PlanService {
             return Promise.reject(new PlanError(400, 'El id de la practica es obligatorio.'));
         }
 
+        try {
+            validarPorcentajeCobertura(coberturaPractica.nivel, coberturaPractica.porcentajeCobertura);
+        } catch (err) {
+            return Promise.reject(err);
+        }
+
         return this.practicaRepository.buscarPorId(String(practicaId))
             .then(practica => {
                 if (!practica) {
@@ -112,7 +128,7 @@ class PlanService {
                     throw new ErrorPlanNoEncontrado(planId);
                 }
 
-                const existe = coberturas.some(item => String(item?.idPractica ?? item?.practica?.id) === String(practicaId));
+                const existe = coberturas.some(item => String(item?.practica?._id ?? item?.practica?.id ?? item?.practica) === String(practicaId));
 
                 if (existe) {
                     throw new PlanError(
@@ -121,7 +137,7 @@ class PlanService {
                     );
                 }
 
-                const nuevaCobertura = new CoberturaPractica(practica, coberturaPractica.nivel);
+                const nuevaCobertura = new CoberturaPractica(practica, coberturaPractica.nivel, coberturaPractica.porcentajeCobertura);
                 return this.planRepository.agregarCoberturaPractica(planId, nuevaCobertura);
             });
             });
@@ -136,9 +152,18 @@ class PlanService {
             );
         }
 
+        if (datos?.nivel !== undefined) {
+            try {
+                validarPorcentajeCobertura(datos.nivel, datos.porcentajeCobertura);
+            } catch (err) {
+                return Promise.reject(err);
+            }
+        }
+
         return this.planRepository.actualizarCoberturaPractica(planId, practicaId, {
             idPractica: practicaIdEnBody,
-            nivel: datos?.nivel
+            nivel: datos?.nivel,
+            porcentajeCobertura: datos?.porcentajeCobertura
         })
             .then(cobertura => {
                 if (!cobertura) {
@@ -184,6 +209,12 @@ class PlanService {
             return Promise.reject(new PlanError(400, 'El id de la especialidad es obligatorio.'));
         }
 
+        try {
+            validarPorcentajeCobertura(coberturaEspecialidad.nivel, coberturaEspecialidad.porcentajeCobertura);
+        } catch (err) {
+            return Promise.reject(err);
+        }
+
         return this.especialidadRepository.buscarPorId(String(especialidadId))
             .then(especialidad => {
                 if (!especialidad) {
@@ -196,7 +227,7 @@ class PlanService {
                     throw new PlanError(404, `Cobertura especialidad con id ${planId} no encontrada.`);
                 }
 
-                const existe = coberturas.some(item => String(item?.idEspecialidad ?? item?.especialidad?.id) === String(especialidadId));
+                const existe = coberturas.some(item => String(item?.especialidad?._id ?? item?.especialidad?.id ?? item?.especialidad) === String(especialidadId));
 
                 if (existe) {
                     throw new PlanError(
@@ -205,7 +236,7 @@ class PlanService {
                     );
                 }
 
-                const nuevaCobertura = new CoberturaEspecialidad(especialidad, coberturaEspecialidad.nivel);
+                const nuevaCobertura = new CoberturaEspecialidad(especialidad, coberturaEspecialidad.nivel, coberturaEspecialidad.porcentajeCobertura);
                 return this.planRepository.agregarCoberturaEspecialidad(planId, nuevaCobertura);
             });
             });
@@ -220,9 +251,18 @@ class PlanService {
             );
         }
 
+        if (datos?.nivel !== undefined) {
+            try {
+                validarPorcentajeCobertura(datos.nivel, datos.porcentajeCobertura);
+            } catch (err) {
+                return Promise.reject(err);
+            }
+        }
+
         return this.planRepository.actualizarCoberturaEspecialidad(planId, especialidadId, {
             idEspecialidad: especialidadIdEnBody,
-            nivel: datos?.nivel
+            nivel: datos?.nivel,
+            porcentajeCobertura: datos?.porcentajeCobertura
         })
             .then(cobertura => {
                 if (!cobertura) {

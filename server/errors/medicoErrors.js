@@ -37,6 +37,36 @@ class ErrorMedicoCamposFaltantes extends MedicoError {
   }
 }
 
+class ErrorDisponibilidadCamposFaltantes extends MedicoError {
+  constructor() {
+    super(400, 'Cada disponibilidad debe incluir diaSemana, horaDesde, horaHasta, sedeId y (especialidadId o practicaId).');
+  }
+}
+
+class ErrorDisponibilidadesVacias extends MedicoError {
+  constructor() {
+    super(400, 'Debe enviar al menos una disponibilidad');
+  }
+}
+
+class ErrorDisponibilidadServiciosAmbiguos extends MedicoError {
+  constructor() {
+    super(400, 'Una disponibilidad no puede indicar especialidadId y practicaId al mismo tiempo.');
+  }
+}
+
+class ErrorDisponibilidadSedeInvalida extends MedicoError {
+  constructor(sedeId) {
+    super(422, `El médico no atiende en la sede con id ${sedeId}.`);
+  }
+}
+
+class ErrorDisponibilidadServicioInvalido extends MedicoError {
+  constructor(tipo, id) {
+    super(422, `El médico no ofrece la ${tipo} con id ${id}.`);
+  }
+}
+
 class ErrorDisponibilidadInvalida extends MedicoError {
     constructor(issues) {
         const mensaje = issues.map(i => i.message).join(', ');
@@ -45,15 +75,15 @@ class ErrorDisponibilidadInvalida extends MedicoError {
 }
 
 class ErrorEspecialidadYaAsignada extends MedicoError {
-    constructor(nombre) {
-        super(409, `El médico ya tiene esa especialidad`);
-    }
+  constructor() {
+    super(409, 'El médico ya tiene esa especialidad');
+  }
 }
 
 class ErrorEspecialidadNoAsignadaAlMedico extends MedicoError {
-    constructor(nombre) {
-        super(404, `El médico no tiene una especialidad con ese id`);
-    }
+  constructor() {
+    super(404, 'El médico no tiene una especialidad con ese id');
+  }
 }
 
 class ErrorCamposFaltantesEspecialidades extends MedicoError {
@@ -71,15 +101,15 @@ class ErrorCamposFaltantesPractica extends MedicoError {
 }
 
 class ErrorPracticaYaAsignada extends MedicoError {
-    constructor() {
-        super(409, `El médico ya tiene esa práctica`);
-    }
+  constructor() {
+    super(409, 'El médico ya tiene esa práctica');
+  }
 }
 
 class ErrorPracticaNoAsignadaAlMedico extends MedicoError {
-    constructor() {
-        super(404, `El médico no tiene una práctica con ese id`);
-    }
+  constructor() {
+    super(404, 'El médico no tiene una práctica con ese id');
+  }
 }
 
 export {
@@ -89,11 +119,16 @@ export {
   ErrorMatriculaInvalida,
   ErrorNombreInvalido,
   ErrorMedicoCamposFaltantes,
+  ErrorDisponibilidadCamposFaltantes,
+  ErrorDisponibilidadesVacias,
+  ErrorDisponibilidadServiciosAmbiguos,
+  ErrorDisponibilidadSedeInvalida,
+  ErrorDisponibilidadServicioInvalido,
   ErrorDisponibilidadInvalida,
   ErrorEspecialidadYaAsignada,
-  ErrorCamposFaltantesPractica,
-  ErrorCamposFaltantesEspecialidades,
   ErrorEspecialidadNoAsignadaAlMedico,
+  ErrorCamposFaltantesEspecialidades,
+  ErrorCamposFaltantesPractica,
   ErrorPracticaYaAsignada,
   ErrorPracticaNoAsignadaAlMedico
 };

@@ -1,99 +1,49 @@
-import Usuario from '../domain/models/Usuario.js';
+import mongoose from 'mongoose';
+import { UsuarioModel } from '../domain/schemas/UsuarioSchema.js';
 
 class UsuarioRepository {
-    constructor() {
-        this.usuarios = [
-            new Usuario('user12345', '1234'),
-            new Usuario('admin', 'admin')
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.usuarios);
-            });
-        });
-    }
+  obtenerTodos() {
+    return UsuarioModel.find().exec();
+  }
 
-    crear(usuario) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoUsuario = new Usuario(
-                    usuario.nombreUsuario,
-                    usuario.password
-                );
+  crear(usuario) {
+    return UsuarioModel.create({
+      nombreUsuario: usuario.nombreUsuario,
+      password: usuario.password,
+    });
+  }
 
-                this.usuarios.push(nuevoUsuario);
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return UsuarioModel.findById(id).exec();
+  }
 
-                resolve(nuevoUsuario);
-            });
-        });
-    }
+  buscarPorNombreUsuario(nombreUsuario) {
+    return UsuarioModel.findOne({
+      nombreUsuario: new RegExp(`^${nombreUsuario}$`, 'i')
+    }).exec();
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.usuarios.find(u => u.id === id) ?? null
-                );
-            });
-        });
-    }
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.nombreUsuario !== undefined) update.nombreUsuario = datos.nombreUsuario;
+    if (datos.password !== undefined) update.password = datos.password;
+    return UsuarioModel.findByIdAndUpdate(id, update, { new: true }).exec();
+  }
 
-    buscarPorNombreUsuario(nombreUsuario) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.usuarios.find(
-                        u => u.toJSON().nombreUsuario.toLowerCase() === nombreUsuario.toLowerCase()
-                    ) ?? null
-                );
-            });
-        });
-    }
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return UsuarioModel.findByIdAndDelete(id).exec();
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.buscarPorId(id).then(usuario => {
+  static _instance;
 
-                    if (!usuario || !datos) {
-                        return resolve(null);
-                    }
-
-                    usuario.actualizar(datos);
-
-                    resolve(usuario);
-                });
-            });
-        });
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                const eliminado = this.usuarios.find(u => u.id === id);
-
-                this.usuarios = this.usuarios.filter(u => u.id !== id);
-
-                resolve(eliminado);
-            });
-        });
-    }
-
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-
-        return this._instance;
-    }
-}
-
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default UsuarioRepository;

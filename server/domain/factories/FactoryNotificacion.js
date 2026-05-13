@@ -1,22 +1,20 @@
 import Notificacion from '../models/Notificacion.js';
 import Turno from '../models/Turno.js';
 
+/**
+ * Devuelve el id del Usuario asociado a una entidad (Paciente o Médico).
+ * - Si recibe un Paciente/Médico con `.usuario`, devuelve `usuario.id`.
+ * - Si recibe un objeto con `.id` (sin `.usuario`), devuelve `.id`.
+ * - Si recibe un string/number, lo devuelve tal cual.
+ */
 function obtenerIdUsuario(entidad) {
-  if (entidad === null || entidad === undefined) {
-    return entidad;
-  }
+  if (entidad === null || entidad === undefined) return entidad;
 
   if (typeof entidad === 'object') {
     const usuario = entidad.usuario;
-
     if (usuario !== undefined && usuario !== null) {
-      if (typeof usuario === 'object') {
-        return usuario.id ?? usuario;
-      }
-
-      return usuario;
+      return typeof usuario === 'object' ? (usuario.id ?? usuario) : usuario;
     }
-
     return entidad.id ?? entidad;
   }
 
@@ -28,103 +26,125 @@ function obtenerNombreEntidad(entidad) {
   return data?.nombre || data?.nombreCompleto || data?.usuario?.nombreUsuario || 'usuario';
 }
 
+function nombreDelServicio(turno) {
+  const data = turno?.toJSON ? turno.toJSON() : turno;
+  return data?.especialidad?.nombre || data?.practica?.nombre || 'consulta';
+}
+
 class FactoryNotificacion {
   /**
+   * Notificación al médico cuando el paciente reserva un turno.
    * @param {Turno} turno
    * @returns {Notificacion}
    */
   static crearNotificacionReservaTurno(turno) {
-    const paciente = turno.paciente.toJSON ? turno.paciente.toJSON() : turno.paciente;
-    const turnoData = turno.toJSON ? turno.toJSON() : turno;
-    const especialidad = turnoData.practica?.especialidad || 'especialidad';
-    const medicoId = obtenerIdUsuario(turno.medico);
-    const pacienteId = obtenerIdUsuario(turno.paciente);
-    
-    const mensaje = `Nuevo turno reservado: ${obtenerNombreEntidad(paciente)} - ${especialidad}`;
-    
+    const medicoUsuarioId = obtenerIdUsuario(turno.medico);
+    const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
+    const servicio = nombreDelServicio(turno);
+    const nombrePaciente = obtenerNombreEntidad(turno.paciente);
+
+    const mensaje = `Nuevo turno reservado: ${nombrePaciente} - ${servicio}`;
+
     return new Notificacion(
-      medicoId,
-      pacienteId,
+      medicoUsuarioId,
+      pacienteUsuarioId,
       mensaje,
-      new Date()
+      new Date(),
+      null, false, null, turno.id ?? null
     );
   }
 
   /**
+   * Notificación al paciente cuando el médico confirma el turno.
    * @param {Turno} turno
    * @returns {Notificacion}
    */
   static crearNotificacionAceptacionTurno(turno) {
-    const medico = turno.medico.toJSON ? turno.medico.toJSON() : turno.medico;
+    const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
+    const medicoUsuarioId = obtenerIdUsuario(turno.medico);
     const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
-    
-    const mensaje = `Tu turno fue confirmado con ${obtenerNombreEntidad(medico)} para el ${fechaHora}`;
-    const pacienteId = obtenerIdUsuario(turno.paciente);
-    const medicoId = obtenerIdUsuario(turno.medico);
-    
+    const nombreMedico = obtenerNombreEntidad(turno.medico);
+
+    const mensaje = `Tu turno fue confirmado con ${nombreMedico} para el ${fechaHora}`;
+
     return new Notificacion(
-      pacienteId,
-      medicoId,
+      pacienteUsuarioId,
+      medicoUsuarioId,
       mensaje,
-      new Date()
+      new Date(),
+      null, false, null, turno.id ?? null
     );
   }
 
   /**
+   * Notificación al otro lado del turno cuando uno de los dos lo cancela.
+   * El destinatario se deduce comparando `usuarioIdCancelador` contra los Usuarios del turno
+   * (mismo patrón que `TurnoService._resolverAutor`).
    * @param {Turno} turno
-   * @param {string} solicitante - 'medico' o 'paciente' (quién canceló)
+   * @param {string} usuarioIdCancelador - id del Usuario que canceló
    * @returns {Notificacion}
    */
-  static crearNotificacionCancelacionTurno(turno, solicitante = 'paciente') {
+  static crearNotificacionCancelacionTurno(turno, usuarioIdCancelador) {
+    const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
+    const medicoUsuarioId = obtenerIdUsuario(turno.medico);
     const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
-    const medicoId = obtenerIdUsuario(turno.medico);
-    const pacienteId = obtenerIdUsuario(turno.paciente);
+    const idStr = String(usuarioIdCancelador);
+
     let destinatarioId;
-    let remitente;
+    let remitenteId;
     let mensaje;
 
-    if (solicitante === 'paciente') {
-      // Notificar al médico
-      destinatarioId = medicoId;
-      remitente = pacienteId;
-      const paciente = turno.paciente.toJSON ? turno.paciente.toJSON() : turno.paciente;
-      mensaje = `Cancelación: El turno con ${obtenerNombreEntidad(paciente)} del ${fechaHora} fue cancelado`;
+    if (pacienteUsuarioId !== undefined && String(pacienteUsuarioId) === idStr) {
+      // Canceló el paciente → notificar al médico
+      destinatarioId = medicoUsuarioId;
+      remitenteId = pacienteUsuarioId;
+      const nombrePaciente = obtenerNombreEntidad(turno.paciente);
+      mensaje = `Cancelación: El turno con ${nombrePaciente} del ${fechaHora} fue cancelado`;
+    } else if (medicoUsuarioId !== undefined && String(medicoUsuarioId) === idStr) {
+      // Canceló el médico → notificar al paciente
+      destinatarioId = pacienteUsuarioId;
+      remitenteId = medicoUsuarioId;
+      const nombreMedico = obtenerNombreEntidad(turno.medico);
+      mensaje = `Cancelación: El turno con ${nombreMedico} del ${fechaHora} fue cancelado`;
     } else {
-      // Notificar al paciente
-      destinatarioId = pacienteId;
-      remitente = medicoId;
-      const medico = turno.medico.toJSON ? turno.medico.toJSON() : turno.medico;
-      mensaje = `Cancelación: El turno con ${obtenerNombreEntidad(medico)} del ${fechaHora} fue cancelado`;
+      // El service ya valida con _resolverAutor; este fallback solo previene crash en uso defensivo.
+      throw new Error('usuarioIdCancelador no corresponde al paciente ni al médico del turno');
     }
 
-    return new Notificacion(destinatarioId, remitente, mensaje, new Date());
+    return new Notificacion(
+      destinatarioId,
+      remitenteId,
+      mensaje,
+      new Date(),
+      null, false, null, turno.id ?? null
+    );
   }
 
   /**
+   * Recordatorio "día previo" para un destinatario específico (paciente o médico).
+   * `destinatarioUsuarioId` debe ser un id de Usuario (no de Paciente/Medico).
    * @param {Turno} turno
-   * @param {string} destinatarioId - id del médico o paciente
-   * @param {boolean} esMedico - true si el destinatario es médico
+   * @param {string} destinatarioUsuarioId
+   * @param {boolean} esMedico - true si el destinatario es el médico
    * @returns {Notificacion}
    */
-  static crearNotificacionRecordatorioDiaPrevio(turno, destinatarioId, esMedico = false) {
+  static crearNotificacionRecordatorioDiaPrevio(turno, destinatarioUsuarioId, esMedico = false) {
     const fechaHora = new Date(turno.fechaHora).toLocaleString('es-AR');
-    let mensaje;
+    const contraparte = esMedico ? turno.paciente : turno.medico;
+    const nombreContraparte = obtenerNombreEntidad(contraparte);
+    const mensaje = `Recordatorio: Mañana tienes turno con ${nombreContraparte} a las ${fechaHora}`;
 
-    if (esMedico) {
-      const paciente = turno.paciente.toJSON ? turno.paciente.toJSON() : turno.paciente;
-      mensaje = `Recordatorio: Mañana tienes turno con ${obtenerNombreEntidad(paciente)} a las ${fechaHora}`;
-    } else {
-      const medico = turno.medico.toJSON ? turno.medico.toJSON() : turno.medico;
-      mensaje = `Recordatorio: Mañana tienes turno con ${obtenerNombreEntidad(medico)} a las ${fechaHora}`;
-    }
+    const diaVisible = new Date(turno.fechaHora);
+    diaVisible.setDate(diaVisible.getDate() - 1); // un día antes (no son 24hs exactas)
 
-      const fechaTurno = new Date(turno.fechaHora);
-      const diaVisible = new Date(fechaTurno);
-      diaVisible.setDate(diaVisible.getDate() - 1); // Esto no son 24hs exactas, pero es un dia antes.
-
-    return new Notificacion(destinatarioId, esMedico ? 'sistema' : 'sistema', mensaje, new Date(), null, false, diaVisible, turno.id ?? turno.id);
+    return new Notificacion(
+      destinatarioUsuarioId,
+      'sistema',
+      mensaje,
+      new Date(),
+      null, false, diaVisible, turno.id ?? null
+    );
   }
-
 }
 
 export default FactoryNotificacion;

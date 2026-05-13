@@ -49,14 +49,23 @@ class Medico {
 
   get id() {return this.#id;}
 
+  get usuario() {return this.#usuario;}
+
   get matricula() {return this.#matricula;}
+
+  get nombre() {return this.#nombre;}
+
+  get especialidades() {return this.#especialidades;}
+
+  get practicas() {return this.#practicas;}
+
+  get sedes() {return this.#sedes;}
 
   get disponibilidades() {return this.#disponibilidades;}
 
-  get especialidades() { return this.#especialidades;}
-
   agregarEspecialidad(especialidad) {
-  this.#especialidades.push(especialidad);}
+    this.#especialidades.push(especialidad);
+  }
 
   eliminarEspecialidad(idEspecialidad) {
     this.#especialidades = this.#especialidades.filter(
@@ -68,10 +77,6 @@ class Medico {
     this.#especialidades = this.#especialidades.map(e =>
       e.id === idEspecialidad ? nuevaEspecialidad : e
     );
-  }
-
-    get practicas() { 
-    return this.#practicas;
   }
 
   agregarPractica(practica) {
@@ -106,29 +111,23 @@ class Medico {
   }
 
   /**
-   * @param {DisponibilidadHoraria} disponibilidad
+   * @param {DisponibilidadHoraria[]} disponibilidades - instancias ya construidas (el service resuelve sede/servicio)
    * @returns {void}
    */
-
-  // Agrega nuevas disponibilidades, sumado a las que ya tenia el medico
-  definirDisponibilidad(disponibilidad) {
-    disponibilidad.forEach(dispo => {
-      this.#disponibilidades.push(new DisponibilidadHoraria(DiaSemana[dispo.diaSemana], dispo.horaDesde, dispo.horaHasta));
-    });
+  definirDisponibilidad(disponibilidades) {
+    disponibilidades.forEach(d => this.#disponibilidades.push(d));
   }
 
-  // Reemplaza toda la disponibilidad del medico con la nueva lista
+  // Reemplaza toda la disponibilidad del medico con instancias ya construidas
   reemplazarDisponibilidad(disponibilidades) {
-    this.#disponibilidades = [];
-    disponibilidades.forEach(dispo => {
-      this.#disponibilidades.push(new DisponibilidadHoraria(DiaSemana[dispo.diaSemana], dispo.horaDesde, dispo.horaHasta));
-    });
+    this.#disponibilidades = [...disponibilidades];
   }
 
   eliminarDisponibilidad(diaSemana, horaDesde, horaHasta) {
-    this.#disponibilidades = this.#disponibilidades.filter(d => 
-      !(d.diaSemana === DiaSemana[diaSemana] && 
-        d.horaDesde === horaDesde && 
+    const dia = typeof diaSemana === 'number' ? diaSemana : DiaSemana[diaSemana];
+    this.#disponibilidades = this.#disponibilidades.filter(d =>
+      !(d.diaSemana === dia &&
+        d.horaDesde === horaDesde &&
         d.horaHasta === horaHasta)
     );
   }

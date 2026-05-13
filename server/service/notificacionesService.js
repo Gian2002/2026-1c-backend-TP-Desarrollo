@@ -15,6 +15,12 @@ class NotificacionesService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    obtenerNotificacionesPorUsuarioId(usuarioId) {
+        return this.usuarioRepository.buscarPorId(usuarioId)
+            .then(usuario => this.validarUsuario(usuarioId, usuario))
+            .then(() => this.notificacionRepository.obtenerPorUsuarioId(usuarioId));
+    }
+
     obtenerNotificacionesNuevasPorUsuarioId(usuarioId) {
         return this.usuarioRepository.buscarPorId(usuarioId)
             .then(usuario => this.validarUsuario(usuarioId, usuario))

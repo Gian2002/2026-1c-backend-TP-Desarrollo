@@ -18,6 +18,7 @@ class NotificacionesManager {
     }
 
     /**
+     * Notifica al médico una nueva reserva del paciente.
      * @param {Turno} turno
      * @returns {Promise<Notificacion>}
      */
@@ -27,25 +28,23 @@ class NotificacionesManager {
             return this.persistirNotificacion(notificacion);
         } catch (error) {
             console.error('Error al crear notificación de reserva:', error);
-            // No lanzar para no interrumpir el flujo de turnos
             return Promise.resolve(null);
         }
     }
 
     /**
+     * Notifica al paciente la confirmación del turno y genera el recordatorio "día previo".
      * @param {Turno} turno
      * @returns {Promise<Notificacion>}
      */
     notificarAceptacionTurno(turno) {
         try {
             const notificacion = this.factory.crearNotificacionAceptacionTurno(turno);
-            // Persistir notificación de aceptación
             const aceptacion = this.persistirNotificacion(notificacion);
 
-            // Crear y persistir recordatorio que será visible un día antes
             try {
-                const pacienteId = turno.paciente?.id ?? turno.paciente;
-                const recordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, pacienteId, false);
+                const destinatarioUsuarioId = this._idUsuarioDe(turno.paciente);
+                const recordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioUsuarioId, false);
                 this.persistirNotificacion(recordatorio);
             } catch (err) {
                 console.error('Error creando recordatorio día previo:', err);
@@ -59,28 +58,35 @@ class NotificacionesManager {
     }
 
     /**
-     * Actualiza el recordatorio asociado a un turno (p. ej. si cambió la fecha).
+     * Actualiza el recordatorio asociado a un turno cuando cambió la fecha.
      * @param {Turno} turno
      */
     actualizarRecordatorioTurno(turno) {
         try {
-            const turnoId = turno.id ?? turno;
-            const recordatorios = this.repository.buscarPorTurnoId(turnoId) || [];
+            const turnoId = turno?.id ?? turno;
+            const medicoUsuarioId = this._idUsuarioDe(turno.medico);
 
-            recordatorios.forEach(r => {
-                // Regenerar mensaje y diaVisible desde la factory para evitar manipulaciones frágiles de strings
-                const destinatarioId = r.toJSON().destinatario;
-                const esMedico = String(destinatarioId) === String(turno.medico?.id ?? turno.medico);
-                const nuevoRecordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioId, esMedico);
+            return Promise.resolve(this.repository.buscarPorTurnoId(turnoId))
+                .then(recordatorios => recordatorios ?? [])
+                .then(recordatorios => Promise.all(recordatorios.map(r => {
+                    const destinatarioId = r.destinatario?._id ?? r.destinatario?.id ?? r.destinatario;
+                    const esMedico = String(destinatarioId) === String(medicoUsuarioId);
+                    const nuevoRecordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioId, esMedico);
+                    const nuevoJSON = nuevoRecordatorio.toJSON();
 
-                r.actualizar({
-                    mensaje: nuevoRecordatorio.toJSON().mensaje,
-                    diaVisible: nuevoRecordatorio.toJSON().diaVisible,
-                    turnoId: nuevoRecordatorio.toJSON().turnoId
+                    const idActualizable = r._id ?? r.id;
+                    return this.repository.crear({
+                        destinatario: destinatarioId,
+                        remitente: r.remitente?._id ?? r.remitente?.id ?? r.remitente ?? null,
+                        mensaje: nuevoJSON.mensaje,
+                        diaVisible: nuevoJSON.diaVisible,
+                        turno: nuevoJSON.turnoId ?? turnoId,
+                    }).then(() => idActualizable ? this.repository.eliminarPorId(idActualizable) : null);
+                })))
+                .catch(err => {
+                    console.error('Error actualizando recordatorio:', err);
+                    return null;
                 });
-            });
-
-            return Promise.resolve(recordatorios);
         } catch (error) {
             console.error('Error actualizando recordatorio:', error);
             return Promise.resolve(null);
@@ -88,14 +94,16 @@ class NotificacionesManager {
     }
 
     /**
-     * Elimina recordatorios asociados a un turno (ej: al cancelar)
+     * Elimina recordatorios asociados a un turno (ej: al cancelar).
      * @param {string} turnoId
      */
     eliminarRecordatoriosPorTurno(turnoId) {
         try {
-            const encontrados = this.repository.buscarPorTurnoId(turnoId) || [];
-            encontrados.forEach(n => this.repository.eliminarPorId(n.id));
-            return Promise.resolve(encontrados);
+            return Promise.resolve(this.repository.eliminarPorTurnoId(turnoId))
+                .catch(err => {
+                    console.error('Error eliminando recordatorios por turno:', err);
+                    return null;
+                });
         } catch (error) {
             console.error('Error eliminando recordatorios por turno:', error);
             return Promise.resolve(null);
@@ -103,16 +111,19 @@ class NotificacionesManager {
     }
 
     /**
+     * Notifica al otro lado del turno cuando uno de los dos lo cancela.
+     * El destinatario se deduce comparando `usuarioIdCancelador` contra los Usuarios del turno
+     * (mismo patrón que `TurnoService._resolverAutor`).
      * @param {Turno} turno
-     * @param {string} solicitante - 'medico' o 'paciente'
+     * @param {string} usuarioIdCancelador - id del Usuario que canceló
      * @returns {Promise<Notificacion>}
      */
-    notificarCancelacionTurno(turno, solicitante) {
+    notificarCancelacionTurno(turno, usuarioIdCancelador) {
         try {
-            const notificacion = this.factory.crearNotificacionCancelacionTurno(turno, solicitante);
-            // Eliminar recordatorios asociados al turno cancelado
+            const notificacion = this.factory.crearNotificacionCancelacionTurno(turno, usuarioIdCancelador);
+
             try {
-                const turnoId = turno.id ?? turno;
+                const turnoId = turno?.id ?? turno;
                 this.eliminarRecordatoriosPorTurno(turnoId);
             } catch (err) {
                 console.error('Error eliminando recordatorios al cancelar turno:', err);
@@ -127,15 +138,42 @@ class NotificacionesManager {
 
     /**
      * @private
-     * @param {Notificacion} notificacion
-     * @returns {Promise<Notificacion>}
+     */
+    _idUsuarioDe(entidad) {
+        if (entidad === null || entidad === undefined) return entidad;
+        if (typeof entidad === 'object') {
+            const usuario = entidad.usuario;
+            if (usuario !== undefined && usuario !== null) {
+                if (typeof usuario === 'object') {
+                    return usuario._id ?? usuario.id ?? usuario;
+                }
+                return usuario;
+            }
+            return entidad._id ?? entidad.id ?? entidad;
+        }
+        return entidad;
+    }
+
+    /**
+     * @private
+     * Persiste un objeto Notificacion (instancia del modelo del dominio) usando el repo Mongoose.
      */
     persistirNotificacion(notificacion) {
-        // Acá se llamaría a un método de repository para persistencia en BD
-        if (this.repository.notificaciones) {
-            this.repository.notificaciones.push(notificacion);
-        }
-        return Promise.resolve(notificacion);
+        if (!notificacion) return Promise.resolve(null);
+        const json = typeof notificacion.toJSON === 'function' ? notificacion.toJSON() : notificacion;
+        return this.repository.crear({
+            destinatario: json.destinatario,
+            remitente: json.remitente,
+            mensaje: json.mensaje,
+            fechaHoraCreacion: json.fechaHoraCreacion,
+            fechaHoraLeida: json.fechaHoraLeida,
+            leida: json.leida,
+            diaVisible: json.diaVisible,
+            turnoId: json.turnoId ?? json.turno,
+        }).catch(err => {
+            console.error('Error persistiendo notificación:', err);
+            return null;
+        });
     }
 
     static instance() {

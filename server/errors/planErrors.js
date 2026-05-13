@@ -25,9 +25,16 @@ export class ErrorPlanCamposFaltantes extends PlanError {
   }
 }
 
+export class ErrorPorcentajeCoberturaInvalido extends PlanError {
+  constructor(porcentaje) {
+    super(400, `Porcentaje de cobertura inválido (${porcentaje}). Para nivel PARCIAL debe ser un número entre 0 y 100 exclusivo.`);
+  }
+}
+
 export default {
   PlanError,
   ErrorPlanNoEncontrado,
   ErrorPlanYaExiste,
-  ErrorPlanCamposFaltantes
+  ErrorPlanCamposFaltantes,
+  ErrorPorcentajeCoberturaInvalido
 };

@@ -1,5 +1,5 @@
 class Practica {
-  
+
   #id;
   #codigo;
   #nombre;
@@ -39,13 +39,15 @@ class Practica {
     };
   }
 
-  get id() {return this.#id;}
+  get id() { return this.#id; }
 
-  get codigo() {return this.#codigo;}
+  get codigo() { return this.#codigo; }
+
+  get nombre() { return this.#nombre; }
 
   get duracionTurnoEnMins() { return this.#duracionTurnoEnMins; }
 
-  get nombre() {return this.#nombre;}
+  get costo() { return this.#costo; }
 
   actualizar(data) {
     if (data.codigo !== undefined) this.#codigo = data.codigo;

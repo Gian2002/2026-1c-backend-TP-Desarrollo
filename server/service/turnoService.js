@@ -445,7 +445,7 @@ class TurnoService {
         const transicionesValidas = {
             [EstadoTurno.CONFIRMADO]: [EstadoTurno.CANCELADO, EstadoTurno.EN_CURSO, EstadoTurno.REALIZADO],
             [EstadoTurno.EN_CURSO]: [EstadoTurno.REALIZADO, EstadoTurno.CANCELADO],
-            [EstadoTurno.RESERVADO]: [EstadoTurno.CANCELADO, EstadoTurno.CONFIRMADO],
+            [EstadoTurno.RESERVADO]: [EstadoTurno.CANCELADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
         };
         return (transicionesValidas[estadoActual] ?? []).includes(nuevoEstado);
     }

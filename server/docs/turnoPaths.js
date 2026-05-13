@@ -340,7 +340,7 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string", description: "ID del usuario que realiza la cancelación" },
+                usuarioId: { type: "string", description: "ID del Usuario (Usuario._id) que realiza la cancelación. Debe coincidir con el usuario asociado al paciente o al médico del turno. No es el _id del Paciente ni del Medico, sino el del Usuario vinculado." },
                 motivo: { type: "string", description: "Motivo opcional de la cancelación" }
               },
               required: ["usuarioId"]

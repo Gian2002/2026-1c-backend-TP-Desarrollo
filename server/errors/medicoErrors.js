@@ -17,7 +17,19 @@ class ErrorMedicoYaExiste extends MedicoError {
     super(409, `Ya existe un medico con matricula ${code}`);
   }
 }
+class ErrorMatriculaInvalida extends MedicoError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
 
+class ErrorNombreInvalido extends MedicoError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
 class ErrorMedicoCamposFaltantes extends MedicoError {
   constructor(payload) {
     const fields = ['nombre', 'matricula'].filter(field => !payload[field]);
@@ -25,17 +37,11 @@ class ErrorMedicoCamposFaltantes extends MedicoError {
   }
 }
 
-class ErrorDisponibilidadCamposFaltantes extends MedicoError {
-  constructor(payload) {
-    const fields = ['diaSemana', 'horaDesde', 'horaHasta'].filter(field => !payload[field]);
-    super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
-  }
-}
-
-class ErrorDisponibilidadesVacias extends MedicoError {
-  constructor() {
-    super(400, `Debe enviar al menos una disponibilidad`);
-  }
+class ErrorDisponibilidadInvalida extends MedicoError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
 }
 
 class ErrorEspecialidadYaAsignada extends MedicoError {
@@ -80,13 +86,14 @@ export {
   MedicoError,
   ErrorMedicoNoEncontrado,
   ErrorMedicoYaExiste,
+  ErrorMatriculaInvalida,
+  ErrorNombreInvalido,
   ErrorMedicoCamposFaltantes,
-  ErrorDisponibilidadCamposFaltantes,
+  ErrorDisponibilidadInvalida,
   ErrorEspecialidadYaAsignada,
   ErrorCamposFaltantesPractica,
   ErrorCamposFaltantesEspecialidades,
   ErrorEspecialidadNoAsignadaAlMedico,
-  ErrorDisponibilidadesVacias,
   ErrorPracticaYaAsignada,
   ErrorPracticaNoAsignadaAlMedico
 };

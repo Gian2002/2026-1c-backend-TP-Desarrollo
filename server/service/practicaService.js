@@ -5,6 +5,8 @@ import {
     ErrorPracticaNoEncontrada,
     ErrorPracticaNoEncontradaCodigo
 } from '../errors/practicaErrors.js';
+import { duracionSchema } from '../validators/practicaValidator.js';
+import { ErrorPracticaInvalida } from '../errors/practicaErrors.js';
 
 class PracticaService {
     static _instance;
@@ -24,11 +26,21 @@ class PracticaService {
             .then(practica => this.validarExistencia(id, practica));
     }
 
+    validarDuracion(duracion) {
+        const resultado = duracionSchema.safeParse(duracion);
+
+        if (!resultado.success) {
+        throw new ErrorPracticaInvalida(resultado.error.issues);
+        }
+    }
+
     crearPractica(practica) {
 
         if (!practica || !practica.codigo || !practica.nombre || !practica.duracionTurnoEnMins || !practica.costo) {
             return Promise.reject(new ErrorPracticaCamposFaltantes(practica));
         }
+
+        this.validarDuracion(practica.duracionTurnoEnMins);
 
         return this.practicaRepository.obtenerTodos()
             .then(practicas => {
@@ -54,6 +66,11 @@ class PracticaService {
     }
 
     actualizarPracticaPorId(id, practica) {
+
+        if (practica.duracionTurnoEnMins !== undefined) {
+            this.validarDuracion(practica.duracionTurnoEnMins);
+        }
+        
           return this.practicaRepository.obtenerTodos()
             .then(practicas => {
                 if (practica.nombre) {

@@ -139,7 +139,7 @@ class FactoryNotificacion {
 
     return new Notificacion(
       destinatarioUsuarioId,
-      'sistema',
+      null,
       mensaje,
       new Date(),
       null, false, diaVisible, turno.id ?? null

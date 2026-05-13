@@ -8,9 +8,25 @@ import { PlanModel } from '../domain/schemas/PlanSchema.js';
 import { ObraSocialModel } from '../domain/schemas/ObraSocialSchema.js';
 import { MedicoModel } from '../domain/schemas/MedicoSchema.js';
 import { PacienteModel } from '../domain/schemas/PacienteSchema.js';
+import { TurnoModel } from '../domain/schemas/TurnoSchema.js';
+import { NotificacionModel } from '../domain/schemas/NotificacionSchema.js';
 import { NivelCobertura, DiaSemana } from '../domain/enums/Enums.js';
 
 await connectMongo();
+
+// Limpiar datos de seed para evitar duplicados entre ejecuciones.
+await Promise.all([
+  NotificacionModel.deleteMany({}),
+  TurnoModel.deleteMany({}),
+  UsuarioModel.deleteMany({}),
+  EspecialidadModel.deleteMany({}),
+  PracticaModel.deleteMany({}),
+  SedeModel.deleteMany({}),
+  PlanModel.deleteMany({}),
+  ObraSocialModel.deleteMany({}),
+  MedicoModel.deleteMany({}),
+  PacienteModel.deleteMany({})
+]);
 
 async function upsert(Model, filtro, datos) {
   let doc = await Model.findOne(filtro).exec();
@@ -149,6 +165,68 @@ await upsert(PacienteModel, { dni: '40111226' }, {
   obraSocial: galenoOS._id,
   plan: planPremium._id,
 });
+// 7. Notificaciones de ejemplo (se crean al ejecutar `npm run seed`)
+await upsert(NotificacionModel, { destinatario: userHouse._id, mensaje: 'Nuevo turno reservado por Leo Messi' }, {
+  destinatario: userHouse._id,
+  remitente: userPaciente._id,
+  mensaje: 'Nuevo turno reservado por Leo Messi',
+  leida: false,
+});
+
+await upsert(NotificacionModel, { destinatario: userPaciente._id, mensaje: 'Tu turno fue confirmado por Dra. Gray' }, {
+  destinatario: userPaciente._id,
+  remitente: userGray._id,
+  mensaje: 'Tu turno fue confirmado por Dra. Gray',
+  leida: false,
+});
+
+// 8. Turnos de ejemplo (14 de mayo de 2026 en adelante) y recordatorio asociado
+const turnoFecha = new Date('2026-05-14T10:00:00Z');
+const medicoDoc = await MedicoModel.findOne({ matricula: '12345' }).exec();
+const pacienteDoc = await PacienteModel.findOne({ dni: '35123456' }).exec();
+if (medicoDoc && pacienteDoc) {
+  const turno = await upsert(TurnoModel, { medico: medicoDoc._id, paciente: pacienteDoc._id, fechaHora: turnoFecha }, {
+    medico: medicoDoc._id,
+    paciente: pacienteDoc._id,
+    fechaHora: turnoFecha,
+    especialidad: cardio._id,
+    estado: 'CONFIRMADO',
+    costo: 25000,
+    sede: sedeCentro._id,
+    historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'CONFIRMADO', motivo: '', usuario: userAdmin._id } ]
+  });
+
+  // Recordatorio: visible el día anterior al turno
+  // Hacer visible ahora para evitar problemas de timezone/ejecución en tests
+  const diaVisible = new Date();
+  await upsert(NotificacionModel, { destinatario: pacienteDoc.usuario ?? userPaciente._id, turno: turno._id }, {
+    destinatario: pacienteDoc.usuario ?? userPaciente._id,
+    remitente: medicoDoc.usuario ?? userHouse._id,
+    mensaje: 'Recordatorio: tienes un turno mañana',
+    turno: turno._id,
+    diaVisible,
+    leida: false
+  });
+}
+
+// 9. Turno reservado para mañana (necesario para tests que dependen del seed)
+const medicoForTomorrow = await MedicoModel.findOne().exec();
+const pacienteForTomorrow = await PacienteModel.findOne({ dni: '35123456' }).exec() || await PacienteModel.findOne().exec();
+if (medicoForTomorrow && pacienteForTomorrow) {
+  const mañana = new Date();
+  mañana.setDate(mañana.getDate() + 1);
+  mañana.setHours(9, 0, 0, 0);
+  const turnoCreado = await upsert(TurnoModel, { medico: medicoForTomorrow._id, paciente: pacienteForTomorrow._id, fechaHora: mañana }, {
+    medico: medicoForTomorrow._id,
+    paciente: pacienteForTomorrow._id,
+    fechaHora: mañana,
+    especialidad: medicoForTomorrow.especialidades?.[0] ?? cardio._id,
+    estado: 'RESERVADO',
+    costo: 1000,
+    sede: medicoForTomorrow.sedes?.[0] ?? sedeCentro._id,
+    historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: '', usuario: userAdmin._id } ]
+  });
+}
 
 console.log('Seed unificado completado.');
 await disconnectMongo();

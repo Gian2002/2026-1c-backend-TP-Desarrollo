@@ -8,7 +8,6 @@ import obraSocialPaths from "./obraSocialPaths.js";
 import planPaths from "./planPaths.js";
 import turnoPaths from "./turnoPaths.js";
 import usuarioPaths from "./usuarioPaths.js";
-import notificacionesPaths from "./notificacionesPaths.js";
 
 export default {
   openapi: "3.0.0",
@@ -51,6 +50,5 @@ export default {
     ...obraSocialPaths,
     ...planPaths,
     ...turnoPaths,
-    ...notificacionesPaths
   }
 };

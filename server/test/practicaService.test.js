@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import PracticaService from '../service/practicaService.js';
 import PracticaRepository from '../repositories/practicaRepository.js';
 import { PracticaModel } from '../domain/schemas/PracticaSchema.js';
@@ -8,6 +9,59 @@ import {
     ErrorPracticaNoEncontradaCodigo,
     ErrorPracticaInvalida
 } from '../errors/practicaErrors.js';
+
+describe('PracticaService (unitario)', () => {
+    let practicaRepository;
+    let service;
+
+    beforeEach(() => {
+        practicaRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorCodigo: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+
+        service = new PracticaService({ practicaRepository });
+    });
+
+    test('crea práctica con repositorio mockeado', async () => {
+        const payload = {
+            codigo: 'TEST-1',
+            nombre: 'Práctica Unit',
+            duracionTurnoEnMins: 30,
+            costo: 15000
+        };
+
+        practicaRepository.obtenerTodos.mockResolvedValue([]);
+        practicaRepository.crear.mockResolvedValue({ id: 'pra-1', ...payload });
+
+        const resultado = await service.crearPractica(payload);
+
+        expect(practicaRepository.crear).toHaveBeenCalledWith(payload);
+        expect(resultado).toMatchObject(payload);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(service.crearPractica({})).rejects.toThrow(ErrorPracticaCamposFaltantes);
+    });
+
+    test('rechaza creación si ya existe práctica', async () => {
+        const payload = {
+            codigo: 'TEST-2',
+            nombre: 'Extracción para análisis de sangre',
+            duracionTurnoEnMins: 30,
+            costo: 15000
+        };
+
+        practicaRepository.obtenerTodos.mockResolvedValue([{ nombre: 'Extracción para análisis de sangre' }]);
+
+        await expect(service.crearPractica(payload)).rejects.toThrow(ErrorPracticaYaExiste);
+        expect(practicaRepository.crear).not.toHaveBeenCalled();
+    });
+});
 
 describe('PracticaService (integración con DB)', () => {
     let practicaService;

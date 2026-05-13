@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import PlanService from '../service/planService.js';
 import PlanRepository from '../repositories/planRepository.js';
 import PracticaRepository from '../repositories/practicaRepository.js';
@@ -9,6 +10,61 @@ import {
     ErrorPlanYaExiste,
     ErrorPlanNoEncontrado
 } from '../errors/planErrors.js';
+
+describe('PlanService (unitario)', () => {
+    let planRepository;
+    let practicaRepository;
+    let especialidadRepository;
+    let service;
+
+    beforeEach(() => {
+        planRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorNombre: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn(),
+            obtenerCoberturasPractica: jest.fn(),
+            agregarCoberturaPractica: jest.fn(),
+            actualizarCoberturaPractica: jest.fn(),
+            eliminarCoberturaPractica: jest.fn(),
+            obtenerCoberturasEspecialidad: jest.fn(),
+            agregarCoberturaEspecialidad: jest.fn(),
+            actualizarCoberturaEspecialidad: jest.fn(),
+            eliminarCoberturaEspecialidad: jest.fn()
+        };
+        practicaRepository = { buscarPorId: jest.fn() };
+        especialidadRepository = { buscarPorId: jest.fn() };
+        service = new PlanService({
+            planRepository,
+            practicaRepository,
+            especialidadRepository
+        });
+    });
+
+    test('crea plan con repositorio mockeado', async () => {
+        const payload = { nombre: 'Plan Unit' };
+        planRepository.buscarPorNombre.mockResolvedValue(null);
+        planRepository.crear.mockResolvedValue({ id: 'plan-1', ...payload });
+
+        const resultado = await service.crearPlan(payload);
+
+        expect(planRepository.crear).toHaveBeenCalledWith(payload);
+        expect(resultado).toMatchObject(payload);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(service.crearPlan({})).rejects.toThrow();
+    });
+
+    test('rechaza creación si el plan ya existe', async () => {
+        planRepository.buscarPorNombre.mockResolvedValue({ id: 'plan-existente', nombre: 'Plan Unit' });
+
+        await expect(service.crearPlan({ nombre: 'Plan Unit' })).rejects.toThrow(ErrorPlanYaExiste);
+        expect(planRepository.crear).not.toHaveBeenCalled();
+    });
+});
 
 describe('PlanService (integración con DB)', () => {
     let planService;

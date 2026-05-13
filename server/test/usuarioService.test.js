@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import UsuarioService from '../service/usuarioService.js';
 import UsuarioRepository from '../repositories/usuarioRepository.js';
 import { UsuarioModel } from '../domain/schemas/UsuarioSchema.js';
@@ -7,6 +8,52 @@ import {
     ErrorUsuarioNoEncontrado,
     ErrorPasswordInvalida
 } from '../errors/usuarioErrors.js';
+
+describe('UsuarioService (unitario)', () => {
+    let usuarioRepo;
+    let usuarioService;
+
+    beforeEach(() => {
+        usuarioRepo = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorNombreUsuario: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+
+        usuarioService = new UsuarioService({ usuarioRepository: usuarioRepo });
+    });
+
+    test('crea usuario con repositorio mockeado', async () => {
+        const payload = {
+            nombreUsuario: 'unitario1',
+            password: 'Abc12345'
+        };
+
+        usuarioRepo.buscarPorNombreUsuario.mockResolvedValue(null);
+        usuarioRepo.crear.mockResolvedValue({ id: '1', ...payload });
+
+        const creado = await usuarioService.crearUsuario(payload);
+
+        expect(usuarioRepo.buscarPorNombreUsuario).toHaveBeenCalledWith(payload.nombreUsuario);
+        expect(usuarioRepo.crear).toHaveBeenCalledWith(payload);
+        expect(creado).toMatchObject(payload);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(usuarioService.crearUsuario({})).rejects.toThrow(ErrorUsuarioCamposFaltantes);
+        await expect(usuarioService.crearUsuario({ nombreUsuario: 'soloNombre' })).rejects.toThrow(ErrorUsuarioCamposFaltantes);
+    });
+
+    test('rechaza creación si nombre de usuario ya existe', async () => {
+        usuarioRepo.buscarPorNombreUsuario.mockResolvedValue({ id: 'existente', nombreUsuario: 'unitario1' });
+
+        await expect(usuarioService.crearUsuario({ nombreUsuario: 'unitario1', password: 'Abc12345' })).rejects.toThrow(ErrorUsuarioYaExiste);
+        expect(usuarioRepo.crear).not.toHaveBeenCalled();
+    });
+});
 
 describe('UsuarioService (integración con DB)', () => {
     let usuarioService;

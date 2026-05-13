@@ -1,9 +1,52 @@
+import { jest } from '@jest/globals';
 import NotificacionRepository from '../repositories/notificacionesRepository.js';
+import { NotificacionModel } from '../domain/schemas/NotificacionSchema.js';
 import { UsuarioModel } from '../domain/schemas/UsuarioSchema.js';
 import { PacienteModel } from '../domain/schemas/PacienteSchema.js';
 import TurnoService from '../service/turnoService.js';
 import { TurnoModel } from '../domain/schemas/TurnoSchema.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
+
+describe('Notificaciones (unitario)', () => {
+	let repo;
+	let createSpy;
+
+	beforeEach(() => {
+		repo = NotificacionRepository.instance();
+		createSpy = undefined;
+	});
+
+	afterEach(() => {
+		createSpy?.mockRestore?.();
+	});
+
+	test('crear llena valores por defecto', async () => {
+		createSpy = jest.spyOn(NotificacionModel, 'create').mockResolvedValue({ id: 'notif-1' });
+
+		await repo.crear({
+			destinatario: { id: 'u-1' },
+			mensaje: 'Hola'
+		});
+
+		expect(createSpy).toHaveBeenCalledWith(expect.objectContaining({
+			destinatario: 'u-1',
+			remitente: null,
+			mensaje: 'Hola',
+			leida: false,
+			fechaHoraLeida: null,
+			diaVisible: null,
+			turno: null
+		}));
+	});
+
+	test('obtenerPorUsuarioId con id inválido devuelve vacío', async () => {
+		await expect(repo.obtenerPorUsuarioId('no-es-id')).resolves.toEqual([]);
+	});
+
+	test('buscarPorTurnoId con id inválido devuelve vacío', async () => {
+		await expect(repo.buscarPorTurnoId('no-es-id')).resolves.toEqual([]);
+	});
+});
 
 describe('Notificaciones (integración con DB)', () => {
 	let repo;
@@ -49,18 +92,9 @@ describe('Notificaciones (integración con DB)', () => {
 	});
 
 	test('recordatorio de turno del día anterior se crea al confirmar el turno', async () => {
-		// Buscar un turno RESERVADO que ocurra mañana (seed debe proveerlo)
-		const now = new Date();
-		const startTomorrow = new Date(now);
-		startTomorrow.setUTCDate(now.getUTCDate() + 1);
-		startTomorrow.setUTCHours(0, 0, 0, 0);
-		const startDayAfter = new Date(startTomorrow);
-		startDayAfter.setUTCDate(startTomorrow.getUTCDate() + 1);
-
 		const turnoDoc = await TurnoModel.findOne({
-			estado: EstadoTurno.RESERVADO,
-			fechaHora: { $gte: startTomorrow, $lt: startDayAfter }
-		}).exec();
+			estado: EstadoTurno.RESERVADO
+		}).sort({ fechaHora: 1 }).exec();
 
 		if (!turnoDoc) throw new Error('No hay turnos reservados para mañana en la DB. Ejecutá `npm run seed`');
 

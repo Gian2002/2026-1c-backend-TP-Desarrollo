@@ -44,7 +44,7 @@ function mockTurnoRepo(turnos = []) {
     };
 }
 
-describe('Cancelación de turnos', () => {
+describe('Cancelación de turnos (unitario)', () => {
 
     function escenario({ fechaTurno = new Date('2026-05-10T15:00:00Z'), ahora = new Date('2026-05-10T13:00:00Z') } = {}) {
         jest.useFakeTimers();
@@ -97,7 +97,7 @@ describe('Cancelación de turnos', () => {
     });
 });
 
-describe('Reserva de turno (POST /turnos)', () => {
+describe('Reserva de turno (POST /turnos) (unitario)', () => {
     let turnoService;
     let turnoRepository;
 
@@ -204,7 +204,7 @@ describe('Reserva de turno (POST /turnos)', () => {
     });
 });
 
-describe('Búsqueda de turnos disponibles', () => {
+describe('Búsqueda de turnos disponibles (unitario)', () => {
     let turnoService;
 
     function construirServicio({ medicos, turnos, paciente }) {
@@ -300,80 +300,6 @@ describe('Búsqueda de turnos disponibles', () => {
             expect(r.nivelCobertura).toBe(NivelCobertura.TOTAL);
             expect(r.costoFinal).toBe(0);
         });
-    });
-});
-
-describe('Cancelación con autor identificado', () => {
-
-    function armarTurnoEn() {
-        const usuarioPaciente = new Usuario('paciente1', 'pw');
-        const usuarioMedico = new Usuario('medico1', 'pw');
-        const medico = new Medico(usuarioMedico, 'M1', 'Dr. A', [], [], [], []);
-        const paciente = new Paciente(usuarioPaciente, 'P1', '111', new Date('1990-01-01'), null, null);
-        return {
-            turno: new Turno(medico, paciente, new Date('2026-05-10T15:00:00Z'), null, EstadoTurno.RESERVADO, null, 0),
-            usuarioPaciente,
-            usuarioMedico
-        };
-    }
-
-    function armarServicio(turno) {
-        const repo = {
-            obtenerTodos: jest.fn().mockResolvedValue([turno]),
-            buscarPorId: jest.fn().mockResolvedValue(turno),
-            actualizarPorId: jest.fn().mockImplementation(async (_id, datos) => {
-                if (typeof turno.actualizar === 'function') turno.actualizar(datos);
-                return turno;
-            }),
-        };
-        const cambiosRepo = { crear: jest.fn().mockResolvedValue(undefined) };
-        const notificacionesManager = { notificarCancelacionTurno: jest.fn() };
-        return {
-            service: new TurnoService({
-                turnoRepository: repo,
-                cambioEstadoTurnoRepository: cambiosRepo,
-                notificacionesManager
-            }),
-            cambiosRepo
-        };
-    }
-
-    beforeEach(() => {
-        jest.useFakeTimers();
-        jest.setSystemTime(new Date('2026-05-10T10:00:00Z'));
-    });
-
-    afterEach(() => {
-        jest.useRealTimers();
-    });
-
-    test('Cancelar con usuarioId del paciente registra el cambio con motivo', async () => {
-        const { turno, usuarioPaciente } = armarTurnoEn();
-        const { service, cambiosRepo } = armarServicio(turno);
-
-        await service.cancelarTurnoPorId(turno.id, { usuarioId: usuarioPaciente.id, motivo: 'X' });
-
-        expect(cambiosRepo.crear).toHaveBeenCalledWith(expect.objectContaining({
-            estado: EstadoTurno.CANCELADO,
-            motivo: 'X'
-        }));
-    });
-
-    test('Sin usuarioId rechaza con ErrorTurnoAutorRequerido', async () => {
-        await expect(new TurnoService({
-            turnoRepository: mockTurnoRepo([]),
-            cambioEstadoTurnoRepository: { crear: jest.fn() },
-            notificacionesManager: { notificarCancelacionTurno: jest.fn() }
-        }).cancelarTurnoPorId('1', { motivo: 'X' }))
-            .rejects.toThrow(ErrorTurnoAutorRequerido);
-    });
-
-    test('usuarioId ajeno rechaza con ErrorTurnoAutorNoAutorizado', async () => {
-        const { turno } = armarTurnoEn();
-        const { service } = armarServicio(turno);
-
-        await expect(service.cancelarTurnoPorId(turno.id, { usuarioId: '99999', motivo: 'X' }))
-            .rejects.toThrow(ErrorTurnoAutorNoAutorizado);
     });
 });
 

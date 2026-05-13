@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import SedeService from '../service/sedeService.js';
 import SedeRepository from '../repositories/sedeRepository.js';
 import { SedeModel } from '../domain/schemas/SedeSchema.js';
@@ -6,6 +7,47 @@ import {
     ErrorSedeYaExiste,
     ErrorSedeNoEncontrada
 } from '../errors/sedeErrors.js';
+
+describe('SedeService (unitario)', () => {
+    let sedeRepository;
+    let service;
+
+    beforeEach(() => {
+        sedeRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorNombre: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+
+        service = new SedeService({ sedeRepository });
+    });
+
+    test('crea sede con repositorio mockeado', async () => {
+        const payload = { nombre: 'Sede Unit', direccion: 'Calle 123' };
+        sedeRepository.buscarPorNombre.mockResolvedValue(null);
+        sedeRepository.crear.mockResolvedValue({ id: 'sede-1', ...payload });
+
+        const resultado = await service.crearSede(payload);
+
+        expect(sedeRepository.crear).toHaveBeenCalledWith(payload);
+        expect(resultado).toMatchObject(payload);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(service.crearSede({})).rejects.toThrow(ErrorSedeCamposFaltantes);
+    });
+
+    test('rechaza creación si la sede ya existe', async () => {
+        const payload = { nombre: 'Sede Centro', direccion: 'Otra dirección' };
+        sedeRepository.buscarPorNombre.mockResolvedValue({ id: 'sede-existente', nombre: 'Sede Centro' });
+
+        await expect(service.crearSede(payload)).rejects.toThrow(ErrorSedeYaExiste);
+        expect(sedeRepository.crear).not.toHaveBeenCalled();
+    });
+});
 
 describe('SedeService (integración con DB)', () => {
     let sedeService;

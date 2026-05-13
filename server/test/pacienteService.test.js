@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import PacienteService from '../service/pacienteService.js';
 import TurnoService from '../service/turnoService.js';
 import PacienteRepository from '../repositories/pacienteRepository.js';
@@ -17,6 +18,67 @@ import {
 } from '../errors/turnoErrors.js';
 
 const generarDniValido = () => String(10000000 + Math.floor(Math.random() * 90000000));
+
+describe('PacienteService (unitario)', () => {
+    let pacienteRepository;
+    let obraSocialRepository;
+    let planRepository;
+    let service;
+
+    beforeEach(() => {
+        pacienteRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorDni: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+        obraSocialRepository = { buscarPorId: jest.fn() };
+        planRepository = { buscarPorId: jest.fn() };
+
+        service = new PacienteService({
+            pacienteRepository,
+            obraSocialRepository,
+            planRepository
+        });
+    });
+
+    test('crea paciente con repositorios mockeados', async () => {
+        const payload = {
+            nombre: 'Paciente Unit',
+            dni: '40111222',
+            fechaNacimiento: '1990-01-01T00:00:00.000Z',
+            obraSocialId: 'os-1',
+            planId: 'plan-1'
+        };
+
+        pacienteRepository.buscarPorDni.mockResolvedValue(null);
+        obraSocialRepository.buscarPorId.mockResolvedValue({ id: 'os-1', nombre: 'OS Unit' });
+        planRepository.buscarPorId.mockResolvedValue({ id: 'plan-1', nombre: 'Plan Unit' });
+        pacienteRepository.crear.mockResolvedValue({ id: 'pac-1', ...payload });
+
+        const resultado = await service.crearPaciente(payload);
+
+        expect(pacienteRepository.crear).toHaveBeenCalled();
+        expect(resultado).toBeDefined();
+        expect(resultado.nombre).toBe(payload.nombre);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(service.crearPaciente({})).rejects.toThrow(ErrorPacienteCamposFaltantes);
+    });
+
+    test('rechaza creación si el DNI ya existe', async () => {
+        pacienteRepository.buscarPorDni.mockResolvedValue({ id: 'pac-existente', dni: '40111222' });
+
+        await expect(service.crearPaciente({
+            nombre: 'Paciente Unit',
+            dni: '40111222',
+            fechaNacimiento: '1990-01-01T00:00:00.000Z'
+        })).rejects.toThrow(ErrorPacienteYaExiste);
+    });
+});
 
 describe('PacienteService (integración con DB)', () => {
     let pacienteService;

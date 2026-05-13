@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import ObraSocialService from '../service/obraSocialService.js';
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
 import PlanRepository from '../repositories/planRepository.js';
@@ -6,6 +7,55 @@ import {
     ErrorObraSocialYaExiste,
     ErrorObraSocialNoEncontrado
 } from '../errors/obraSocialErrors.js';
+
+describe('ObraSocialService (unitario)', () => {
+    let obraSocialRepository;
+    let planRepository;
+    let service;
+
+    beforeEach(() => {
+        obraSocialRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            crear: jest.fn(),
+            eliminarPorId: jest.fn(),
+            actualizarPorId: jest.fn(),
+            agregarPlanAObraSocial: jest.fn(),
+            eliminarPlanDeObraSocial: jest.fn()
+        };
+        planRepository = {
+            buscarPorId: jest.fn()
+        };
+
+        service = new ObraSocialService({
+            obraSocialRepository,
+            planRepository
+        });
+    });
+
+    test('crea obra social con repositorios mockeados', async () => {
+        const payload = { nombre: 'OS Unit', planesIds: ['plan-1'] };
+        obraSocialRepository.buscarPorId.mockResolvedValue(null);
+        planRepository.buscarPorId.mockResolvedValue({ id: 'plan-1', nombre: 'Plan Unit' });
+        obraSocialRepository.crear.mockResolvedValue({ id: 'os-1', nombre: 'OS Unit', planes: [{ id: 'plan-1' }] });
+
+        const resultado = await service.crearObraSocial(payload);
+
+        expect(obraSocialRepository.crear).toHaveBeenCalled();
+        expect(resultado).toBeDefined();
+        expect(resultado.nombre).toBe(payload.nombre);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(service.crearObraSocial({})).rejects.toThrow(ErrorObraSocialCamposFaltantes);
+    });
+
+    test('rechaza agregar plan si no existe', async () => {
+        planRepository.buscarPorId.mockResolvedValue(null);
+
+        await expect(service.agregarPlanAObraSocial('os-1', 'plan-inexistente')).rejects.toThrow('Plan no encontrado');
+    });
+});
 
 describe('ObraSocialService (integración con DB)', () => {
     let obraSocialRepo;

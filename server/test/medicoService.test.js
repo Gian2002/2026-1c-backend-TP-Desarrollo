@@ -1,9 +1,69 @@
+import { jest } from '@jest/globals';
 import MedicoService from '../service/medicoService.js';
 import MedicoRepository from '../repositories/medicoRepository.js';
 import EspecialidadService from '../service/especialidadService.js';
 import SedeService from '../service/sedeService.js';
 import PracticaService from '../service/practicaService.js';
 import { ErrorMedicoCamposFaltantes, ErrorMedicoYaExiste, ErrorMedicoNoEncontrado, ErrorMatriculaInvalida, ErrorNombreInvalido } from '../errors/medicoErrors.js';
+
+describe('MedicoService (unitario)', () => {
+    let medicoRepository;
+    let especialidadService;
+    let sedeService;
+    let practicaService;
+    let service;
+
+    beforeEach(() => {
+        medicoRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorMatricula: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+        especialidadService = { obtenerEspecialidadPorId: jest.fn() };
+        sedeService = { obtenerSedePorId: jest.fn() };
+        practicaService = { obtenerPracticaPorId: jest.fn() };
+
+        service = new MedicoService({
+            medicoRepository,
+            especialidadService,
+            sedeService,
+            practicaService
+        });
+    });
+
+    test('crea médico con dependencias mockeadas', async () => {
+        const payload = {
+            matricula: '99999',
+            nombre: 'Dr Unit',
+            especialidades: ['esp-1'],
+            practicas: ['pra-1'],
+            sedes: ['sede-1']
+        };
+
+        medicoRepository.buscarPorMatricula.mockResolvedValue(null);
+        especialidadService.obtenerEspecialidadPorId.mockResolvedValue({ id: 'esp-1', nombre: 'Clínica' });
+        practicaService.obtenerPracticaPorId.mockResolvedValue({ id: 'pra-1', nombre: 'Control' });
+        sedeService.obtenerSedePorId.mockResolvedValue({ id: 'sede-1', nombre: 'Central' });
+        medicoRepository.crear.mockResolvedValue({ id: 'med-1', ...payload });
+
+        const resultado = await service.crearMedico(payload);
+
+        expect(medicoRepository.crear).toHaveBeenCalled();
+        expect(resultado).toBeDefined();
+        expect(resultado.nombre).toBe(payload.nombre);
+    });
+
+    test('validarNombre rechaza nombres inválidos', async () => {
+        expect(() => service.validarNombre('Dr. 123')).toThrow(ErrorNombreInvalido);
+    });
+
+    test('validarMatricula rechaza matrículas inválidas', async () => {
+        expect(() => service.validarMatricula('AB12')).toThrow(ErrorMatriculaInvalida);
+    });
+});
 
 describe('MedicoService (integración con datos de seed)', () => {
     let repo;

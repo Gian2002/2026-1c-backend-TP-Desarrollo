@@ -1,6 +1,48 @@
+import { jest } from '@jest/globals';
 import EspecialidadService from '../service/especialidadService.js';
 import EspecialidadRepository from '../repositories/especialidadRepository.js';
 import { ErrorEspecialidadCamposFaltantes, ErrorEspecialidadYaExiste, ErrorEspecialidadNoEncontrada } from '../errors/especialidadErrors.js';
+
+describe('EspecialidadService (unitario)', () => {
+    let especialidadRepository;
+    let service;
+
+    beforeEach(() => {
+        especialidadRepository = {
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn(),
+            buscarPorNombre: jest.fn(),
+            crear: jest.fn(),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+
+        service = new EspecialidadService({ especialidadRepository });
+    });
+
+    test('crea especialidad con repositorio mockeado', async () => {
+        const payload = { nombre: 'Oftalmologia', duracionTurnoEnMins: 30, costoConsulta: 18000 };
+        especialidadRepository.obtenerTodos.mockResolvedValue([]);
+        especialidadRepository.crear.mockResolvedValue({ id: 'esp-1', ...payload });
+
+        const resultado = await service.crearEspecialidad(payload);
+
+        expect(especialidadRepository.crear).toHaveBeenCalledWith(payload);
+        expect(resultado).toMatchObject(payload);
+    });
+
+    test('rechaza creación si faltan campos', async () => {
+        await expect(service.crearEspecialidad({})).rejects.toThrow(ErrorEspecialidadCamposFaltantes);
+    });
+
+    test('rechaza creación si ya existe especialidad', async () => {
+        const payload = { nombre: 'Cardiología', duracionTurnoEnMins: 30, costoConsulta: 15000 };
+        especialidadRepository.obtenerTodos.mockResolvedValue([{ nombre: 'Cardiologia' }]);
+
+        await expect(service.crearEspecialidad(payload)).rejects.toThrow(ErrorEspecialidadYaExiste);
+        expect(especialidadRepository.crear).not.toHaveBeenCalled();
+    });
+});
 
 describe('EspecialidadService (integración con datos de seed)', () => {
     let repo;

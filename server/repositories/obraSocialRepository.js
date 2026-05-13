@@ -1,136 +1,63 @@
-import ObraSocial from '../domain/models/ObraSocial.js';
-import PlanRepository from './planRepository.js';
+import mongoose from 'mongoose';
+import { ObraSocialModel } from '../domain/schemas/ObraSocialSchema.js';
 
-class obraSocialRepository {
-    constructor() {
-        const planes = PlanRepository.instance().planes;
-        const [basico, premium] = planes;
+class ObraSocialRepository {
 
-        this.obraSociales = [
-            new ObraSocial("OSDE", [basico, premium]),
-            new ObraSocial("Luis Pasteur", [basico]),
-            new ObraSocial("Galeno", [premium])
-        ];
-    }
+  obtenerTodos() {
+    return ObraSocialModel.find().populate('planes').exec();
+  }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.obraSociales);
-            });
-        });
-    }
-
-    crear(obraSocial) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                const nuevaObraSocial = new ObraSocial(
-                    obraSocial.nombre,
-                    obraSocial.planes || []
-                );
-
-                this.obraSociales.push(nuevaObraSocial);
-                resolve(nuevaObraSocial);
-            });
-        });
-    }
-
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.obraSociales.find(p => String(p.id) === String(id)) ?? null);
-            });
-        });
-    }
-
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                this.buscarPorId(id).then(obraSocial => {
-
-                    if (!obraSocial || !datos) {
-                        return resolve(null);
-                    }
-
-                    if (datos.nombre) obraSocial.nombre = datos.nombre;
-                    if (datos.planes) obraSocial.planes = datos.planes;
-
-                    resolve(obraSocial);
-                });
-
-            });
-        });
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                const eliminado = this.obraSociales.find(
-                    p => String(p.id) === String(id)
-                );
-
-                this.obraSociales = this.obraSociales.filter(
-                    p => String(p.id) !== String(id)
-                );
-
-                resolve(eliminado);
-            });
-        });
-    }
-    static _instance;
-
-    agregarPlanAObraSocial(id, plan) {
-    return new Promise((resolve) => {
-        asincronico(() => {
-
-            const obraSocial = this.obraSociales.find(
-                os => String(os.id) === String(id)
-            );
-
-            if (!obraSocial) {
-                return resolve(null);
-            }
-
-            obraSocial.agregarPlan(plan);
-
-            resolve(obraSocial);
-        });
+  crear(obraSocial) {
+    return ObraSocialModel.create({
+      nombre: obraSocial.nombre,
+      planes: (obraSocial.planes ?? []).map(p => p?.id ?? p),
     });
-    }
+  }
 
-    eliminarPlanDeObraSocial(id, planId) {
-    return new Promise((resolve) => {
-        asincronico(() => {
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return ObraSocialModel.findById(id).populate('planes').exec();
+  }
 
-            const obraSocial = this.obraSociales.find(
-                os => String(os.id) === String(id)
-            );
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.planes !== undefined) update.planes = datos.planes.map(p => p?.id ?? p);
+    return ObraSocialModel.findByIdAndUpdate(id, update, { new: true })
+      .populate('planes')
+      .exec();
+  }
 
-            if (!obraSocial) {
-                return resolve(null);
-            }
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return ObraSocialModel.findByIdAndDelete(id).exec();
+  }
 
-            obraSocial.eliminarPlan(planId);
+  agregarPlanAObraSocial(id, plan) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return ObraSocialModel.findByIdAndUpdate(
+      id,
+      { $addToSet: { planes: plan?.id ?? plan } },
+      { new: true }
+    ).populate('planes').exec();
+  }
 
-            resolve(obraSocial);
-        });
-    });
-    }
+  eliminarPlanDeObraSocial(id, planId) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return ObraSocialModel.findByIdAndUpdate(
+      id,
+      { $pull: { planes: planId } },
+      { new: true }
+    ).populate('planes').exec();
+  }
 
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
+  static _instance;
+
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
-
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
-}
-
-export default obraSocialRepository;
+export default ObraSocialRepository;

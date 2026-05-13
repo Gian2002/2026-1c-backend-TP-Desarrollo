@@ -64,24 +64,29 @@ class NotificacionesManager {
     actualizarRecordatorioTurno(turno) {
         try {
             const turnoId = turno?.id ?? turno;
-            const recordatorios = this.repository.buscarPorTurnoId(turnoId) || [];
-
             const medicoUsuarioId = this._idUsuarioDe(turno.medico);
 
-            recordatorios.forEach(r => {
-                const destinatarioId = r.toJSON().destinatario;
-                const esMedico = String(destinatarioId) === String(medicoUsuarioId);
-                const nuevoRecordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioId, esMedico);
-                const nuevoJSON = nuevoRecordatorio.toJSON();
+            return Promise.resolve(this.repository.buscarPorTurnoId(turnoId))
+                .then(recordatorios => recordatorios ?? [])
+                .then(recordatorios => Promise.all(recordatorios.map(r => {
+                    const destinatarioId = r.destinatario?._id ?? r.destinatario?.id ?? r.destinatario;
+                    const esMedico = String(destinatarioId) === String(medicoUsuarioId);
+                    const nuevoRecordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioId, esMedico);
+                    const nuevoJSON = nuevoRecordatorio.toJSON();
 
-                r.actualizar({
-                    mensaje: nuevoJSON.mensaje,
-                    diaVisible: nuevoJSON.diaVisible,
-                    turnoId: nuevoJSON.turnoId
+                    const idActualizable = r._id ?? r.id;
+                    return this.repository.crear({
+                        destinatario: destinatarioId,
+                        remitente: r.remitente?._id ?? r.remitente?.id ?? r.remitente ?? null,
+                        mensaje: nuevoJSON.mensaje,
+                        diaVisible: nuevoJSON.diaVisible,
+                        turno: nuevoJSON.turnoId ?? turnoId,
+                    }).then(() => idActualizable ? this.repository.eliminarPorId(idActualizable) : null);
+                })))
+                .catch(err => {
+                    console.error('Error actualizando recordatorio:', err);
+                    return null;
                 });
-            });
-
-            return Promise.resolve(recordatorios);
         } catch (error) {
             console.error('Error actualizando recordatorio:', error);
             return Promise.resolve(null);
@@ -94,9 +99,11 @@ class NotificacionesManager {
      */
     eliminarRecordatoriosPorTurno(turnoId) {
         try {
-            const encontrados = this.repository.buscarPorTurnoId(turnoId) || [];
-            encontrados.forEach(n => this.repository.eliminarPorId(n.id));
-            return Promise.resolve(encontrados);
+            return Promise.resolve(this.repository.eliminarPorTurnoId(turnoId))
+                .catch(err => {
+                    console.error('Error eliminando recordatorios por turno:', err);
+                    return null;
+                });
         } catch (error) {
             console.error('Error eliminando recordatorios por turno:', error);
             return Promise.resolve(null);
@@ -115,7 +122,6 @@ class NotificacionesManager {
         try {
             const notificacion = this.factory.crearNotificacionCancelacionTurno(turno, usuarioIdCancelador);
 
-            // Eliminar recordatorios asociados al turno cancelado
             try {
                 const turnoId = turno?.id ?? turno;
                 this.eliminarRecordatoriosPorTurno(turnoId);
@@ -138,21 +144,36 @@ class NotificacionesManager {
         if (typeof entidad === 'object') {
             const usuario = entidad.usuario;
             if (usuario !== undefined && usuario !== null) {
-                return typeof usuario === 'object' ? (usuario.id ?? usuario) : usuario;
+                if (typeof usuario === 'object') {
+                    return usuario._id ?? usuario.id ?? usuario;
+                }
+                return usuario;
             }
-            return entidad.id ?? entidad;
+            return entidad._id ?? entidad.id ?? entidad;
         }
         return entidad;
     }
 
     /**
      * @private
+     * Persiste un objeto Notificacion (instancia del modelo del dominio) usando el repo Mongoose.
      */
     persistirNotificacion(notificacion) {
-        if (this.repository.notificaciones) {
-            this.repository.notificaciones.push(notificacion);
-        }
-        return Promise.resolve(notificacion);
+        if (!notificacion) return Promise.resolve(null);
+        const json = typeof notificacion.toJSON === 'function' ? notificacion.toJSON() : notificacion;
+        return this.repository.crear({
+            destinatario: json.destinatario,
+            remitente: json.remitente,
+            mensaje: json.mensaje,
+            fechaHoraCreacion: json.fechaHoraCreacion,
+            fechaHoraLeida: json.fechaHoraLeida,
+            leida: json.leida,
+            diaVisible: json.diaVisible,
+            turnoId: json.turnoId ?? json.turno,
+        }).catch(err => {
+            console.error('Error persistiendo notificación:', err);
+            return null;
+        });
     }
 
     static instance() {

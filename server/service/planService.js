@@ -128,7 +128,7 @@ class PlanService {
                     throw new ErrorPlanNoEncontrado(planId);
                 }
 
-                const existe = coberturas.some(item => String(item?.idPractica ?? item?.practica?.id) === String(practicaId));
+                const existe = coberturas.some(item => String(item?.practica?._id ?? item?.practica?.id ?? item?.practica) === String(practicaId));
 
                 if (existe) {
                     throw new PlanError(
@@ -227,7 +227,7 @@ class PlanService {
                     throw new PlanError(404, `Cobertura especialidad con id ${planId} no encontrada.`);
                 }
 
-                const existe = coberturas.some(item => String(item?.idEspecialidad ?? item?.especialidad?.id) === String(especialidadId));
+                const existe = coberturas.some(item => String(item?.especialidad?._id ?? item?.especialidad?.id ?? item?.especialidad) === String(especialidadId));
 
                 if (existe) {
                     throw new PlanError(

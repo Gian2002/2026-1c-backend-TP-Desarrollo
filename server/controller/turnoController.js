@@ -28,7 +28,6 @@ class TurnoController {
     }
 
     actualizarTurnoPorId(req, res) {
-        // console.log('Datos recibidos para actualización:', req.body);
         return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
             .then(turno => {
                 res.status(200).json({

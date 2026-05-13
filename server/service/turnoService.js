@@ -7,7 +7,6 @@ import EspecialidadService from './especialidadService.js';
 import NotificacionesManager from '../domain/factories/NotificacionesManager.js';
 import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import Agenda from '../domain/models/Agenda.js';
-import CambioEstadoTurno from '../domain/models/CambioEstadoTurno.js';
 import { EstadoTurno, NivelCobertura } from '../domain/enums/Enums.js';
 
 import {
@@ -24,7 +23,8 @@ import {
     ErrorReservaServiciosAmbiguos,
     ErrorReservaSlotNoDisponible,
     ErrorTurnoAutorRequerido,
-    ErrorTurnoAutorNoAutorizado
+    ErrorTurnoAutorNoAutorizado,
+    ErrorTurnoEstadoInvalido
 } from '../errors/turnoErrors.js';
 
 class TurnoService {
@@ -226,14 +226,14 @@ class TurnoService {
     }
 
     _resolverAutor(turno, usuarioId) {
-        const idPacienteUsuario = turno.paciente?.usuario?.id;
-        const idMedicoUsuario = turno.medico?.usuario?.id;
+        const idPacienteUsuario = turno.paciente?.usuario?._id ?? turno.paciente?.usuario?.id;
+        const idMedicoUsuario = turno.medico?.usuario?._id ?? turno.medico?.usuario?.id;
         const idStr = String(usuarioId);
 
-        if (idPacienteUsuario !== undefined && String(idPacienteUsuario) === idStr) {
+        if (idPacienteUsuario !== undefined && idPacienteUsuario !== null && String(idPacienteUsuario) === idStr) {
             return { usuario: turno.paciente.usuario, esMedico: false, esPaciente: true };
         }
-        if (idMedicoUsuario !== undefined && String(idMedicoUsuario) === idStr) {
+        if (idMedicoUsuario !== undefined && idMedicoUsuario !== null && String(idMedicoUsuario) === idStr) {
             return { usuario: turno.medico.usuario, esMedico: true, esPaciente: false };
         }
         throw new ErrorTurnoAutorNoAutorizado();
@@ -283,13 +283,12 @@ class TurnoService {
 
                     return this.turnoRepository.actualizarPorId(id, { fechaHora: slot.fechaHora })
                         .then(turnoActualizado => {
-                            const cambio = new CambioEstadoTurno(
-                                new Date(),
-                                turnoActualizado.estado,
-                                turnoActualizado,
-                                usuario,
-                                `Reprogramado: ${motivo}`
-                            );
+                            const cambio = {
+                                fechaHoraIngreso: new Date(),
+                                estado: turnoActualizado.estado,
+                                motivo: `Reprogramado: ${motivo}`,
+                                usuario: usuario?._id ?? usuario?.id ?? null,
+                            };
                             return this.cambioEstadoTurnoRepository.crear(cambio).then(() => {
                                 // Si el turno tenía recordatorios activos, los actualizamos a la nueva fecha
                                 this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
@@ -397,23 +396,35 @@ class TurnoService {
     }
 
     registrarCambioEstado(turno, nuevoEstado, usuario = null, motivo = '') {
+        if (!this._puedeCambiarA(turno.estado, nuevoEstado)) {
+            throw new ErrorTurnoEstadoInvalido(turno.estado, nuevoEstado);
+        }
 
-        const cambioEstado = turno.actualizarEstado(
-            nuevoEstado,
-            usuario,
-            motivo
-        );
+        const cambioEstado = {
+            fechaHoraIngreso: new Date(),
+            estado: nuevoEstado,
+            motivo: motivo ?? '',
+            usuario: usuario?._id ?? usuario?.id ?? usuario ?? null,
+        };
+
+        const nuevoHistorial = [...(turno.historialEstados ?? []), cambioEstado];
 
         return Promise.all([
             this.turnoRepository.actualizarPorId(
-                turno.id,
-                {
-                    estado: turno.estado,
-                    historialEstados: turno.historialEstados
-                }
+                turno._id ?? turno.id,
+                { estado: nuevoEstado, historialEstados: nuevoHistorial }
             ),
             this.cambioEstadoTurnoRepository.crear(cambioEstado)
-        ]).then(() => turno);
+        ]).then(([turnoActualizado]) => turnoActualizado ?? turno);
+    }
+
+    _puedeCambiarA(estadoActual, nuevoEstado) {
+        const transicionesValidas = {
+            [EstadoTurno.CONFIRMADO]: [EstadoTurno.CANCELADO, EstadoTurno.EN_CURSO, EstadoTurno.REALIZADO],
+            [EstadoTurno.EN_CURSO]: [EstadoTurno.REALIZADO, EstadoTurno.CANCELADO],
+            [EstadoTurno.RESERVADO]: [EstadoTurno.CANCELADO, EstadoTurno.CONFIRMADO],
+        };
+        return (transicionesValidas[estadoActual] ?? []).includes(nuevoEstado);
     }
 
     buscarTurnosDisponibles({
@@ -514,8 +525,22 @@ class TurnoService {
         if (!plan) {
             return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
         }
-        if (slot.especialidad) return plan.obtenerCobertura(slot.especialidad);
-        if (slot.practica) return plan.obtenerCoberturaP(slot.practica);
+        if (slot.especialidad) {
+            const cob = (plan.coberturasEspecialidad ?? []).find(
+                c => String(c.especialidad?._id ?? c.especialidad?.id ?? c.especialidad) ===
+                     String(slot.especialidad?._id ?? slot.especialidad?.id ?? slot.especialidad)
+            );
+            if (!cob) return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
+            return { nivel: cob.nivel, porcentajeCobertura: cob.porcentajeCobertura ?? 0 };
+        }
+        if (slot.practica) {
+            const cob = (plan.coberturasPractica ?? []).find(
+                c => String(c.practica?._id ?? c.practica?.id ?? c.practica) ===
+                     String(slot.practica?._id ?? slot.practica?.id ?? slot.practica)
+            );
+            if (!cob) return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
+            return { nivel: cob.nivel, porcentajeCobertura: cob.porcentajeCobertura ?? 0 };
+        }
         return { nivel: NivelCobertura.NO_CUBIERTA, porcentajeCobertura: 0 };
     }
 

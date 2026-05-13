@@ -10,6 +10,12 @@ class NotificacionesController {
         this.notificacionesService = service;
     }
 
+    obtenerNotificaciones(req, res) {
+        return this.notificacionesService
+            .obtenerNotificacionesPorUsuarioId(req.params.id)
+            .then(notificaciones => res.status(200).json(notificaciones));
+    }
+
     obtenerNotificacionesNuevas(req, res) {
         return this.notificacionesService
             .obtenerNotificacionesNuevasPorUsuarioId(req.params.id)

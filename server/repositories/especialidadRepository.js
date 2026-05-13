@@ -1,87 +1,51 @@
-import Especialidad from '../domain/models/Especialidad.js';
+import mongoose from 'mongoose';
+import { EspecialidadModel } from '../domain/schemas/EspecialidadSchema.js';
 
 class EspecialidadRepository {
-    constructor() {
-        this.especialidades = [
-            new Especialidad('Cardiologia', 20, 25000),
-            new Especialidad('Pediatria', 25, 20000),
-            new Especialidad('Dermatologia', 15, 22000)
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.especialidades);
-            });
-        });
-    }
+  obtenerTodos() {
+    return EspecialidadModel.find().exec();
+  }
 
-    crear(especialidad) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevaEspecialidad = new Especialidad(especialidad.nombre, especialidad.duracionTurnoEnMins, especialidad.costoConsulta);
-                this.especialidades.push(nuevaEspecialidad);
-                resolve(nuevaEspecialidad);
-            });
-        });
-    }
+  crear(especialidad) {
+    return EspecialidadModel.create({
+      nombre: especialidad.nombre,
+      duracionTurnoEnMins: especialidad.duracionTurnoEnMins,
+      costoConsulta: especialidad.costoConsulta,
+    });
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.especialidades.find(e => e.id === id) ?? null);
-            });
-        });
-    }
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return EspecialidadModel.findById(id).exec();
+  }
 
-    buscarPorNombre(nombre) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.especialidades.find(e => e.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
-                );
-            });
-        });
-    }
+  buscarPorNombre(nombre) {
+    return EspecialidadModel.findOne({
+      nombre: new RegExp(`^${nombre}$`, 'i')
+    }).exec();
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.buscarPorId(id).then(especialidad => {
-                    if (!especialidad || !datos) {
-                        return resolve(null);
-                    }
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.duracionTurnoEnMins !== undefined) update.duracionTurnoEnMins = datos.duracionTurnoEnMins;
+    if (datos.costoConsulta !== undefined) update.costoConsulta = datos.costoConsulta;
+    return EspecialidadModel.findByIdAndUpdate(id, update, { new: true }).exec();
+  }
 
-                    especialidad.actualizar(datos);
-                    resolve(especialidad);
-                });
-            });
-        });
-    }
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return EspecialidadModel.findByIdAndDelete(id).exec();
+  }
 
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const eliminado = this.especialidades.find(e => e.id === id);
-                this.especialidades = this.especialidades.filter(e => e.id !== id);
-                resolve(eliminado);
-            });
-        });
-    }
+  static _instance;
 
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
-
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default EspecialidadRepository;

@@ -193,7 +193,7 @@ class MedicoService {
     .then(([medico, especialidad]) => {
       this.validarExistencia(idMedico, medico);
 
-      const yaExiste = medico.especialidades.some(e => e.id === especialidad.id);
+      const yaExiste = medico.especialidades.some(e => String(e._id ?? e.id) === String(especialidad._id ?? especialidad.id));
       if (yaExiste) {
         throw new ErrorEspecialidadYaAsignada();
       }
@@ -207,7 +207,7 @@ class MedicoService {
       .then(medico => {
         this.validarExistencia(idMedico, medico);
 
-        const existe = medico.especialidades.some(e => e.id === idEspecialidad);
+        const existe = medico.especialidades.some(e => String(e._id ?? e.id) === String(idEspecialidad));
         if (!existe) {
           throw new ErrorEspecialidadNoAsignadaAlMedico();
         }
@@ -236,7 +236,7 @@ class MedicoService {
     .then(([medico, practica]) => {
       this.validarExistencia(idMedico, medico);
 
-      const yaExiste = medico.practicas.some(p => p.id === practica.id);
+      const yaExiste = medico.practicas.some(p => String(p._id ?? p.id) === String(practica._id ?? practica.id));
       if (yaExiste) {
         throw new ErrorPracticaYaAsignada();
       }
@@ -250,7 +250,7 @@ class MedicoService {
       .then(medico => {
         this.validarExistencia(idMedico, medico);
 
-        const existe = medico.practicas.some(p => p.id === idPractica);
+        const existe = medico.practicas.some(p => String(p._id ?? p.id) === String(idPractica));
         if (!existe) {
           throw new ErrorPracticaNoAsignadaAlMedico();
         }

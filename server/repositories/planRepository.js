@@ -1,297 +1,171 @@
-import Plan from '../domain/models/Plan.js';
-import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
-import CoberturaPractica from '../domain/models/CoberturaPractica.js';
-import EspecialidadRepository from './especialidadRepository.js';
-import PracticaRepository from './practicaRepository.js';
-import { NivelCobertura } from '../domain/enums/Enums.js';
+import mongoose from 'mongoose';
+import { PlanModel } from '../domain/schemas/PlanSchema.js';
 
 class PlanRepository {
 
-    constructor() {
+  obtenerTodos() {
+    return PlanModel.find()
+      .populate('coberturasEspecialidad.especialidad coberturasPractica.practica')
+      .exec();
+  }
 
-        const especialidades = EspecialidadRepository.instance().especialidades;
-        const practicas = PracticaRepository.instance().practicas;
+  crear(plan) {
+    return PlanModel.create({
+      nombre: plan.nombre,
+      coberturasEspecialidad: (plan.coberturasEspecialidad ?? []).map(c => ({
+        especialidad: c.especialidad?.id ?? c.especialidad,
+        nivel: c.nivel,
+        porcentajeCobertura: c.porcentajeCobertura ?? 0,
+      })),
+      coberturasPractica: (plan.coberturasPractica ?? []).map(c => ({
+        practica: c.practica?.id ?? c.practica,
+        nivel: c.nivel,
+        porcentajeCobertura: c.porcentajeCobertura ?? 0,
+      })),
+    });
+  }
 
-        const [cardio, pediatria, dermatologia] = especialidades;
-        const [labSang, oftControl, odontoClean] = practicas;
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PlanModel.findById(id)
+      .populate('coberturasEspecialidad.especialidad coberturasPractica.practica')
+      .exec();
+  }
 
-        this.planes = [
-            new Plan('Básico',
-                [
-                    new CoberturaEspecialidad(cardio, NivelCobertura.PARCIAL, 30),
-                    new CoberturaEspecialidad(pediatria, NivelCobertura.PARCIAL, 50)
-                ],
-                [
-                    new CoberturaPractica(labSang, NivelCobertura.TOTAL),
-                    new CoberturaPractica(oftControl, NivelCobertura.PARCIAL, 40)
-                ]
-            ),
-            new Plan('Premium',
-                [
-                    new CoberturaEspecialidad(cardio, NivelCobertura.TOTAL),
-                    new CoberturaEspecialidad(pediatria, NivelCobertura.TOTAL),
-                    new CoberturaEspecialidad(dermatologia, NivelCobertura.PARCIAL, 80)
-                ],
-                [
-                    new CoberturaPractica(labSang, NivelCobertura.TOTAL),
-                    new CoberturaPractica(oftControl, NivelCobertura.TOTAL),
-                    new CoberturaPractica(odontoClean, NivelCobertura.PARCIAL, 60)
-                ]
-            )
-        ];
+  buscarPorNombre(nombre) {
+    return PlanModel.findOne({ nombre })
+      .populate('coberturasEspecialidad.especialidad coberturasPractica.practica')
+      .exec();
+  }
+
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.coberturasEspecialidad !== undefined) {
+      update.coberturasEspecialidad = datos.coberturasEspecialidad.map(c => ({
+        especialidad: c.especialidad?.id ?? c.especialidad,
+        nivel: c.nivel,
+        porcentajeCobertura: c.porcentajeCobertura ?? 0,
+      }));
     }
-
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.planes);
-            });
-        });
+    if (datos.coberturasPractica !== undefined) {
+      update.coberturasPractica = datos.coberturasPractica.map(c => ({
+        practica: c.practica?.id ?? c.practica,
+        nivel: c.nivel,
+        porcentajeCobertura: c.porcentajeCobertura ?? 0,
+      }));
     }
+    return PlanModel.findByIdAndUpdate(id, update, { new: true })
+      .populate('coberturasEspecialidad.especialidad coberturasPractica.practica')
+      .exec();
+  }
 
-    crear(plan) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoPlan = new Plan(plan.nombre, plan.coberturasEspecialidad, plan.coberturasPractica);
-                this.planes.push(nuevoPlan);
-                resolve(nuevoPlan);
-            });
-        });
-    }
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PlanModel.findByIdAndDelete(id).exec();
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.planes.find(p => String(p.id) === String(id)) ?? null);
-            });
-        });
-    }
+  obtenerCoberturasPractica(planId) {
+    return this.buscarPorId(planId).then(plan => plan ? plan.coberturasPractica : null);
+  }
 
-    buscarPorNombre(nombre) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.planes.find(p => p.nombre === nombre) ?? null);
-            });
-        });
-    }
+  obtenerCoberturasEspecialidad(planId) {
+    return this.buscarPorId(planId).then(plan => plan ? plan.coberturasEspecialidad : null);
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
+  agregarCoberturaPractica(planId, cobertura) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    return PlanModel.findByIdAndUpdate(
+      planId,
+      { $push: { coberturasPractica: {
+        practica: cobertura.practica?.id ?? cobertura.practica,
+        nivel: cobertura.nivel,
+        porcentajeCobertura: cobertura.porcentajeCobertura ?? 0,
+      } } },
+      { new: true }
+    ).populate('coberturasEspecialidad.especialidad coberturasPractica.practica').exec();
+  }
 
-                this.buscarPorId(id).then(plan => {
+  actualizarCoberturaPractica(planId, practicaId, datos) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    const update = {};
+    if (datos.nivel !== undefined) update['coberturasPractica.$.nivel'] = datos.nivel;
+    if (datos.porcentajeCobertura !== undefined) update['coberturasPractica.$.porcentajeCobertura'] = datos.porcentajeCobertura;
 
-                    if (!plan || !datos) {
-                        return resolve(null);
-                    }
+    return PlanModel.findOneAndUpdate(
+      { _id: planId, 'coberturasPractica.practica': practicaId },
+      { $set: update },
+      { new: true }
+    ).then(plan => {
+      if (!plan) return null;
+      return plan.coberturasPractica.find(c => String(c.practica) === String(practicaId)) ?? null;
+    });
+  }
 
-                    plan.actualizar(datos);
+  eliminarCoberturaPractica(planId, practicaId) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    return PlanModel.findById(planId).then(plan => {
+      if (!plan) return null;
+      const cobertura = plan.coberturasPractica.find(c => String(c.practica) === String(practicaId));
+      if (!cobertura) return null;
+      return PlanModel.findByIdAndUpdate(
+        planId,
+        { $pull: { coberturasPractica: { practica: practicaId } } },
+        { new: true }
+      ).then(() => cobertura);
+    });
+  }
 
-                    resolve(plan);
-                });
-            });
-        });
-    }
+  agregarCoberturaEspecialidad(planId, cobertura) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    return PlanModel.findByIdAndUpdate(
+      planId,
+      { $push: { coberturasEspecialidad: {
+        especialidad: cobertura.especialidad?.id ?? cobertura.especialidad,
+        nivel: cobertura.nivel,
+        porcentajeCobertura: cobertura.porcentajeCobertura ?? 0,
+      } } },
+      { new: true }
+    ).populate('coberturasEspecialidad.especialidad coberturasPractica.practica').exec();
+  }
 
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
+  actualizarCoberturaEspecialidad(planId, especialidadId, datos) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    const update = {};
+    if (datos.nivel !== undefined) update['coberturasEspecialidad.$.nivel'] = datos.nivel;
+    if (datos.porcentajeCobertura !== undefined) update['coberturasEspecialidad.$.porcentajeCobertura'] = datos.porcentajeCobertura;
 
-                const eliminado = this.planes.find(
-                    p => String(p.id) === String(id)
-                );
+    return PlanModel.findOneAndUpdate(
+      { _id: planId, 'coberturasEspecialidad.especialidad': especialidadId },
+      { $set: update },
+      { new: true }
+    ).then(plan => {
+      if (!plan) return null;
+      return plan.coberturasEspecialidad.find(c => String(c.especialidad) === String(especialidadId)) ?? null;
+    });
+  }
 
-                this.planes = this.planes.filter(
-                    p => String(p.id) !== String(id)
-                );
+  eliminarCoberturaEspecialidad(planId, especialidadId) {
+    if (!mongoose.isValidObjectId(planId)) return Promise.resolve(null);
+    return PlanModel.findById(planId).then(plan => {
+      if (!plan) return null;
+      const cobertura = plan.coberturasEspecialidad.find(c => String(c.especialidad) === String(especialidadId));
+      if (!cobertura) return null;
+      return PlanModel.findByIdAndUpdate(
+        planId,
+        { $pull: { coberturasEspecialidad: { especialidad: especialidadId } } },
+        { new: true }
+      ).then(() => cobertura);
+    });
+  }
 
-                resolve(eliminado);
-            });
-        });
-    }
+  static _instance;
 
-    // Logica para coberturas prácticas
-
-    obtenerCoberturasPractica(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(id)) ?? null;
-                resolve(plan ? (plan.coberturasPractica ?? []) : null);
-            });
-        });
-    }
-
-    agregarCoberturaPractica(planId, coberturaPractica) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const coberturas = plan.coberturasPractica ?? [];
-                coberturas.push(coberturaPractica);
-                plan.actualizar({ coberturasPractica: coberturas });
-
-                resolve(plan);
-            });
-        });
-    }
-
-    actualizarCoberturaPractica(planId, practicaId, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const coberturas = plan.coberturasPractica ?? [];
-                const cobertura = coberturas.find(item => String(obtenerPracticaIdCobertura(item)) === String(practicaId)) ?? null;
-
-                if (!cobertura) {
-                    return resolve(null);
-                }
-
-                if (typeof cobertura.actualizar === 'function') {
-                    cobertura.actualizar(datos);
-                } else {
-                    if (datos.idPractica !== undefined) cobertura.practicaId = datos.idPractica;
-                    if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
-                }
-        
-                resolve(cobertura);
-            });
-        });
-    }
-    
-    eliminarCoberturaPractica(planId, practicaId) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const coberturas = plan.coberturasPractica ?? [];
-                const cobertura = coberturas.find(item => String(obtenerPracticaIdCobertura(item)) === String(practicaId)) ?? null;
-
-                if (!cobertura) {
-                    return resolve(null);
-                }
-
-                const coberturasFiltradas = coberturas.filter(item => String(obtenerPracticaIdCobertura(item)) !== String(practicaId));
-                plan.actualizar({ coberturasPractica: coberturasFiltradas });
-
-                resolve(cobertura);
-            });
-        });
-    }
-
-    // Métodos para coberturas de especialidades
-
-    obtenerCoberturasEspecialidad(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(id)) ?? null;
-                resolve(plan ? (plan.coberturasEspecialidad ?? []) : null);
-            });
-        });
-    }
-
-    agregarCoberturaEspecialidad(planId, coberturaEspecialidad) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const especialidades = plan.coberturasEspecialidad ?? [];
-                especialidades.push(coberturaEspecialidad);
-                plan.actualizar({ coberturasEspecialidad: especialidades });
-
-                resolve(plan);
-            });
-        });
-    }
-
-    actualizarCoberturaEspecialidad(planId, especialidadId, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const coberturas = plan.coberturasEspecialidad ?? [];
-                const cobertura = coberturas.find(item => String(obtenerEspecialidadIdCobertura(item)) === String(especialidadId)) ?? null;
-
-                if (!cobertura) {
-                    return resolve(null);
-                }
-
-                if (typeof cobertura.actualizar === 'function') {
-                    cobertura.actualizar(datos);
-                } else {
-                    if (datos.idEspecialidad !== undefined) cobertura.especialidadId = datos.idEspecialidad;
-                    if (datos.nivel !== undefined) cobertura.nivel = datos.nivel;
-                }
-
-                resolve(cobertura);
-            });
-        });
-    }
-
-    eliminarCoberturaEspecialidad(planId, especialidadId) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const plan = this.planes.find(p => String(p.id) === String(planId)) ?? null;
-
-                if (!plan) {
-                    return resolve(null);
-                }
-
-                const coberturas = plan.coberturasEspecialidad ?? [];
-                const cobertura = coberturas.find(item => String(obtenerEspecialidadIdCobertura(item)) === String(especialidadId)) ?? null;
-
-                if (!cobertura) {
-                    return resolve(null);
-                }
-
-                const coberturasFiltradas = coberturas.filter(item => String(obtenerEspecialidadIdCobertura(item)) !== String(especialidadId));
-                plan.actualizar({ coberturasEspecialidad: coberturasFiltradas });
-
-                resolve(cobertura);
-            });
-        });
-    }
-
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
-
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
-}
-
-function obtenerPracticaIdCobertura(cobertura) {
-    return cobertura?.idPractica;
-}
-
-function obtenerEspecialidadIdCobertura(cobertura) {
-    return cobertura?.idEspecialidad;
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default PlanRepository;

@@ -1,252 +1,142 @@
-import Medico from '../domain/models/Medico.js';
-import Usuario from '../domain/models/Usuario.js';
-import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
-import EspecialidadRepository from './especialidadRepository.js';
-import PracticaRepository from './practicaRepository.js';
-import SedeRepository from './sedeRepository.js';
+import mongoose from 'mongoose';
+import { MedicoModel } from '../domain/schemas/MedicoSchema.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
-import Especialidad from '../domain/models/Especialidad.js';
+
+function idOf(value) {
+  return value?.id ?? value?._id ?? value;
+}
+
+function mapDisponibilidad(d) {
+  const dia = typeof d.diaSemana === 'number'
+    ? d.diaSemana
+    : DiaSemana[d.diaSemana];
+  return {
+    diaSemana: dia,
+    horaDesde: d.horaDesde,
+    horaHasta: d.horaHasta,
+    sede: idOf(d.sede),
+    especialidad: idOf(d.especialidad) ?? null,
+    practica: idOf(d.practica) ?? null,
+  };
+}
+
+const POBLAR = 'usuario especialidades practicas sedes disponibilidades.sede disponibilidades.especialidad disponibilidades.practica';
 
 class MedicoRepository {
 
-    static _instance;
+  obtenerTodos() {
+    return MedicoModel.find().populate(POBLAR).exec();
+  }
 
-    constructor() {
-        const especialidades = EspecialidadRepository.instance().especialidades;
-        const practicas = PracticaRepository.instance().practicas;
-        const sedes = SedeRepository.instance().sedes;
+  crear(medico) {
+    return MedicoModel.create({
+      usuario: idOf(medico.usuario) ?? null,
+      matricula: medico.matricula,
+      nombre: medico.nombre,
+      especialidades: (medico.especialidades ?? []).map(idOf),
+      practicas: (medico.practicas ?? []).map(idOf),
+      sedes: (medico.sedes ?? []).map(idOf),
+      disponibilidades: (medico.disponibilidades ?? []).map(mapDisponibilidad),
+    }).then(doc => MedicoModel.findById(doc._id).populate(POBLAR).exec());
+  }
 
-        const [cardio, pediatria, dermatologia] = especialidades;
-        const [labSang, oftControl, odontoClean] = practicas;
-        const [centro, norte] = sedes;
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return MedicoModel.findById(id).populate(POBLAR).exec();
+  }
 
-        this.medicos = [
-            new Medico(
-                new Usuario('dhouse', '1234'),
-                "12345", "Dr. House",
-                [cardio, pediatria],
-                [labSang, oftControl],
-                [centro, norte],
-                [
-                    // Cardiología en Centro: lunes 09-13
-                    new DisponibilidadHoraria(DiaSemana.LUNES, "09:00", "13:00", centro, cardio, null),
-                    // Pediatría en Centro: miércoles 14-18
-                    new DisponibilidadHoraria(DiaSemana.MIERCOLES, "14:00", "18:00", centro, pediatria, null),
-                    // LAB-SANG en Norte: sábado 09-13
-                    new DisponibilidadHoraria(DiaSemana.SABADO, "09:00", "13:00", norte, null, labSang),
-                    // OFT-CONTROL en Centro: lunes 14-17
-                    new DisponibilidadHoraria(DiaSemana.LUNES, "14:00", "17:00", centro, null, oftControl)
-                ]
-            ),
-            new Medico(
-                new Usuario('dgray', '1234'),
-                "12346", "Dra. Gray",
-                [dermatologia],
-                [odontoClean],
-                [centro],
-                [
-                    // Dermatología en Centro: martes 10-16
-                    new DisponibilidadHoraria(DiaSemana.MARTES, "10:00", "16:00", centro, dermatologia, null),
-                    // ODONTO-CLEAN en Centro: jueves 10-16
-                    new DisponibilidadHoraria(DiaSemana.JUEVES, "10:00", "16:00", centro, null, odontoClean)
-                ]
-            )
-        ];
-    }
+  buscarPorMatricula(matricula) {
+    return MedicoModel.findOne({ matricula }).populate(POBLAR).exec();
+  }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.medicos);
-            });
-        });
-    }
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.usuario !== undefined) update.usuario = idOf(datos.usuario);
+    if (datos.matricula !== undefined) update.matricula = datos.matricula;
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.especialidades !== undefined) update.especialidades = datos.especialidades.map(idOf);
+    if (datos.practicas !== undefined) update.practicas = datos.practicas.map(idOf);
+    if (datos.sedes !== undefined) update.sedes = datos.sedes.map(idOf);
+    if (datos.disponibilidades !== undefined) update.disponibilidades = datos.disponibilidades.map(mapDisponibilidad);
+    return MedicoModel.findByIdAndUpdate(id, update, { new: true }).populate(POBLAR).exec();
+  }
 
-    crear(medico) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoMedico = new Medico(medico.usuario, medico.matricula, medico.nombre, medico.especialidades || [], medico.practicas || [], medico.sedes || [], medico.disponibilidades || []);
-                this.medicos.push(nuevoMedico);
-                resolve(nuevoMedico);
-            });
-        });
-    }
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return MedicoModel.findByIdAndDelete(id).exec();
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.medicos.find(m => m.id === id) ?? null);
-            });
-        });
-    }
+  actualizarDisponibilidadesPorId(id, body) {
+    if (!mongoose.isValidObjectId(id) || !body?.disponibilidades) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      id,
+      { $push: { disponibilidades: { $each: body.disponibilidades.map(mapDisponibilidad) } } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-    buscarPorMatricula(matricula) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.medicos.find(m => m.matricula === matricula) ?? null);
-            });
-        });
-    }
+  reemplazarDisponibilidadesPorId(id, body) {
+    if (!mongoose.isValidObjectId(id) || !body?.disponibilidades) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      id,
+      { disponibilidades: body.disponibilidades.map(mapDisponibilidad) },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
+  eliminarDisponibilidadPorMedicoId(id, diaSemana, horaDesde, horaHasta) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    const dia = typeof diaSemana === 'number' ? diaSemana : DiaSemana[diaSemana];
+    return MedicoModel.findByIdAndUpdate(
+      id,
+      { $pull: { disponibilidades: { diaSemana: dia, horaDesde, horaHasta } } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-                this.buscarPorId(id).then(medico => {
+  agregarEspecialidadPorMedicoId(idMedico, especialidad) {
+    if (!mongoose.isValidObjectId(idMedico)) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      idMedico,
+      { $addToSet: { especialidades: idOf(especialidad) } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-                    if (!medico || !datos) {
-                        return resolve(null);
-                    }
+  eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
+    if (!mongoose.isValidObjectId(idMedico)) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      idMedico,
+      { $pull: { especialidades: idEspecialidad } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-                    medico.actualizar(datos);
-                    resolve(medico);
-                });
+  agregarPracticaPorMedicoId(idMedico, practica) {
+    if (!mongoose.isValidObjectId(idMedico)) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      idMedico,
+      { $addToSet: { practicas: idOf(practica) } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-            });
-        });
+  eliminarPracticaPorMedicoId(idMedico, idPractica) {
+    if (!mongoose.isValidObjectId(idMedico)) return Promise.resolve(null);
+    return MedicoModel.findByIdAndUpdate(
+      idMedico,
+      { $pull: { practicas: idPractica } },
+      { new: true }
+    ).populate(POBLAR).exec();
+  }
 
-    }
+  static _instance;
 
-    actualizarDisponibilidadesPorId(id, body) {
-        return new Promise((resolve) => {
-            asincronico(() => { 
-                this.buscarPorId(id).then(medico => {
-
-                    if (!medico || !body || !body.disponibilidades) {
-                        return resolve(null);
-                    }
-
-                    medico.definirDisponibilidad(body.disponibilidades);
-                    resolve(medico);
-                });
-
-            });
-        });
-
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-
-                const eliminado = this.medicos.find(m => m.id === id);
-                this.medicos = this.medicos.filter(m => m.id !== id);
-
-                resolve(eliminado);
-            });
-        });
-    }
-
-    reemplazarDisponibilidadesPorId(id, body) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.buscarPorId(id).then(medico => {
-                    if (!medico || !body || !body.disponibilidades) {
-                        return resolve(null);
-                    }
-
-                    medico.reemplazarDisponibilidad(body.disponibilidades);
-                    resolve(medico);
-                });
-            });
-        });
-    }
-
-    eliminarDisponibilidadPorMedicoId(id, diaSemana, horaDesde, horaHasta) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.buscarPorId(id).then(medico => {
-                    if (!medico) {
-                        return resolve(null);
-                    }
-
-                    medico.eliminarDisponibilidad(diaSemana, horaDesde, horaHasta);
-                    resolve(medico);
-                });
-            });
-        });
-    }
-
-    agregarEspecialidadPorMedicoId(idMedico, especialidad) {
-    return new Promise((resolve) => {
-        asincronico(() => {
-
-            this.buscarPorId(idMedico).then(medico => {
-
-                if (!medico) return resolve(null);
-
-                medico.especialidades.push(especialidad); 
-
-                resolve(medico);
-            });
-
-        });
-    });
-    }
-
-    eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
-
-    return new Promise((resolve) => {
-        asincronico(() => {
-
-            this.buscarPorId(idMedico).then(medico => {
-
-                if (!medico) return resolve(null);
-
-                medico.eliminarEspecialidad(idEspecialidad);
-
-                resolve(medico);
-            });
-
-        });
-    });
-}
-
-agregarPracticaPorMedicoId(idMedico, practica) {
-
-    return new Promise((resolve) => {
-        asincronico(() => {
-
-            this.buscarPorId(idMedico).then(medico => {
-
-                if (!medico) return resolve(null);
-
-                medico.agregarPractica(practica);
-
-                resolve(medico);
-            });
-
-        });
-    });
-}
-
-eliminarPracticaPorMedicoId(idMedico, idPractica) {
-
-    return new Promise((resolve) => {
-        asincronico(() => {
-
-            this.buscarPorId(idMedico).then(medico => {
-
-                if (!medico) return resolve(null);
-
-                medico.eliminarPractica(idPractica);
-
-                resolve(medico);
-            });
-
-        });
-    });
-}
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default MedicoRepository;

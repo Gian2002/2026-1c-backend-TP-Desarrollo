@@ -1,85 +1,49 @@
-import Sede from '../domain/models/Sede.js';
+import mongoose from 'mongoose';
+import { SedeModel } from '../domain/schemas/SedeSchema.js';
 
 class SedeRepository {
-    constructor() {
-        this.sedes = [
-            new Sede('Sede Centro', 'Av. Siempreviva 123'),
-            new Sede('Sede Norte', 'Calle Falsa 456')
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.sedes);
-            });
-        });
-    }
+  obtenerTodos() {
+    return SedeModel.find().exec();
+  }
 
-    crear(sede) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevaSede = new Sede(sede.nombre, sede.direccion);
-                this.sedes.push(nuevaSede);
-                resolve(nuevaSede);
-            });
-        });
-    }
+  crear(sede) {
+    return SedeModel.create({
+      nombre: sede.nombre,
+      direccion: sede.direccion,
+    });
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.sedes.find(s => s.id === id) ?? null);
-            });
-        });
-    }
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return SedeModel.findById(id).exec();
+  }
 
-    buscarPorNombre(nombre) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(
-                    this.sedes.find(s => s.nombre.toLowerCase() === nombre.toLowerCase()) ?? null
-                );
-            });
-        });
-    }
+  buscarPorNombre(nombre) {
+    return SedeModel.findOne({
+      nombre: new RegExp(`^${nombre}$`, 'i')
+    }).exec();
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.buscarPorId(id).then(sede => {
-                    if (!sede || !datos) {
-                        return resolve(null);
-                    }
-                    sede.actualizar(datos);
-                    resolve(sede);
-                });
-            });
-        });
-    }
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.direccion !== undefined) update.direccion = datos.direccion;
+    return SedeModel.findByIdAndUpdate(id, update, { new: true }).exec();
+  }
 
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const eliminado = this.sedes.find(s => s.id === id);
-                this.sedes = this.sedes.filter(s => s.id !== id);
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return SedeModel.findByIdAndDelete(id).exec();
+  }
 
-                resolve(eliminado);
-            });
-        });
-    }
+  static _instance;
 
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default SedeRepository;

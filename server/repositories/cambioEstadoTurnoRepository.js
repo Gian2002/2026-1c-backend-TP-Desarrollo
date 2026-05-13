@@ -1,54 +1,27 @@
-import CambioEstadoTurno from '../domain/models/CambioEstadoTurno.js';
+import { CambioEstadoTurnoModel } from '../domain/schemas/CambioEstadoTurnoSchema.js';
+
+function idOf(value) {
+  return value?.id ?? value?._id ?? value;
+}
 
 class CambioEstadoTurnoRepository {
 
-    constructor() {
-        this.cambios = [];
-    }
+  crear(cambio) {
+    return CambioEstadoTurnoModel.create({
+      fechaHoraIngreso: cambio.fechaHoraIngreso ?? new Date(),
+      estado: cambio.estado,
+      motivo: cambio.motivo ?? '',
+      usuario: idOf(cambio.usuario) ?? null,
+      turno: idOf(cambio.turno) ?? null,
+    });
+  }
 
-    crear(cambio) {
-        return new Promise((resolve) => {
-            setTimeout(() => {
-                const nuevo = new CambioEstadoTurno(
-                    cambio.fechaHoraIngreso,
-                    cambio.estado,
-                    cambio.turno,
-                    cambio.usuario,
-                    cambio.motivo
-                );
+  static _instance;
 
-                this.cambios.push(nuevo);
-
-                 console.log(
-                `[CambioEstadoTurnoRepository] Cambio guardado. Total registros: ${this.cambios.length}`
-                );
-                resolve(nuevo);
-            }, 200);
-        });
-    }
-
-    buscarPorTurnoId(turnoId) {
-        return new Promise((resolve) => {
-            setTimeout(() => {
-                resolve(
-                    this.cambios.filter(c =>
-                        String(c.turno?.id ?? c.turno) === String(turnoId)
-                    )
-                );
-            }, 200);
-        });
-    }
-
-    obtenerTodos() {
-        return Promise.resolve(this.cambios);
-    }
-
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default CambioEstadoTurnoRepository;

@@ -205,7 +205,7 @@ describe('PlanService (integración con DB)', () => {
         });
 
         const resultado = await planService.agregarCoberturaPractica(planNuevo._id.toString(), {
-            practicaID: odontoCleanId,
+            practicaId: odontoCleanId,
             nivel: NivelCobertura.PARCIAL,
             porcentajeCobertura: 75
         });

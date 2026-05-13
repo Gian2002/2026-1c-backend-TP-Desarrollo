@@ -121,6 +121,49 @@ class FactoryNotificacion {
   }
 
   /**
+   * Notificación al otro lado del turno cuando uno de los dos lo reprograma.
+   * El destinatario se deduce comparando `usuarioIdReprogramador` contra los Usuarios del turno
+   * (mismo patrón que `crearNotificacionCancelacionTurno`).
+   * @param {Turno} turno - turno ya actualizado con la nueva fechaHora
+   * @param {string} usuarioIdReprogramador - id del Usuario que reprogramó
+   * @param {Date|string} fechaHoraAnterior - fechaHora original del turno antes de reprogramar
+   * @returns {Notificacion}
+   */
+  static crearNotificacionReprogramacionTurno(turno, usuarioIdReprogramador, fechaHoraAnterior) {
+    const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
+    const medicoUsuarioId = obtenerIdUsuario(turno.medico);
+    const fechaAnteriorIso = new Date(fechaHoraAnterior).toISOString();
+    const fechaNuevaIso = new Date(turno.fechaHora).toISOString();
+    const idStr = String(usuarioIdReprogramador);
+
+    let destinatarioId;
+    let remitenteId;
+    let mensaje;
+
+    if (pacienteUsuarioId !== undefined && String(pacienteUsuarioId) === idStr) {
+      destinatarioId = medicoUsuarioId;
+      remitenteId = pacienteUsuarioId;
+      const nombrePaciente = obtenerNombreEntidad(turno.paciente);
+      mensaje = `Reprogramación: ${nombrePaciente} reprogramó su turno del ${fechaAnteriorIso} para el ${fechaNuevaIso}`;
+    } else if (medicoUsuarioId !== undefined && String(medicoUsuarioId) === idStr) {
+      destinatarioId = pacienteUsuarioId;
+      remitenteId = medicoUsuarioId;
+      const nombreMedico = obtenerNombreEntidad(turno.medico);
+      mensaje = `Reprogramación: ${nombreMedico} reprogramó tu turno del ${fechaAnteriorIso} para el ${fechaNuevaIso}`;
+    } else {
+      throw new Error('usuarioIdReprogramador no corresponde al paciente ni al médico del turno');
+    }
+
+    return new Notificacion(
+      destinatarioId,
+      remitenteId,
+      mensaje,
+      new Date(),
+      null, false, null, turno.id ?? null
+    );
+  }
+
+  /**
    * Recordatorio "día previo" para un destinatario específico (paciente o médico).
    * `destinatarioUsuarioId` debe ser un id de Usuario (no de Paciente/Medico).
    * @param {Turno} turno

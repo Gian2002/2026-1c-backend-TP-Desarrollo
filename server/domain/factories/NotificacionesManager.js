@@ -137,6 +137,29 @@ class NotificacionesManager {
     }
 
     /**
+     * Notifica al otro lado del turno cuando uno de los dos lo reprograma.
+     * El destinatario se deduce comparando `usuarioIdReprogramador` contra los Usuarios del turno
+     * (mismo patrón que `notificarCancelacionTurno`).
+     * @param {Turno} turno - turno ya actualizado con la nueva fechaHora
+     * @param {string} usuarioIdReprogramador - id del Usuario que reprogramó
+     * @param {Date|string} fechaHoraAnterior - fechaHora original del turno antes de reprogramar
+     * @returns {Promise<Notificacion>}
+     */
+    notificarReprogramacionTurno(turno, usuarioIdReprogramador, fechaHoraAnterior) {
+        try {
+            const notificacion = this.factory.crearNotificacionReprogramacionTurno(
+                turno,
+                usuarioIdReprogramador,
+                fechaHoraAnterior
+            );
+            return this.persistirNotificacion(notificacion);
+        } catch (error) {
+            console.error('Error al crear notificación de reprogramación:', error);
+            return Promise.resolve(null);
+        }
+    }
+
+    /**
      * @private
      */
     _idUsuarioDe(entidad) {

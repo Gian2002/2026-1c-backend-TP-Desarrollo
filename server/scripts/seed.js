@@ -180,8 +180,16 @@ await upsert(NotificacionModel, { destinatario: userPaciente._id, mensaje: 'Tu t
   leida: false,
 });
 
-// 8. Turnos de ejemplo (14 de mayo de 2026 en adelante) y recordatorio asociado
-const turnoFecha = new Date('2026-05-14T10:00:00Z');
+// 8. Turnos de ejemplo y recordatorio asociado
+// El turno se ubica en el próximo LUNES 10:00 UTC, dentro de la franja
+// "LUNES 09:00–13:00 · cardio · sedeCentro" de Dr. House definida arriba.
+const turnoFecha = (() => {
+  const d = new Date();
+  d.setUTCHours(10, 0, 0, 0);
+  const diasHastaLunes = (1 - d.getUTCDay() + 7) % 7 || 7;
+  d.setUTCDate(d.getUTCDate() + diasHastaLunes);
+  return d;
+})();
 const medicoDoc = await MedicoModel.findOne({ matricula: '12345' }).exec();
 const pacienteDoc = await PacienteModel.findOne({ dni: '35123456' }).exec();
 if (medicoDoc && pacienteDoc) {
@@ -209,21 +217,28 @@ if (medicoDoc && pacienteDoc) {
   });
 }
 
-// 9. Turno reservado para mañana (necesario para tests que dependen del seed)
-const medicoForTomorrow = await MedicoModel.findOne().exec();
-const pacienteForTomorrow = await PacienteModel.findOne({ dni: '35123456' }).exec() || await PacienteModel.findOne().exec();
-if (medicoForTomorrow && pacienteForTomorrow) {
-  const mañana = new Date();
-  mañana.setUTCDate(mañana.getUTCDate() + 1);
-  mañana.setUTCHours(9, 0, 0, 0);
-  const turnoCreado = await upsert(TurnoModel, { medico: medicoForTomorrow._id, paciente: pacienteForTomorrow._id, fechaHora: mañana }, {
-    medico: medicoForTomorrow._id,
-    paciente: pacienteForTomorrow._id,
-    fechaHora: mañana,
-    especialidad: medicoForTomorrow.especialidades?.[0] ?? cardio._id,
+// 9. Turno reservado en la próxima franja de disponibilidad real del médico
+// (necesario para tests que dependen del seed). Usa la primera disponibilidad
+// del primer médico encontrado, calculando la próxima fecha donde caiga ese día.
+const medicoForNext = await MedicoModel.findOne().exec();
+const pacienteForNext = await PacienteModel.findOne({ dni: '35123456' }).exec() || await PacienteModel.findOne().exec();
+if (medicoForNext && pacienteForNext && medicoForNext.disponibilidades?.length) {
+  const disp = medicoForNext.disponibilidades[0];
+  const [hh, mm] = disp.horaDesde.split(':').map(Number);
+  const proximaFecha = new Date();
+  proximaFecha.setUTCHours(hh, mm, 0, 0);
+  const diasFaltantes = (disp.diaSemana - proximaFecha.getUTCDay() + 7) % 7 || 7;
+  proximaFecha.setUTCDate(proximaFecha.getUTCDate() + diasFaltantes);
+
+  await upsert(TurnoModel, { medico: medicoForNext._id, paciente: pacienteForNext._id, fechaHora: proximaFecha }, {
+    medico: medicoForNext._id,
+    paciente: pacienteForNext._id,
+    fechaHora: proximaFecha,
+    especialidad: disp.especialidad ?? null,
+    practica: disp.practica ?? null,
     estado: 'RESERVADO',
     costo: 1000,
-    sede: medicoForTomorrow.sedes?.[0] ?? sedeCentro._id,
+    sede: disp.sede,
     historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: '', usuario: userAdmin._id } ]
   });
 }

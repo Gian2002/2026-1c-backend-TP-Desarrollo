@@ -1,7 +1,7 @@
 const PlanResumenSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Plan 210" }
   }
 };
@@ -9,7 +9,7 @@ const PlanResumenSchema = {
 const ObraSocialSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "OSDE" },
     planes: {
       type: "array",
@@ -59,7 +59,7 @@ export default {
             },
             example: {
               nombre: "Swiss Medical",
-              planes: ["1", "2"]
+              planes: ["507f1f77bcf86cd799439011", "507f1f77bcf86cd799439012"]
             }
           }
         }
@@ -143,7 +143,7 @@ export default {
             },
             example: {
               nombre: "OSDE",
-              planes: ["1", "2", "3"]
+              planes: ["507f1f77bcf86cd799439011", "507f1f77bcf86cd799439012", "507f1f77bcf86cd799439013"]
             }
           }
         }
@@ -230,7 +230,7 @@ export default {
               },
               required: ["planId"]
             },
-            example: { planId: "3" }
+            example: { planId: "507f1f77bcf86cd799439013" }
           }
         }
       },
@@ -282,7 +282,7 @@ export default {
               },
               required: ["planId"]
             },
-            example: { planId: "3" }
+            example: { planId: "507f1f77bcf86cd799439013" }
           }
         }
       },

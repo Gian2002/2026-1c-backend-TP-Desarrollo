@@ -1,7 +1,7 @@
 const UsuarioSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombreUsuario: { type: "string", example: "juan.perez" },
     password: { type: "string", example: "******", description: "Hash o credencial almacenada" }
   }
@@ -10,7 +10,7 @@ const UsuarioSchema = {
 const UsuarioRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombreUsuario: { type: "string", example: "juan.perez" }
   }
 };
@@ -18,7 +18,7 @@ const UsuarioRefSchema = {
 const NotificacionSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     destinatario: UsuarioRefSchema,
     remitente: UsuarioRefSchema,
     mensaje: { type: "string", example: "Su turno fue confirmado" },
@@ -26,7 +26,7 @@ const NotificacionSchema = {
     fechaHoraLeida: { type: "string", format: "date-time", nullable: true, description: "Momento en que el usuario marcó la notificación como leída, en UTC." },
     leida: { type: "boolean", example: false },
     diaVisible: { type: "string", format: "date-time", nullable: true, description: "A partir de este instante (UTC) la notificación se muestra al destinatario. Para recordatorios de turno, se setea 1 día UTC antes de la hora del turno." },
-    turnoId: { type: "string", nullable: true, example: "1" }
+    turnoId: { type: "string", nullable: true, example: "507f1f77bcf86cd799439011" }
   }
 };
 

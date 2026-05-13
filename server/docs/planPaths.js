@@ -3,7 +3,7 @@ const NIVEL_COBERTURA = ["TOTAL", "PARCIAL", "NO_CUBIERTA"];
 const EspecialidadResumenSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Cardiología" }
   }
 };
@@ -11,7 +11,7 @@ const EspecialidadResumenSchema = {
 const PracticaResumenSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     codigo: { type: "string", example: "PRC-001" },
     nombre: { type: "string", example: "Electrocardiograma" }
   }
@@ -38,7 +38,7 @@ const CoberturaPracticaSchema = {
 const PlanSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Plan 210" },
     coberturasEspecialidad: {
       type: "array",
@@ -113,11 +113,11 @@ export default {
             example: {
               nombre: "Plan 310",
               coberturasEspecialidad: [
-                { especialidadId: "1", nivel: "TOTAL" },
-                { especialidadId: "2", nivel: "PARCIAL", porcentajeCobertura: 60 }
+                { especialidadId: "507f1f77bcf86cd799439011", nivel: "TOTAL" },
+                { especialidadId: "507f1f77bcf86cd799439012", nivel: "PARCIAL", porcentajeCobertura: 60 }
               ],
               coberturasPractica: [
-                { practicaId: "1", nivel: "NO_CUBIERTA" }
+                { practicaId: "507f1f77bcf86cd799439011", nivel: "NO_CUBIERTA" }
               ]
             }
           }
@@ -261,7 +261,7 @@ export default {
               },
               required: ["practicaId", "nivel"]
             },
-            example: { practicaId: "1", nivel: "PARCIAL", porcentajeCobertura: 50 }
+            example: { practicaId: "507f1f77bcf86cd799439011", nivel: "PARCIAL", porcentajeCobertura: 50 }
           }
         }
       },
@@ -388,7 +388,7 @@ export default {
               },
               required: ["especialidadId", "nivel"]
             },
-            example: { especialidadId: "2", nivel: "TOTAL" }
+            example: { especialidadId: "507f1f77bcf86cd799439012", nivel: "TOTAL" }
           }
         }
       },

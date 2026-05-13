@@ -1,8 +1,4 @@
-/* function pageNotFoundHandler(_req, res) {
-  return res.status(404).json({
-    message: 'Ruta no encontrada'
-  });
-}*/
+import AppError from '../errors/appErrors.js';
 
 function pageNotFoundHandler(req, res, next) {
   const error = new AppError(404, 'Página no encontrada');

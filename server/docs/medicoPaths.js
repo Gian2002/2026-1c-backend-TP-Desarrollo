@@ -22,7 +22,7 @@ const HORA_PATTERN = "^([01]\\d|2[0-3]):[0-5]\\d$";
 const RefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Cardiología" }
   }
 };
@@ -30,7 +30,7 @@ const RefSchema = {
 const UsuarioRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombreUsuario: { type: "string", example: "dr.house" }
   }
 };
@@ -38,7 +38,7 @@ const UsuarioRefSchema = {
 const SedeRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Sede Centro" },
     direccion: { type: "string", example: "Av. Corrientes 1234" }
   }
@@ -60,7 +60,7 @@ const DisponibilidadHorariaSchema = {
 const MedicoSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     usuario: UsuarioRefSchema,
     matricula: { type: "string", example: "MN-12345" },
     nombre: { type: "string", example: "Dr. House" },
@@ -74,7 +74,7 @@ const MedicoSchema = {
 const PacienteRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Juan Pérez" }
   }
 };
@@ -82,7 +82,7 @@ const PacienteRefSchema = {
 const TurnoSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     medico: RefSchema,
     paciente: PacienteRefSchema,
     fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z)." },
@@ -141,12 +141,12 @@ export default {
               required: ["usuarioId", "matricula", "nombre"]
             },
             example: {
-              usuarioId: "1",
+              usuarioId: "507f1f77bcf86cd799439011",
               matricula: "MN-12345",
               nombre: "Dr. House",
-              especialidades: ["1"],
+              especialidades: ["507f1f77bcf86cd799439011"],
               practicas: [],
-              sedes: ["1"]
+              sedes: ["507f1f77bcf86cd799439011"]
             }
           }
         }
@@ -207,7 +207,7 @@ export default {
             example: {
               matricula: "MN-12345",
               nombre: "Dr. Mouse",
-              especialidades: ["1", "2"]
+              especialidades: ["507f1f77bcf86cd799439011", "507f1f77bcf86cd799439012"]
             }
           }
         }
@@ -304,15 +304,15 @@ export default {
                   diaSemana: "LUNES",
                   horaDesde: "08:00",
                   horaHasta: "12:00",
-                  sedeId: "1",
-                  especialidadId: "1"
+                  sedeId: "507f1f77bcf86cd799439011",
+                  especialidadId: "507f1f77bcf86cd799439011"
                 },
                 {
                   diaSemana: "MIERCOLES",
                   horaDesde: "14:00",
                   horaHasta: "18:00",
-                  sedeId: "1",
-                  practicaId: "2"
+                  sedeId: "507f1f77bcf86cd799439011",
+                  practicaId: "507f1f77bcf86cd799439012"
                 }
               ]
             }
@@ -491,7 +491,7 @@ export default {
               },
               required: ["especialidadId"]
             },
-            example: { especialidadId: "1" }
+            example: { especialidadId: "507f1f77bcf86cd799439011" }
           }
         }
       },
@@ -578,7 +578,7 @@ export default {
               },
               required: ["practicaId"]
             },
-            example: { practicaId: "1" }
+            example: { practicaId: "507f1f77bcf86cd799439011" }
           }
         }
       },

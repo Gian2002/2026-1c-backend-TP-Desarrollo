@@ -276,6 +276,8 @@ class TurnoService {
 
                 const slotPedido = new Date(nuevaFechaHora);
 
+                const fechaHoraAnterior = turno.fechaHora;
+
                 return this.turnoRepository.obtenerTodos().then(turnos => {
                     const turnosActivos = turnos.filter(t =>
                         t.estado !== EstadoTurno.CANCELADO &&
@@ -305,6 +307,12 @@ class TurnoService {
                                 usuario: usuario?._id ?? usuario?.id ?? null,
                             };
                             return this.cambioEstadoTurnoRepository.crear(cambio).then(() => {
+                                // Notificar al otro lado (paciente o médico) la reprogramación
+                                this.notificacionesManager.notificarReprogramacionTurno(
+                                    turnoActualizado,
+                                    usuarioId,
+                                    fechaHoraAnterior
+                                );
                                 // Si el turno tenía recordatorios activos, los actualizamos a la nueva fecha
                                 this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
                                 return turnoActualizado;

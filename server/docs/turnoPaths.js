@@ -10,7 +10,7 @@ const ESTADO_TURNO = [
 const ReferenciaSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Cardiología" }
   }
 };
@@ -18,7 +18,7 @@ const ReferenciaSchema = {
 const SedeRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Sede Centro" },
     direccion: { type: "string", example: "Av. Corrientes 1234" }
   }
@@ -47,7 +47,7 @@ const CambioEstadoTurnoSchema = {
 const TurnoSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     medico: ReferenciaSchema,
     paciente: ReferenciaSchema,
     fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z).", example: "2026-06-12T14:30:00.000Z" },
@@ -67,7 +67,7 @@ const TurnoDisponibleSchema = {
   type: "object",
   description: "Slot de turno disponible para reservar",
   properties: {
-    medicoId: { type: "string", example: "1" },
+    medicoId: { type: "string", example: "507f1f77bcf86cd799439011" },
     medicoNombre: { type: "string", example: "Dr. House" },
     sede: SedeRefSchema,
     especialidad: { ...ReferenciaSchema, nullable: true, description: "Presente si el slot es por especialidad" },
@@ -120,11 +120,11 @@ export default {
               required: ["pacienteId", "medicoId", "fechaHora", "sedeId"]
             },
             example: {
-              pacienteId: "1",
-              medicoId: "1",
+              pacienteId: "507f1f77bcf86cd799439011",
+              medicoId: "507f1f77bcf86cd799439011",
               fechaHora: "2026-06-12T14:30:00.000Z",
-              sedeId: "1",
-              especialidadId: "1"
+              sedeId: "507f1f77bcf86cd799439011",
+              especialidadId: "507f1f77bcf86cd799439011"
             }
           }
         }
@@ -207,15 +207,15 @@ export default {
           name: "ordenarPor",
           in: "query",
           required: false,
-          description: "Campo por el cual ordenar los resultados (ej. fechaHora, costoEstimado)",
-          schema: { type: "string", example: "fechaHora" }
+          description: "Campo por el cual ordenar los resultados.",
+          schema: { type: "string", enum: ["fecha", "costo"], default: "fecha" }
         },
         {
           name: "direccion",
           in: "query",
           required: false,
-          description: "Dirección de ordenamiento",
-          schema: { type: "string", enum: ["ASC", "DESC"], example: "ASC" }
+          description: "Dirección de ordenamiento.",
+          schema: { type: "string", enum: ["asc", "desc"], default: "asc" }
         }
       ],
       responses: {
@@ -223,11 +223,16 @@ export default {
           description: "Listado de turnos disponibles",
           content: {
             "application/json": {
-              schema: { type: "array", items: TurnoDisponibleSchema }
+              schema: {
+                type: "object",
+                properties: {
+                  resultados: { type: "array", items: TurnoDisponibleSchema }
+                }
+              }
             }
           }
         },
-        400: { description: "Parámetros inválidos o pacienteId faltante" },
+        400: { description: "Parámetros inválidos (pacienteId faltante, ordenarPor/direccion inválido, rango de fechas inválido)" },
         404: { description: "Paciente no encontrado" }
       }
     }
@@ -340,7 +345,7 @@ export default {
               },
               required: ["usuarioId"]
             },
-            example: { usuarioId: "1", motivo: "El paciente no puede asistir" }
+            example: { usuarioId: "507f1f77bcf86cd799439011", motivo: "El paciente no puede asistir" }
           }
         }
       },
@@ -384,7 +389,7 @@ export default {
               required: ["usuarioId", "nuevaFechaHora"]
             },
             example: {
-              usuarioId: "1",
+              usuarioId: "507f1f77bcf86cd799439011",
               nuevaFechaHora: "2026-06-15T10:00:00.000Z",
               motivo: "El médico solicitó el cambio"
             }

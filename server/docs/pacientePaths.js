@@ -10,7 +10,7 @@ const ESTADO_TURNO = [
 const UsuarioRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombreUsuario: { type: "string", example: "juan.perez" }
   }
 };
@@ -18,7 +18,7 @@ const UsuarioRefSchema = {
 const ObraSocialRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "OSDE" }
   }
 };
@@ -26,7 +26,7 @@ const ObraSocialRefSchema = {
 const PlanRefSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Plan 210" }
   }
 };
@@ -34,7 +34,7 @@ const PlanRefSchema = {
 const PacienteSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     usuario: UsuarioRefSchema,
     nombre: { type: "string", example: "Juan Pérez" },
     dni: { type: "string", example: "30123456" },
@@ -47,7 +47,7 @@ const PacienteSchema = {
 const TurnoSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     medico: {
       type: "object",
       properties: {
@@ -115,12 +115,12 @@ export default {
               required: ["usuarioId", "nombre", "dni", "fechaNacimiento"]
             },
             example: {
-              usuarioId: "1",
+              usuarioId: "507f1f77bcf86cd799439011",
               nombre: "Juan Pérez",
               dni: "30123456",
               fechaNacimiento: "1990-04-15T00:00:00.000Z",
-              obraSocialId: "1",
-              planId: "1"
+              obraSocialId: "507f1f77bcf86cd799439011",
+              planId: "507f1f77bcf86cd799439011"
             }
           }
         }
@@ -179,8 +179,8 @@ export default {
             },
             example: {
               nombre: "Juan P. Pérez",
-              obraSocialId: "2",
-              planId: "5"
+              obraSocialId: "507f1f77bcf86cd799439012",
+              planId: "507f1f77bcf86cd799439015"
             }
           }
         }

@@ -1,7 +1,7 @@
 const SedeSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Sede Centro" },
     direccion: { type: "string", example: "Av. Corrientes 1234, CABA" }
   }

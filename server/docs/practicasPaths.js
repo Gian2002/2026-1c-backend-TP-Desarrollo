@@ -1,7 +1,7 @@
 const PracticaSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     codigo: { type: "string", example: "ECO001" },
     nombre: { type: "string", example: "Ecografía abdominal" },
     duracionTurnoEnMins: { type: "integer", example: 40 },

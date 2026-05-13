@@ -1,7 +1,7 @@
 const EspecialidadSchema = {
   type: "object",
   properties: {
-    id: { type: "string", example: "1" },
+    id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombre: { type: "string", example: "Cardiología" },
     duracionTurnoEnMins: { type: "integer", example: 30 },
     costoConsulta: { type: "number", example: 15000 }

@@ -8,17 +8,14 @@ import {
     PlanError,
     ErrorPlanYaExiste,
     ErrorPlanNoEncontrado,
-    ErrorPorcentajeCoberturaInvalido
+    ErrorPlanInvalido
 } from '../errors/planErrors.js';
 import { NivelCobertura } from '../domain/enums/Enums.js';
-
-function validarPorcentajeCobertura(nivel, porcentaje) {
-    if (nivel !== NivelCobertura.PARCIAL) return;
-    const valido = typeof porcentaje === 'number' && porcentaje > 0 && porcentaje < 100;
-    if (!valido) {
-        throw new ErrorPorcentajeCoberturaInvalido(porcentaje);
-    }
-}
+import {
+    nombrePlanSchema,
+    nivelCoberturaSchema,
+    porcentajeCoberturaSchema
+} from '../validators/planValidator.js';
 
 
 class PlanService {
@@ -42,11 +39,36 @@ class PlanService {
             .then(plan => this.validarExistencia(id, plan));
     }
 
+    validarNombrePlan(plan) {
+        if (plan.nombre !== undefined) {
+            const resultado = nombrePlanSchema.safeParse(plan.nombre);
+            if (!resultado.success) {
+                throw new ErrorPlanInvalido(resultado.error.issues);
+            }
+        }
+    }
+
+    validarCobertura(nivel, porcentaje) {
+        const resultadoNivel = nivelCoberturaSchema.safeParse(nivel);
+        if (!resultadoNivel.success) {
+            throw new ErrorPlanInvalido(resultadoNivel.error.issues);
+        }
+
+        if (nivel !== NivelCobertura.PARCIAL) return;
+
+        const resultadoPorcentaje = porcentajeCoberturaSchema.safeParse(porcentaje);
+        if (!resultadoPorcentaje.success) {
+            throw new ErrorPlanInvalido(resultadoPorcentaje.error.issues);
+        }
+    }
+
     crearPlan(plan) {
 
         if (!plan || !plan.nombre) {
             return Promise.reject(new PlanError("Faltan campos obligatorios en el plan"));
         }
+
+        this.validarNombrePlan(plan);
         /*
             return this.planRepository.buscarPorId(plan.id)
                 .then(existente => {
@@ -75,6 +97,8 @@ class PlanService {
     }
 
     actualizarPlanPorId(id, plan) {
+        this.validarNombrePlan(plan);
+
         return this.planRepository.actualizarPorId(id, plan)
             .then(plan => this.validarExistencia(id, plan));
     }
@@ -111,7 +135,7 @@ class PlanService {
         }
 
         try {
-            validarPorcentajeCobertura(coberturaPractica.nivel, coberturaPractica.porcentajeCobertura);
+            this.validarCobertura(coberturaPractica.nivel, coberturaPractica.porcentajeCobertura);
         } catch (err) {
             return Promise.reject(err);
         }
@@ -154,7 +178,7 @@ class PlanService {
 
         if (datos?.nivel !== undefined) {
             try {
-                validarPorcentajeCobertura(datos.nivel, datos.porcentajeCobertura);
+                this.validarCobertura(datos.nivel, datos.porcentajeCobertura);
             } catch (err) {
                 return Promise.reject(err);
             }
@@ -210,7 +234,7 @@ class PlanService {
         }
 
         try {
-            validarPorcentajeCobertura(coberturaEspecialidad.nivel, coberturaEspecialidad.porcentajeCobertura);
+            this.validarCobertura(coberturaEspecialidad.nivel, coberturaEspecialidad.porcentajeCobertura);
         } catch (err) {
             return Promise.reject(err);
         }
@@ -253,7 +277,7 @@ class PlanService {
 
         if (datos?.nivel !== undefined) {
             try {
-                validarPorcentajeCobertura(datos.nivel, datos.porcentajeCobertura);
+                this.validarCobertura(datos.nivel, datos.porcentajeCobertura);
             } catch (err) {
                 return Promise.reject(err);
             }

@@ -67,12 +67,17 @@ const TurnoDisponibleSchema = {
   type: "object",
   description: "Slot de turno disponible para reservar",
   properties: {
-    medico: ReferenciaSchema,
+    medicoId: { type: "string", example: "1" },
+    medicoNombre: { type: "string", example: "Dr. House" },
     sede: SedeRefSchema,
-    especialidad: { ...ReferenciaSchema, nullable: true },
-    practica: { ...ReferenciaSchema, nullable: true },
+    especialidad: { ...ReferenciaSchema, nullable: true, description: "Presente si el slot es por especialidad" },
+    practica: { ...ReferenciaSchema, nullable: true, description: "Presente si el slot es por práctica" },
     fechaHora: { type: "string", format: "date-time" },
-    costoEstimado: { type: "number", example: 15000 }
+    duracionMins: { type: "integer", example: 30 },
+    costoBase: { type: "number", example: 5000 },
+    nivelCobertura: { type: "string", example: "PARCIAL" },
+    porcentajeCobertura: { type: "number", example: 50 },
+    costoFinal: { type: "number", example: 2500 }
   }
 };
 

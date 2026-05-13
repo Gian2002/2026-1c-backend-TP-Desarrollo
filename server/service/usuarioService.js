@@ -29,7 +29,7 @@ class UsuarioService {
 
 
     validarPassword(password) {
-        const resultado = this.passwordSchema.safeParse(password);
+        const resultado = passwordSchema.safeParse(password);
         if (!resultado.success) {
             throw new ErrorPasswordInvalida(resultado.error.issues);
         }

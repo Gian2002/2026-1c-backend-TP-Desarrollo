@@ -63,9 +63,9 @@ const planPremium = await upsert(PlanModel, { nombre: 'Premium' }, {
 });
 
 // 4. Obras sociales
-await upsert(ObraSocialModel, { nombre: 'OSDE' }, { planes: [planBasico._id, planPremium._id] });
-await upsert(ObraSocialModel, { nombre: 'Luis Pasteur' }, { planes: [planBasico._id] });
-await upsert(ObraSocialModel, { nombre: 'Galeno' }, { planes: [planPremium._id] });
+const osdeOS = await upsert(ObraSocialModel, { nombre: 'OSDE' }, { planes: [planBasico._id, planPremium._id] });
+const pasteurOS = await upsert(ObraSocialModel, { nombre: 'Luis Pasteur' }, { planes: [planBasico._id] });
+const galenoOS = await upsert(ObraSocialModel, { nombre: 'Galeno' }, { planes: [planPremium._id] });
 
 // 5. Medicos (con disponibilidades embebidas)
 await upsert(MedicoModel, { matricula: '12345' }, {
@@ -95,6 +95,10 @@ await upsert(MedicoModel, { matricula: '12346' }, {
 });
 
 // 6. Pacientes
+// Pacientes con distintas combinaciones de obra social/plan para probar el cálculo
+// de cobertura sobre los mismos turnos. Costos base de referencia:
+//   Cardiología 25000 · Pediatría 20000 · Dermatología 22000
+//   labSang 12000 · oftControl 10000 · odontoClean 25000
 await upsert(PacienteModel, { dni: '35123456' }, {
   usuario: userPaciente._id,
   nombre: 'Leo Messi',
@@ -103,6 +107,47 @@ await upsert(PacienteModel, { dni: '35123456' }, {
 await upsert(PacienteModel, { dni: '35923446' }, {
   nombre: 'Carolina Lorenzini',
   fechaNacimiento: new Date('1980-04-12'),
+});
+
+// Sin obra social → todo NO_CUBIERTA, paga el costo base completo.
+await upsert(PacienteModel, { dni: '40111222' }, {
+  nombre: 'Bruno Sin Cobertura',
+  fechaNacimiento: new Date('1990-01-01'),
+});
+
+// OSDE / Básico: cardio PARCIAL 30%, pediatría PARCIAL 50%,
+// labSang TOTAL (gratis), oftControl PARCIAL 40%; dermat y odontoClean sin cobertura.
+await upsert(PacienteModel, { dni: '40111223' }, {
+  nombre: 'Ana Basico OSDE',
+  fechaNacimiento: new Date('1992-03-15'),
+  obraSocial: osdeOS._id,
+  plan: planBasico._id,
+});
+
+// OSDE / Premium: cardio y pediatría TOTAL (gratis), dermat PARCIAL 80%,
+// labSang y oftControl TOTAL, odontoClean PARCIAL 60%.
+await upsert(PacienteModel, { dni: '40111224' }, {
+  nombre: 'Carlos Premium OSDE',
+  fechaNacimiento: new Date('1985-07-22'),
+  obraSocial: osdeOS._id,
+  plan: planPremium._id,
+});
+
+// Luis Pasteur / Básico: mismas coberturas que el plan Básico de OSDE,
+// pero a través de otra obra social.
+await upsert(PacienteModel, { dni: '40111225' }, {
+  nombre: 'Diana Basico Pasteur',
+  fechaNacimiento: new Date('1988-11-05'),
+  obraSocial: pasteurOS._id,
+  plan: planBasico._id,
+});
+
+// Galeno / Premium: mismas coberturas que Premium de OSDE pero por otra obra social.
+await upsert(PacienteModel, { dni: '40111226' }, {
+  nombre: 'Esteban Premium Galeno',
+  fechaNacimiento: new Date('1980-02-14'),
+  obraSocial: galenoOS._id,
+  plan: planPremium._id,
 });
 
 console.log('Seed unificado completado.');

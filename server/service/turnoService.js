@@ -71,6 +71,8 @@ class TurnoService {
             }));
         }
 
+        this.validarFechaHora(body.fechaHora);
+
         const { pacienteId, medicoId, fechaHora, sedeId, especialidadId, practicaId } = body;
 
         if (!especialidadId && !practicaId) {
@@ -520,11 +522,10 @@ class TurnoService {
         const { nivel, porcentajeCobertura } = this._obtenerCoberturaParaSlot(slot, plan);
         const costoFinal = this._calcularCostoFinal(slot.costoBase, nivel, porcentajeCobertura);
 
-        return {
-            medico: slot.medico,
-            especialidad: slot.especialidad,
-            practica: slot.practica,
-            sede: slot.sede,
+        const resultado = {
+            medicoId: slot.medico?.id ?? slot.medico?._id ?? null,
+            medicoNombre: slot.medico?.nombre ?? null,
+            sede: slot.sede ? { id: slot.sede.id ?? slot.sede._id, nombre: slot.sede.nombre } : null,
             fechaHora: slot.fechaHora,
             duracionMins: slot.duracionMins,
             costoBase: slot.costoBase,
@@ -532,6 +533,20 @@ class TurnoService {
             porcentajeCobertura,
             costoFinal
         };
+
+        if (slot.especialidad) {
+            resultado.especialidad = {
+                id: slot.especialidad.id ?? slot.especialidad._id,
+                nombre: slot.especialidad.nombre
+            };
+        } else if (slot.practica) {
+            resultado.practica = {
+                id: slot.practica.id ?? slot.practica._id,
+                nombre: slot.practica.nombre
+            };
+        }
+
+        return resultado;
     }
 
     _obtenerCoberturaParaSlot(slot, plan) {

@@ -3,8 +3,10 @@ import PlanRepository from '../repositories/planRepository.js';
 import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
-    ErrorObraSocialNoEncontrado
+    ErrorObraSocialNoEncontrado,
+    ErrorObraSocialInvalida
 } from '../errors/obraSocialErrors.js';
+import { nombreObraSocialSchema } from '../validators/obraSocialValidator.js';
 
 class ObraSocialService {
     static _instance;
@@ -27,11 +29,22 @@ class ObraSocialService {
     }
 
 
+    validarNombreObraSocial(obraSocial) {
+        if (obraSocial.nombre !== undefined) {
+            const resultado = nombreObraSocialSchema.safeParse(obraSocial.nombre);
+            if (!resultado.success) {
+                throw new ErrorObraSocialInvalida(resultado.error.issues);
+            }
+        }
+    }
+
     crearObraSocial(obraSocial) {
 
     if (!obraSocial || !obraSocial.nombre) {
         return Promise.reject(new ErrorObraSocialCamposFaltantes(obraSocial));
     }
+
+    this.validarNombreObraSocial(obraSocial);
 
     const planesIds = obraSocial.planesIds || [];
 
@@ -71,6 +84,8 @@ class ObraSocialService {
     }
 
     actualizarObraSocialPorId(id, obraSocial) {
+        this.validarNombreObraSocial(obraSocial);
+
         return this.obraSocialRepository.actualizarPorId(id, obraSocial)
             .then(obraSocial => this.validarExistencia(id, obraSocial));
     }

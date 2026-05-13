@@ -1,7 +1,10 @@
+import mongoose from 'mongoose';
 import { CambioEstadoTurnoModel } from '../domain/schemas/CambioEstadoTurnoSchema.js';
 
 function idOf(value) {
-  return value?.id ?? value?._id ?? value;
+  if (value === null || value === undefined) return value;
+  if (value instanceof mongoose.Types.ObjectId || typeof value === 'string') return value;
+  return value._id ?? value.id ?? value;
 }
 
 class CambioEstadoTurnoRepository {

@@ -7,7 +7,7 @@ function idOf(value) {
 }
 
 const POBLAR = [
-  { path: 'medico', populate: { path: 'usuario especialidades practicas sedes' } },
+  { path: 'medico', populate: 'usuario especialidades practicas sedes disponibilidades.sede disponibilidades.especialidad disponibilidades.practica' },
   { path: 'paciente', populate: { path: 'usuario obraSocial plan' } },
   { path: 'practica' },
   { path: 'especialidad' },

@@ -26,6 +26,13 @@ class ErrorTurnoCamposFaltantes extends TurnoError {
   }
 }
 
+class ErrorFechaHoraInvalida extends TurnoError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 class ErrorTurnoCancelacionInvalida extends TurnoError {
     constructor(){
         super(422, `No se puede cancelar el turno con menos de una hora de anticipación`);
@@ -135,4 +142,5 @@ export {
   ErrorReservaSlotNoDisponible,
   ErrorTurnoAutorRequerido,
   ErrorTurnoAutorNoAutorizado
+  ErrorFechaHoraInvalida
 };

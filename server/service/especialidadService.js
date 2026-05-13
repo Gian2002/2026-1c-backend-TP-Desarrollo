@@ -5,6 +5,9 @@ import {
     ErrorEspecialidadNoEncontradaNombre,
     ErrorEspecialidadNoEncontrada
 } from '../errors/especialidadErrors.js';
+import { nombreEspecialidadSchema, duracionEspecialidadSchema, costoSchema } from '../validators/especialidadValidator.js';
+import { ErrorEspecialidadInvalida } from '../errors/especialidadErrors.js';
+
 
 class EspecialidadService {
     static _instance;
@@ -34,14 +37,39 @@ class EspecialidadService {
         });
     }
 
-    // obtenerEspecialidadPorNombre(nombre) {
-    //     return this.especialidadRepository.buscarPorNombre(nombre);
-    // }
+    validarNombreEspecialidad(especialidad) {
+        if (especialidad.nombre !== undefined) {
+        const resultado = nombreEspecialidadSchema.safeParse(especialidad.nombre);
+            if (!resultado.success) throw new ErrorEspecialidadInvalida(resultado.error.issues);
+        }
+    }
+
+    validarDuracionEspecialidad(especialidad) {
+        if (especialidad.duracionTurnoEnMins !== undefined) {
+        const resultado = duracionEspecialidadSchema.safeParse(especialidad.duracionTurnoEnMins);
+            if (!resultado.success) throw new ErrorEspecialidadInvalida(resultado.error.issues);
+        }
+    }
+
+    validarCostoEspecialidad(especialidad) {
+        if (especialidad.costoConsulta !== undefined) {
+            const resultado = costoSchema.safeParse(especialidad.costoConsulta);
+            if (!resultado.success) throw new ErrorEspecialidadInvalida(resultado.error.issues);
+        }
+    }
 
     crearEspecialidad(especialidad) {
-        if (!especialidad || !especialidad.nombre || !especialidad.duracionTurnoEnMins || !especialidad.costoConsulta) {
+        if (!especialidad || 
+            !especialidad.nombre || 
+            !especialidad.duracionTurnoEnMins ||
+             especialidad.costoConsulta === undefined || 
+             especialidad.costoConsulta === null) {
             return Promise.reject(new ErrorEspecialidadCamposFaltantes(especialidad));
         }
+
+        this.validarNombreEspecialidad(especialidad);
+        this.validarDuracionEspecialidad(especialidad);
+        this.validarCostoEspecialidad(especialidad);
 
          return this.especialidadRepository.obtenerTodos()
             .then(especialidades => {
@@ -59,6 +87,11 @@ class EspecialidadService {
     }
 
     actualizarEspecialidadPorId(id, especialidad) {
+
+        this.validarNombreEspecialidad(especialidad);
+        this.validarDuracionEspecialidad(especialidad);
+        this.validarCostoEspecialidad(especialidad);
+
         return this.especialidadRepository.obtenerTodos()
             .then(especialidades => {
                 if (especialidad.nombre) {

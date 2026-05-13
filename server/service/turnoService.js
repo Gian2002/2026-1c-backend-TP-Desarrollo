@@ -8,6 +8,10 @@ import NotificacionesManager from '../domain/factories/NotificacionesManager.js'
 import CambioEstadoTurnoRepository from '../repositories/cambioEstadoTurnoRepository.js';
 import Agenda from '../domain/models/Agenda.js';
 import { EstadoTurno, NivelCobertura } from '../domain/enums/Enums.js';
+import { DiaSemana } from '../domain/enums/Enums.js';
+import { EstadoTurno } from '../domain/enums/Enums.js';
+import { fechaHoraSchema } from '../validators/turnoValidator.js';
+import { ErrorFechaHoraInvalida } from '../errors/turnoErrors.js';
 
 import {
     ErrorTurnoCamposFaltantes,
@@ -117,6 +121,49 @@ class TurnoService {
                     costo: costoFinal,
                     estado: EstadoTurno.RESERVADO
                 });
+    validarFechaHora(fechaHora) {
+    const resultado = fechaHoraSchema.safeParse(fechaHora);
+    if (!resultado.success) {
+        throw new ErrorFechaHoraInvalida(resultado.error.issues);
+    }
+    }
+
+    crearTurno(turno) {
+        if (!turno || !turno.medico || !turno.paciente || !turno.fechaHora || !turno.practica || !turno.sede || turno.costo === undefined || turno.costo === null) {
+            return Promise.reject(new ErrorTurnoCamposFaltantes(turno));
+        }
+
+        this.validarFechaHora(turno.fechaHora);
+
+        let validaciones = [
+            this.medicoService.obtenerMedicoPorId(turno.medico),
+            this.sedeService.obtenerSedePorId(turno.sede),
+            this.pacienteService.obtenerPacientePorId(turno.paciente),
+            this.practicaService.obtenerPracticaPorId(turno.practica)
+        ];
+
+        return Promise.all(validaciones)
+            .then(([medico, sede, paciente, practica]) => {
+
+                return this.turnoRepository.buscarPorMedicoYFecha(turno.medico, turno.fechaHora)
+                    .then(existente => {
+                        if (existente) {
+                            throw new ErrorTurnoYaExiste(turno.fechaHora);
+                        }
+                        this.validarDisponibilidadMedico(medico, turno.fechaHora);
+                        return this.turnoRepository.crear({
+                            ...turno,
+                            medico,
+                            sede,
+                            paciente,
+                            practica
+                        });
+                    })
+                    .then(turnoCreado => {
+                        // Notificar al médico de la nueva reserva
+                        this.notificacionesManager.notificarReservaTurno(turnoCreado);
+                        return turnoCreado;
+                    });
             });
         }).then(turnoCreado => {
             // Notificar al médico de la nueva reserva
@@ -126,6 +173,11 @@ class TurnoService {
     }
 
     actualizarTurnoPorId(id, datos) {
+
+        if (datos.fechaHora !== undefined) {
+        this.validarFechaHora(datos.fechaHora);
+        }
+
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);

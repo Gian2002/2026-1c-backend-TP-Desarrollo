@@ -31,10 +31,18 @@ class ErrorEspecialidadCamposFaltantes extends EspecialidadError {
     }
 }
 
+class ErrorEspecialidadInvalida extends EspecialidadError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 export {
     EspecialidadError,
     ErrorEspecialidadNoEncontrada,
     ErrorEspecialidadYaExiste,
     ErrorEspecialidadNoEncontradaNombre,
-    ErrorEspecialidadCamposFaltantes
+    ErrorEspecialidadCamposFaltantes,
+    ErrorEspecialidadInvalida
 };

@@ -1,4 +1,5 @@
 import UsuarioRepository from '../repositories/usuarioRepository.js';
+import { passwordSchema } from '../validators/usuarioValidator.js';
 
 import {
     ErrorUsuarioCamposFaltantes,
@@ -28,13 +29,11 @@ class UsuarioService {
 
 
     validarPassword(password) {
-
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
-
-    if (!regex.test(password)) {
-       throw new ErrorPasswordInvalida();
-    }
-    }
+        const resultado = this.passwordSchema.safeParse(password);
+        if (!resultado.success) {
+            throw new ErrorPasswordInvalida(resultado.error.issues);
+        }
+    } // Está bien que sea sincrono ya que la regex es una operación rápida y no involucra operaciones de E/S o procesos que puedan bloquear el event loop.
 
 
     crearUsuario(usuario) {

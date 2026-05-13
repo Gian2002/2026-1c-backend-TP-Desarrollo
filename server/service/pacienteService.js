@@ -6,6 +6,9 @@ import {
     ErrorPacienteYaExiste,
     ErrorPacienteNoEncontrado
 } from '../errors/pacienteErrors.js';
+import { nombreSchema, dniSchema, fechaNacimientoSchema } from '../validators/pacienteValidator.js';
+import { ErrorPacienteInvalido } from '../errors/pacienteErrors.js';
+
 
 class PacienteService {
     static _instance;
@@ -29,12 +32,36 @@ class PacienteService {
             .then(paciente => this.validarExistencia(id, paciente));
     }
 
+    validarNombre(paciente) {
+        if (paciente.nombre !== undefined) {
+        const resultado = nombreSchema.safeParse(paciente.nombre);
+        if (!resultado.success) throw new ErrorPacienteInvalido(resultado.error.issues);
+        }   
+    }
+
+    validarDni(paciente) {
+        if (paciente.dni !== undefined) {
+        const resultado = dniSchema.safeParse(paciente.dni);
+        if (!resultado.success) throw new ErrorPacienteInvalido(resultado.error.issues);
+        }   
+    }
+
+    validarFechaNacimiento(paciente) {
+        if (paciente.fechaNacimiento !== undefined) {
+        const resultado = fechaNacimientoSchema.safeParse(paciente.fechaNacimiento);
+        if (!resultado.success) throw new ErrorPacienteInvalido(resultado.error.issues);
+        }   
+    }
 
     crearPaciente(paciente) {
 
     if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento) {
         return Promise.reject(new ErrorPacienteCamposFaltantes(paciente));
     }
+
+    this.validarNombre(paciente);
+    this.validarDni(paciente);
+    this.validarFechaNacimiento(paciente);
 
     return this.pacienteRepository.buscarPorDni(paciente.dni)
 
@@ -91,6 +118,10 @@ class PacienteService {
     let obraSocial = null;
     let plan = null;
 
+    this.validarNombre(paciente);
+    this.validarDni(paciente);
+    this.validarFechaNacimiento(paciente);
+
     return this.pacienteRepository.buscarPorId(id)
         .then(existente => {
             this.validarExistencia(id, existente);
@@ -131,7 +162,7 @@ class PacienteService {
 
             return this.pacienteRepository.actualizarPorId(id, pacienteActualizado);
         });
-}
+    }
 
     validarExistencia(id, paciente) {
         if (!paciente) {

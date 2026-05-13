@@ -1,3 +1,7 @@
+import {  matriculaSchema,
+          nombreSchema,
+          disponibilidadesSchema,
+          disponibilidadSchema  } from '../validators/medicoValidator.js';
 import MedicoRepository from '../repositories/medicoRepository.js';
 import EspecialidadService from './especialidadService.js';
 import PracticaService from './practicaService.js';
@@ -7,12 +11,15 @@ import { DiaSemana } from '../domain/enums/Enums.js';
 import {
   ErrorMedicoCamposFaltantes,
   ErrorMedicoYaExiste,
+  ErrorMatriculaInvalida,
+  ErrorNombreInvalido,
   ErrorMedicoNoEncontrado,
   ErrorDisponibilidadCamposFaltantes,
   ErrorDisponibilidadesVacias,
   ErrorDisponibilidadServiciosAmbiguos,
   ErrorDisponibilidadSedeInvalida,
   ErrorDisponibilidadServicioInvalido,
+  ErrorDisponibilidadInvalida,
   ErrorCamposFaltantesEspecialidades,
   ErrorCamposFaltantesPractica,
   ErrorEspecialidadNoAsignadaAlMedico,
@@ -45,9 +52,30 @@ class MedicoService {
       .then(medico => this.validarExistencia(id, medico));
   }
 
+  validarNombre(nombre) {
+    const nombreValidation = nombreSchema.safeParse(nombre);
+    if (!nombreValidation.success) {
+      throw new ErrorNombreInvalido(nombreValidation.error.issues);
+    }
+  } // Está bien que sea sincrono ya que no tocan el repository ni devuelven promesas
+
+  validarMatricula(matricula) {
+    const matriculaValidation = matriculaSchema.safeParse(matricula);
+    if (!matriculaValidation.success) {
+      throw new ErrorMatriculaInvalida(matriculaValidation.error.issues);
+    }
+  } // Está bien que sea sincrono ya que no tocan el repository ni devuelven promesas
+
   crearMedico(medico) {
     if (!medico || !medico.matricula || !medico.nombre) {
       return Promise.reject(new ErrorMedicoCamposFaltantes(medico));
+    }
+      
+    this.validarNombre(medico.nombre);
+    this.validarMatricula(medico.matricula);
+
+    if(medico.disponibilidades) {
+        this.validarDisponibilidades(medico.disponibilidades);
     }
 
     return this.medicoRepository.buscarPorMatricula(medico.matricula)
@@ -72,6 +100,14 @@ class MedicoService {
   }
 
   actualizarMedicoPorId(id, medico) {
+    if (medico.nombre !== undefined) {
+        this.validarNombre(medico.nombre);
+    }
+
+    if (medico.matricula !== undefined) {
+        this.validarMatricula(medico.matricula);
+    }
+    
     return this.medicoRepository.buscarPorId(id)
       .then(existente => this.validarExistencia(id, existente))
       .then(() => Promise.all([
@@ -150,6 +186,36 @@ class MedicoService {
       })
       .then(medico => this.validarExistencia(id, medico));
   }
+validarDisponibilidades(input) {
+    const schema = Array.isArray(input) ? disponibilidadesSchema : disponibilidadSchema;
+    const resultado = schema.safeParse(input);
+    if (!resultado.success) {
+        throw new ErrorDisponibilidadInvalida(resultado.error.issues);
+    }
+}
+  
+eliminarDisponibilidadPorMedicoId(id, disponibilidad) {
+    if (!disponibilidad) {
+        throw new ErrorDisponibilidadInvalida([{ message: 'La disponibilidad es requerida' }]);
+    }
+
+    this.validarDisponibilidades(disponibilidad);
+
+    return this.medicosRepository.eliminarDisponibilidadPorMedicoId(id, disponibilidad.diaSemana, disponibilidad.horaDesde, disponibilidad.horaHasta)
+        .then(medico => this.validarExistencia(id, medico));
+  }
+
+actualizarDisponibilidadesPorMedicoId(id, body) {
+    if (!body || !body.disponibilidades) {
+        throw new ErrorDisponibilidadInvalida([{ message: 'Las disponibilidades son requeridas' }]);
+    }
+
+    this.validarDisponibilidades(body.disponibilidades);
+
+    return this.medicosRepository
+        .reemplazarDisponibilidadesPorId(id, body)
+        .then(medico => this.validarExistencia(id, medico));
+}
 
   actualizarDisponibilidadesPorMedicoId(id, body) {
     if (!body || !Array.isArray(body.disponibilidades) || body.disponibilidades.length === 0) {
@@ -180,6 +246,20 @@ class MedicoService {
         return medico.especialidades;
       });
   }
+  agregarDisponibilidadesPorMedicoId(id, body) {
+    if (!body || !body.disponibilidades) {
+        throw new ErrorDisponibilidadInvalida([{ message: 'Las disponibilidades son requeridas' }]);
+    }
+
+    this.validarDisponibilidades(body.disponibilidades); // cubre array vacío y campos inválidos
+
+    return this.medicoRepository
+        .actualizarDisponibilidadesPorId(id, body)
+        .then(medico => {
+            this.validarExistencia(id, medico);
+            return medico;
+        });
+}
 
   agregarEspecialidadPorMedicoId(idMedico, body) {
     if (!body || !body.nombre) {

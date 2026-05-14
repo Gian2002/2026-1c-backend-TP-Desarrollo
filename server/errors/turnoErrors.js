@@ -123,6 +123,24 @@ class ErrorTurnoAutorNoAutorizado extends TurnoError {
     }
 }
 
+class ErrorTurnoActorNoEsMedico extends TurnoError {
+    constructor() {
+        super(403, 'Esta acción solo puede ser realizada por el médico del turno');
+    }
+}
+
+class ErrorTurnoEstadoNoMutableDirectamente extends TurnoError {
+    constructor() {
+        super(400, 'No se puede modificar el estado por este endpoint. Usá /aceptar, /cancelar, /reprogramar o /realizar');
+    }
+}
+
+class ErrorTurnoFiltroEstadoInvalido extends TurnoError {
+    constructor(valor, validos) {
+        super(400, `Filtro de estado inválido: "${valor}". Valores aceptados: ${validos.join(', ')}`);
+    }
+}
+
 export {
   TurnoError,
   ErrorTurnoNoEncontrado,
@@ -142,5 +160,8 @@ export {
   ErrorReservaSlotNoDisponible,
   ErrorTurnoAutorRequerido,
   ErrorTurnoAutorNoAutorizado,
+  ErrorTurnoActorNoEsMedico,
+  ErrorTurnoEstadoNoMutableDirectamente,
+  ErrorTurnoFiltroEstadoInvalido,
   ErrorFechaHoraInvalida
 };

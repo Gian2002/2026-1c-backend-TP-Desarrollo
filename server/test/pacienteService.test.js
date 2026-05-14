@@ -388,7 +388,7 @@ describe('PacienteService (integración con DB)', () => {
             return;
         }
 
-        const turnosCancelados = await turnoService.obtenerTurnosPorUsuarioYEstado('paciente', usuarioMesiId, 'cancelados');
+        const turnosCancelados = await turnoService.obtenerTurnosPorUsuarioYEstado('paciente', usuarioMesiId, 'CANCELADO');
 
         expect(Array.isArray(turnosCancelados)).toBe(true);
     });

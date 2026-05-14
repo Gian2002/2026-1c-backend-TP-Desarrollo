@@ -61,10 +61,11 @@ class NotificacionRepository {
     return NotificacionModel.findByIdAndDelete(notificacionId).exec();
   }
 
-  eliminarPorTurnoId(turnoId) {
+  eliminarRecordatoriosPorTurnoId(turnoId) {
     if (!mongoose.isValidObjectId(turnoId)) return Promise.resolve([]);
-    return NotificacionModel.find({ turno: turnoId }).then(docs => {
-      return NotificacionModel.deleteMany({ turno: turnoId }).then(() => docs);
+    const filtro = { turno: turnoId, diaVisible: { $ne: null } };
+    return NotificacionModel.find(filtro).then(docs => {
+      return NotificacionModel.deleteMany(filtro).then(() => docs);
     });
   }
 

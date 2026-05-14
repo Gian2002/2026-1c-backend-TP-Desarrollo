@@ -91,31 +91,44 @@ describe('Notificaciones (integración con DB)', () => {
 		}
 	});
 
-	test('recordatorio de turno del día anterior se crea al confirmar el turno', async () => {
+	test('recordatorio de turno del día anterior se crea al aceptar el turno (paciente y médico)', async () => {
 		const turnoDoc = await TurnoModel.findOne({
 			estado: EstadoTurno.RESERVADO
-		}).sort({ fechaHora: 1 }).exec();
+		}).sort({ fechaHora: 1 }).populate({ path: 'medico', populate: 'usuario' }).exec();
 
 		if (!turnoDoc) throw new Error('No hay turnos reservados para mañana en la DB. Ejecutá `npm run seed`');
 
 		const turno = turnoDoc;
 		const originalEstado = turno.estado;
-
-		// Confirmar turno → debe generarse la notificación de recordatorio
-		await TurnoService.instance().actualizarTurnoPorId(turno._id ?? turno.id, { estado: EstadoTurno.CONFIRMADO });
-		await new Promise(r => setTimeout(r, 200));
+		const turnoId = turno._id ?? turno.id;
+		const medicoUsuarioId = turno.medico?.usuario?._id ?? turno.medico?.usuario;
 
 		const pacienteDoc = await PacienteModel.findById(turno.paciente).exec();
-		const usuarioId = pacienteDoc?.usuario ?? destinatario._id;
-		const nuevas = await repo.obtenerNuevasPorUsuarioId(usuarioId);
-		expect(Array.isArray(nuevas)).toBe(true);
-		expect(nuevas.some(n => /Recordatorio: Mañana tienes turno/.test(n.mensaje) || /Recordatorio: tienes un turno mañana/.test(n.mensaje))).toBe(true);
+		const pacienteUsuarioId = pacienteDoc?.usuario ?? destinatario._id;
+
+		// Notificaciones previas del turno (para detectar las recién creadas)
+		const previas = await repo.buscarPorTurnoId(turnoId);
+		const idsPrevias = new Set(previas.map(n => String(n._id ?? n.id)));
+
+		// Aceptar turno → debe generarse el recordatorio para paciente y médico
+		await TurnoService.instance().aceptarTurnoPorId(turnoId, { usuarioId: String(medicoUsuarioId) });
+		await new Promise(r => setTimeout(r, 300));
+
+		const todas = await repo.buscarPorTurnoId(turnoId);
+		const recordatorioRegex = /Recordatorio: Mañana tienes turno|Recordatorio: tienes un turno mañana/;
+		const nuevas = todas.filter(n => !idsPrevias.has(String(n._id ?? n.id)));
+
+		const destinatarioId = n => String(n.destinatario?._id ?? n.destinatario?.id ?? n.destinatario);
+
+		const recordatorioPaciente = nuevas.find(n => recordatorioRegex.test(n.mensaje) && destinatarioId(n) === String(pacienteUsuarioId));
+		const recordatorioMedico = nuevas.find(n => recordatorioRegex.test(n.mensaje) && destinatarioId(n) === String(medicoUsuarioId));
+
+		expect(recordatorioPaciente).toBeDefined();
+		expect(recordatorioMedico).toBeDefined();
 
 		// cleanup: eliminar notificaciones creadas y restaurar el estado del turno
-		const turnoId = turno._id ?? turno.id;
-		const creadas = nuevas.filter(n => String(n.turno) === String(turnoId));
-		await Promise.all(creadas.map(n => repo.eliminarPorId(n._id ?? n.id)));
-		await TurnoModel.findByIdAndUpdate(turnoId, { estado: originalEstado }).exec();
+		await Promise.all(nuevas.map(n => repo.eliminarPorId(n._id ?? n.id)));
+		await TurnoModel.findByIdAndUpdate(turnoId, { estado: originalEstado, historialEstados: [] }).exec();
 	});
 
 	test('obtener notificaciones por usuario', async () => {

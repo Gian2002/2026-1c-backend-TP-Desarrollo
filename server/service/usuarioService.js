@@ -58,10 +58,18 @@ class UsuarioService {
     }
 
     actualizarUsuarioPorId(id, usuario) {
-        return this.usuarioRepository
-            .actualizarPorId(id, usuario)
-            .then(usuario => this.validarExistencia(id, usuario));
-    }
+    return this.usuarioRepository
+        .actualizarPorId(id, usuario)
+        .then(usuarioActualizado =>
+            this.validarExistencia(id, usuarioActualizado)
+        )
+        .catch(error => {
+            if (error.code === 11000) {
+                throw new ErrorUsuarioYaExiste(usuario.nombreUsuario);
+            }
+            throw error;
+        });
+}
 
     eliminarUsuarioPorId(id) {
         return this.usuarioRepository.buscarPorId(id)

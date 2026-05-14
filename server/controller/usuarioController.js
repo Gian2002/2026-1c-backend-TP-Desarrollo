@@ -1,4 +1,5 @@
 import { usuarioService } from '../service/index.js';
+import { usuarioDTO } from '../dtos/usuarioDTO.js';
 
 class UsuarioController {
 
@@ -12,19 +13,19 @@ class UsuarioController {
 
     obtenerUsuarios(req, res) {
         return this.usuarioService.obtenerUsuarios()
-            .then(usuarios => res.status(200).json(usuarios));
+            .then(usuarios => res.status(200).json(usuarios.map(usuarioDTO)));
     }
 
     obtenerUsuarioPorId(req, res) {
         return this.usuarioService.obtenerUsuarioPorId(req.params.id)
-            .then(usuario => res.status(200).json(usuario));
+            .then(usuario => res.status(200).json(usuarioDTO(usuario)));
     }
 
     crearUsuario(req, res) {
         return this.usuarioService.crearUsuario(req.body)
             .then(usuario => res.status(201).json({
                 message: `Usuario ${usuario.toJSON().nombreUsuario} creado correctamente`,
-                data: usuario
+                data: usuarioDTO(usuario)
             }));
     }
 
@@ -33,7 +34,7 @@ class UsuarioController {
             .actualizarUsuarioPorId(req.params.id, req.body)
             .then(usuario => res.status(200).json({
                 message: `Usuario con id ${usuario.id} actualizado correctamente`,
-                data: usuario
+                data: usuarioDTO(usuario)
             }));
     }
 
@@ -42,7 +43,7 @@ class UsuarioController {
             .eliminarUsuarioPorId(req.params.id)
             .then(usuario => res.status(200).json({
                 message: `Usuario con id ${usuario.id} eliminado correctamente`,
-                data: usuario
+                data: usuarioDTO(usuario)
             }));
     }
 

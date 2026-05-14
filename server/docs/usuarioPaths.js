@@ -65,7 +65,7 @@ export default {
             },
             example: {
               nombreUsuario: "juan.perez",
-              password: "secret123"
+              password: "Secret123"
             }
           }
         }

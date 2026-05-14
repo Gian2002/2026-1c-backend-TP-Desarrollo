@@ -1,4 +1,5 @@
 import { notificacionesService } from '../service/index.js';
+import { notificacionDTO } from '../dtos/notificacionDTO.js';
 
 class NotificacionesController {
 
@@ -13,19 +14,19 @@ class NotificacionesController {
     obtenerNotificaciones(req, res) {
         return this.notificacionesService
             .obtenerNotificacionesPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones));
+            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
     }
 
     obtenerNotificacionesNuevas(req, res) {
         return this.notificacionesService
             .obtenerNotificacionesNuevasPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones));
+            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
     }
 
     obtenerNotificacionesLeidas(req, res) {
         return this.notificacionesService
             .obtenerNotificacionesLeidasPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones));
+            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
     }
 
     marcarNotificacionComoLeida(req, res) {
@@ -33,7 +34,7 @@ class NotificacionesController {
             .marcarNotificacionComoLeida(req.params.id, req.params.notificacionId)
             .then(notificacion => res.status(200).json({
                 message: `Notificacion con id ${notificacion.id} marcada como leida`,
-                data: notificacion
+                data: notificacionDTO(notificacion)
             }));
     }
 

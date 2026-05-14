@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { NotificacionModel } from '../domain/schemas/NotificacionSchema.js';
 
 function idOf(value) {
-  return value?.id ?? value?._id ?? value;
+  return value?._id ?? value?.id ?? value;
 }
 
 const POBLAR = 'destinatario remitente turno';

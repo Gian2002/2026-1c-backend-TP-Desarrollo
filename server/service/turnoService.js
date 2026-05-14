@@ -427,7 +427,7 @@ class TurnoService {
             fechaHoraIngreso: new Date(),
             estado: nuevoEstado,
             motivo: motivo ?? '',
-            usuario: usuario?._id ?? usuario?.id ?? usuario ?? null,
+            usuario: usuario?._id ?? usuario ?? null,
         };
 
         const nuevoHistorial = [...(turno.historialEstados ?? []), cambioEstado];

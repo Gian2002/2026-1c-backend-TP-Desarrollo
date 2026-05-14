@@ -3,7 +3,7 @@ import { TurnoModel } from '../domain/schemas/TurnoSchema.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
 
 function idOf(value) {
-  return value?.id ?? value?._id ?? value;
+  return value?._id ?? value?.id ?? value;
 }
 
 const POBLAR = [
@@ -59,7 +59,7 @@ class TurnoRepository {
         usuario: idOf(h.usuario) ?? null,
       }));
     }
-    return TurnoModel.findByIdAndUpdate(id, update, { new: true }).populate(POBLAR).exec();
+    return TurnoModel.findByIdAndUpdate(id, update, { returnDocument: 'after' }).populate(POBLAR).exec();
   }
 
   eliminarPorId(id) {

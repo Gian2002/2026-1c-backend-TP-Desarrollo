@@ -12,10 +12,14 @@ function obtenerIdUsuario(entidad) {
 
   if (typeof entidad === 'object') {
     const usuario = entidad.usuario;
+
     if (usuario !== undefined && usuario !== null) {
-      return typeof usuario === 'object' ? (usuario.id ?? usuario) : usuario;
+      return typeof usuario === 'object'
+        ? (usuario._id ?? usuario.id ?? usuario)
+        : usuario;
     }
-    return entidad.id ?? entidad;
+
+    return entidad._id ?? entidad.id ?? entidad;
   }
 
   return entidad;

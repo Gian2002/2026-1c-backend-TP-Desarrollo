@@ -98,7 +98,7 @@ const MedicoIdParam = {
   name: "id",
   in: "path",
   required: true,
-  description: "ID del médico",
+  description: "ID del usuario del médico",
   schema: { type: "string" }
 };
 

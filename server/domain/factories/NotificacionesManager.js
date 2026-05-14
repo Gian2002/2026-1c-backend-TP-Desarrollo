@@ -119,22 +119,25 @@ class NotificacionesManager {
      * @returns {Promise<Notificacion>}
      */
     notificarCancelacionTurno(turno, usuarioIdCancelador) {
-        try {
-            const notificacion = this.factory.crearNotificacionCancelacionTurno(turno, usuarioIdCancelador);
+    try {
+        const turnoId = turno?.id ?? turno;
 
-            try {
-                const turnoId = turno?.id ?? turno;
-                this.eliminarRecordatoriosPorTurno(turnoId);
-            } catch (err) {
-                console.error('Error eliminando recordatorios al cancelar turno:', err);
-            }
+        return this.eliminarRecordatoriosPorTurno(turnoId)
+            .then(() => {
+                const notificacion =
+                    this.factory.crearNotificacionCancelacionTurno(
+                        turno,
+                        usuarioIdCancelador
+                    );
 
-            return this.persistirNotificacion(notificacion);
-        } catch (error) {
-            console.error('Error al crear notificación de cancelación:', error);
-            return Promise.resolve(null);
-        }
+                return this.persistirNotificacion(notificacion);
+            });
+
+    } catch (error) {
+        console.error('Error al crear notificación de cancelación:', error);
+        return Promise.resolve(null);
     }
+}
 
     /**
      * Notifica al otro lado del turno cuando uno de los dos lo reprograma.

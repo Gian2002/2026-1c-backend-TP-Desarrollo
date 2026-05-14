@@ -1,4 +1,6 @@
 import { especialidadService } from '../service/index.js';
+import {especialidadDTO} from '../dtos/especialidadDTO.js';
+import { id } from 'zod/locales';
 
 class EspecialidadController {
     static _instance;
@@ -11,12 +13,12 @@ class EspecialidadController {
 
     obtenerEspecialidades(req, res) {
         return this.especialidadService.obtenerEspecialidades()
-            .then(especialidades => res.status(200).json(especialidades));
+            .then(especialidades => res.status(200).json(especialidades.map(especialidadDTO(especialidad))));
     }
 
     obtenerEspecialidadPorId(req, res) {
         return this.especialidadService.obtenerEspecialidadPorId(req.params.id)
-            .then(especialidad => res.status(200).json(especialidad));
+            .then(especialidad => res.status(200).json(especialidadDTO(especialidad)));
     }
 
     // obtenerEspecialidadPorNombre(req, res) {
@@ -28,7 +30,7 @@ class EspecialidadController {
         return this.especialidadService.crearEspecialidad(req.body)
             .then(especialidad => res.status(201).json({
                 message: `Especialidad con nombre ${especialidad.nombre} creada correctamente`,
-                data: especialidad
+                data: especialidadDTO(especialidad)
             }));
     }
 
@@ -36,7 +38,7 @@ class EspecialidadController {
         return this.especialidadService.actualizarEspecialidadPorId(req.params.id, req.body)
             .then(especialidad => res.status(200).json({
                 message: `Especialidad con id ${especialidad.id} actualizada correctamente`,
-                data: especialidad
+                data: especialidadDTO(especialidad)
             }));
     }
 
@@ -44,7 +46,7 @@ class EspecialidadController {
         return this.especialidadService.eliminarEspecialidadPorId(req.params.id)
             .then(especialidad => res.status(200).json({
                 message: `Especialidad con id ${especialidad.id} eliminada correctamente`,
-                data: especialidad
+                data: especialidadDTO(especialidad)
             }));
     }
 

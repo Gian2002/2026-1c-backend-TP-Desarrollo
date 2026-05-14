@@ -1,4 +1,5 @@
 import { turnoService } from '../service/index.js';
+import { turnoDTO, turnoResumenDTO} from '../dtos/turnoDTO.js';
 
 class TurnoController {
     static _instance;
@@ -11,19 +12,19 @@ class TurnoController {
 
     obtenerTurnos(req, res) {
         return this.turnoService.obtenerTurnos()
-            .then(turno => res.status(200).json(turno));
+            .then(turnos => res.status(200).json(turnos.map(turnoResumenDTO)));
     }
 
     obtenerTurnoPorId(req, res) {
         return this.turnoService.obtenerTurnoPorId(req.params.id)
-            .then(turno => res.status(200).json(turno));
+            .then(turno => res.status(200).json(turnoDTO(turno)));
     }
 
     crearTurno(req, res) {
         return this.turnoService.crearTurno(req.body)
             .then(turno => res.status(201).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} creado correctamente`,
-                data: turno
+                data: turnoDTO(turno)
             }))
     }
 
@@ -32,7 +33,7 @@ class TurnoController {
             .then(turno => {
                 res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} actualizado correctamente`,
-                data: turno
+                data: turnoDTO(turno)
                 });
             })
     }
@@ -41,7 +42,7 @@ class TurnoController {
         return this.turnoService.eliminarTurnoPorId(req.params.id)
             .then(turno => res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} eliminado correctamente`,
-                data: turno
+                data: turnoResumenDTO(turno)
             }))
     }
 
@@ -54,7 +55,7 @@ class TurnoController {
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} cancelado correctamente`,
-                data: turno
+                data: turnoDTO(turno)
             }));
     }
 
@@ -67,7 +68,7 @@ class TurnoController {
             .then(turno => res.status(200).json({
                 message:
                     `Turno reprogramado a ${new Date(turno.fechaHora).toISOString()}`,
-                data: turno
+                data: turnoResumenDTO(turno)
             }));
     }
 
@@ -82,7 +83,7 @@ class TurnoController {
                 id,
                 estado
             )
-            .then(turnos => res.status(200).json(turnos));
+            .then(turnos => res.status(200).json(turnos.map(turnoResumenDTO)));
     }
 
     obtenerTurnosPorMedico(req, res) {
@@ -96,7 +97,7 @@ class TurnoController {
                 id,
                 estado
             )
-            .then(turnos => res.status(200).json(turnos));
+            .then(turnos => res.status(200).json(turnos.map(turnoResumenDTO)));
     }
 
     realizarTurno(req, res) {
@@ -106,7 +107,7 @@ class TurnoController {
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} marcado como realizado`,
-                data: turno
+                data: turnoDTO(turno)
             }));
     }
 
@@ -133,7 +134,7 @@ class TurnoController {
             fechaHasta,
             ordenarPor,
             direccion
-        }).then(resultado => res.status(200).json(resultado));
+        }).then(resultado => res.status(200).json(resultado.map(turnoResumenDTO)));
     }
 
     static instance() {

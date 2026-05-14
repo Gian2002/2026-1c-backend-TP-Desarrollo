@@ -1,4 +1,6 @@
 import { pacienteService } from '../service/index.js';
+import { pacienteResumenDTO } from '../dtos/pacienteDTO.js';
+import { pacienteDTO } from '../dtos/pacienteDTO.js';
 
 class PacienteController {
     static _instance;
@@ -10,13 +12,21 @@ class PacienteController {
     }
 
     obtenerPacientes(req, res) {
-        return this.pacienteService.obtenerPacientes()
-            .then(pacientes => res.status(200).json(pacientes));
+    return this.pacienteService.obtenerPacientes()
+        .then(pacientes =>
+            res.status(200).json(
+                pacientes.map(pacienteResumenDTO)
+            )
+        );
     }
 
     obtenerPacientePorId(req, res) {
-        return this.pacienteService.obtenerPacientePorId(req.params.id)
-            .then(paciente => res.status(200).json(paciente));
+    return this.pacienteService.obtenerPacientePorId(req.params.id)
+        .then(paciente =>
+            res.status(200).json(
+                pacienteDTO(paciente)
+            )
+        );
     }
 
     crearPaciente(req, res) {
@@ -24,7 +34,7 @@ class PacienteController {
             .then(paciente => {
         return res.status(201).json({
         message: `Paciente con DNI ${paciente?.dni} creado correctamente`,
-        data: paciente
+        data: pacienteDTO(paciente)
     });
 });}
 
@@ -33,7 +43,7 @@ class PacienteController {
             .then(paciente => res.status(200).json({
                 message:
                     `Paciente con DNI ${paciente.dni} actualizado correctamente`,
-                data: paciente
+                data: pacienteDTO(paciente)
             }));
     }
 
@@ -41,7 +51,7 @@ class PacienteController {
         return this.pacienteService.eliminarPacientePorId(req.params.id)
             .then(paciente => res.status(200).json({
                 message: `Paciente con DNI ${paciente.dni} eliminado correctamente`,
-                data: paciente
+                data: pacienteDTO(paciente)
             }));
     }
 

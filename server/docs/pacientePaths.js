@@ -72,7 +72,7 @@ const PacienteIdParam = {
   name: "id",
   in: "path",
   required: true,
-  description: "ID del usuario del paciente",
+  description: "ID del paciente",
   schema: { type: "string" }
 };
 
@@ -229,14 +229,8 @@ export default {
       summary: "Obtiene los turnos del paciente",
       description: "Lista los turnos asociados al paciente. Puede filtrarse por estado.",
       parameters: [
-        PacienteIdParam,
-        {
-          name: "estado",
-          in: "query",
-          required: false,
-          description: "Filtrar turnos por estado",
-          schema: { type: "string", enum: ESTADO_TURNO }
-        }
+        {PacienteIdParam,
+        description: "ID del usuario del paciente"}
       ],
       responses: {
         200: {

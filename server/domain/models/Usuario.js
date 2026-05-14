@@ -25,6 +25,14 @@ class Usuario {
     return this.#id;
   }
 
+  get nombreUsuario() {
+    return this.#nombreUsuario;
+  }
+
+  get password() {
+    return this.#password;
+  }
+
   actualizar(data) {
     if (data.nombreUsuario !== undefined) this.#nombreUsuario = data.nombreUsuario;
     if (data.password !== undefined) this.#password = data.password;

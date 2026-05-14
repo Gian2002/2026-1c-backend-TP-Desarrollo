@@ -168,6 +168,28 @@ class FactoryNotificacion {
   }
 
   /**
+   * Notificación al paciente cuando el médico marca el turno como realizado.
+   * @param {Turno} turno
+   * @returns {Notificacion}
+   */
+  static crearNotificacionRealizacionTurno(turno) {
+    const pacienteUsuarioId = obtenerIdUsuario(turno.paciente);
+    const medicoUsuarioId = obtenerIdUsuario(turno.medico);
+    const fechaHora = new Date(turno.fechaHora).toISOString();
+    const nombreMedico = obtenerNombreEntidad(turno.medico);
+
+    const mensaje = `Tu turno con ${nombreMedico} del ${fechaHora} fue marcado como realizado`;
+
+    return new Notificacion(
+      pacienteUsuarioId,
+      medicoUsuarioId,
+      mensaje,
+      new Date(),
+      null, false, null, turno.id ?? null
+    );
+  }
+
+  /**
    * Recordatorio "día previo" para un destinatario específico (paciente o médico).
    * `destinatarioUsuarioId` debe ser un id de Usuario (no de Paciente/Medico).
    * @param {Turno} turno

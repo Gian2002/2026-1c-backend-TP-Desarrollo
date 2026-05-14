@@ -2,7 +2,6 @@ const ESTADO_TURNO = [
   "DISPONIBLE",
   "RESERVADO",
   "CONFIRMADO",
-  "EN_CURSO",
   "CANCELADO",
   "REALIZADO"
 ];
@@ -227,15 +226,15 @@ export default {
     get: {
       tags: ["Pacientes"],
       summary: "Obtiene los turnos del paciente",
-      description: "Lista los turnos asociados al paciente. Puede filtrarse por estado.",
+      description: "Lista los turnos asociados al paciente. El parámetro `id` del path es el `Usuario._id` del paciente (no el `Paciente._id`). Puede filtrarse por estado.",
       parameters: [
         PacienteIdParam,
         {
           name: "estado",
           in: "query",
           required: false,
-          description: "Filtrar turnos por estado",
-          schema: { type: "string", enum: ESTADO_TURNO }
+          description: "Filtro opcional. Acepta valores del enum (RESERVADO, CONFIRMADO, CANCELADO, REALIZADO, DISPONIBLE) o el alias `futuros` (turnos con fechaHora > ahora y estado != CANCELADO).",
+          schema: { type: "string", enum: [...ESTADO_TURNO, "futuros"] }
         }
       ],
       responses: {
@@ -247,6 +246,7 @@ export default {
             }
           }
         },
+        400: { description: "Filtro de estado inválido" },
         404: { description: "Paciente no encontrado" }
       }
     }

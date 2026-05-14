@@ -22,6 +22,9 @@ router.route('/:id/cancelar')
 router.route('/:id/reprogramar')
   .patch(asyncHandler((req, res, next) => turnoController.reprogramarTurno(req, res, next)))
 
+router.route('/:id/aceptar')
+  .patch(asyncHandler((req, res, next) => turnoController.aceptarTurno(req, res, next)))
+
 router.route('/:id/realizar')
   .patch(asyncHandler((req, res, next) => turnoController.realizarTurno(req, res, next)));
 

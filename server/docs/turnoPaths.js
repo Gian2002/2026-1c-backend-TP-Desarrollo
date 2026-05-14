@@ -2,7 +2,6 @@ const ESTADO_TURNO = [
   "DISPONIBLE",
   "RESERVADO",
   "CONFIRMADO",
-  "EN_CURSO",
   "CANCELADO",
   "REALIZADO"
 ];
@@ -257,7 +256,7 @@ export default {
     put: {
       tags: ["Turnos"],
       summary: "Actualiza un turno",
-      description: "Actualiza los campos de un turno existente. Todos los campos son opcionales.",
+      description: "Actualiza los campos de un turno existente. Todos los campos son opcionales. **NO** permite cambiar el `estado`: para eso usar los endpoints específicos `/aceptar`, `/cancelar`, `/reprogramar` o `/realizar`.",
       parameters: [
         { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
       ],
@@ -273,13 +272,11 @@ export default {
                 fechaHora: { type: "string", format: "date-time", description: "Fecha y hora del turno en UTC (ISO 8601 con sufijo Z)." },
                 practica: { type: "string", description: "ID de la práctica" },
                 especialidad: { type: "string", description: "ID de la especialidad" },
-                estado: { type: "string", enum: ESTADO_TURNO },
                 sede: { type: "string", description: "ID de la sede" },
                 costo: { type: "number" }
               }
             },
             example: {
-              estado: "CONFIRMADO",
               fechaHora: "2026-06-12T15:00:00.000Z"
             }
           }
@@ -297,7 +294,7 @@ export default {
             }
           }
         },
-        400: { description: "Datos inválidos" },
+        400: { description: "Datos inválidos o intento de modificar `estado` (usar endpoints específicos)" },
         404: { description: "Turno no encontrado" }
       }
     },
@@ -329,7 +326,7 @@ export default {
     patch: {
       tags: ["Turnos"],
       summary: "Cancela un turno",
-      description: "Cambia el estado del turno a CANCELADO y registra un cambio de estado en el historial.",
+      description: "Cambia el estado del turno a CANCELADO, registra un cambio de estado en el historial y notifica a la contraparte. Requiere al menos 1 hora de anticipación.",
       parameters: [
         { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
       ],
@@ -361,8 +358,10 @@ export default {
             }
           }
         },
-        400: { description: "Datos inválidos o turno en estado no cancelable" },
-        404: { description: "Turno o usuario no encontrado" }
+        400: { description: "Falta `usuarioId`" },
+        403: { description: "El usuarioId no corresponde al paciente ni al médico del turno" },
+        404: { description: "Turno no encontrado" },
+        422: { description: "Cancelación inválida (menos de 1 hora de anticipación) o estado no cancelable" }
       }
     }
   },
@@ -371,7 +370,7 @@ export default {
     patch: {
       tags: ["Turnos"],
       summary: "Reprograma un turno",
-      description: "Cambia la fecha y hora del turno y registra el cambio en el historial.",
+      description: "Cambia la fecha y hora del turno, registra el cambio en el historial y notifica a la contraparte. La nueva fecha debe coincidir con un slot disponible del médico. Requiere al menos 1 hora de anticipación.",
       parameters: [
         { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
       ],
@@ -382,11 +381,11 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string", description: "ID del usuario que reprograma" },
+                usuarioId: { type: "string", description: "ID del Usuario (Usuario._id) que reprograma. Debe coincidir con el usuario asociado al paciente o al médico del turno. No es el _id del Paciente ni del Medico." },
                 nuevaFechaHora: { type: "string", format: "date-time", description: "Nueva fecha y hora del turno en UTC (ISO 8601 con sufijo Z). Debe coincidir con un slot disponible." },
                 motivo: { type: "string" }
               },
-              required: ["usuarioId", "nuevaFechaHora"]
+              required: ["usuarioId", "nuevaFechaHora", "motivo"]
             },
             example: {
               usuarioId: "507f1f77bcf86cd799439011",
@@ -408,9 +407,54 @@ export default {
             }
           }
         },
-        400: { description: "Datos inválidos o el médico no tiene disponibilidad en la nueva fecha" },
-        404: { description: "Turno o usuario no encontrado" },
-        409: { description: "Conflicto: ya existe otro turno en esa fecha y hora" }
+        400: { description: "Faltan campos requeridos" },
+        403: { description: "El usuarioId no corresponde al paciente ni al médico del turno" },
+        404: { description: "Turno no encontrado" },
+        409: { description: "El slot pedido no está disponible" },
+        422: { description: "Reprogramación inválida (menos de 1 hora de anticipación)" }
+      }
+    }
+  },
+
+  "/turnos/{id}/aceptar": {
+    patch: {
+      tags: ["Turnos"],
+      summary: "Acepta (confirma) un turno",
+      description: "Cambia el estado del turno a CONFIRMADO y dispara la notificación de aceptación al paciente más los recordatorios día previo a ambas partes. Solo el médico del turno puede aceptar.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                usuarioId: { type: "string", description: "ID del Usuario (Usuario._id) del médico que acepta. Debe coincidir con el `usuario` asociado al `medico` del turno. No es el `_id` del Medico." }
+              },
+              required: ["usuarioId"]
+            },
+            example: { usuarioId: "507f1f77bcf86cd799439011" }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Turno aceptado correctamente",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { message: { type: "string" }, data: TurnoSchema }
+              }
+            }
+          }
+        },
+        400: { description: "Falta `usuarioId`" },
+        403: { description: "El usuarioId no corresponde al médico del turno" },
+        404: { description: "Turno no encontrado" },
+        422: { description: "El turno no puede aceptarse en su estado actual" }
       }
     }
   },
@@ -419,10 +463,25 @@ export default {
     patch: {
       tags: ["Turnos"],
       summary: "Marca un turno como realizado",
-      description: "Cambia el estado del turno a REALIZADO. No requiere body.",
+      description: "Cambia el estado del turno a REALIZADO y notifica al paciente. Solo el médico del turno puede marcarlo como realizado. El turno debe haber transcurrido (fechaHora ≤ ahora) y no haber pasado más de 48 hs.",
       parameters: [
         { name: "id", in: "path", required: true, description: "ID del turno", schema: { type: "string" } }
       ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                usuarioId: { type: "string", description: "ID del Usuario (Usuario._id) del médico. Debe coincidir con el `usuario` asociado al `medico` del turno. No es el `_id` del Medico." }
+              },
+              required: ["usuarioId"]
+            },
+            example: { usuarioId: "507f1f77bcf86cd799439011" }
+          }
+        }
+      },
       responses: {
         200: {
           description: "Turno marcado como realizado",
@@ -435,8 +494,10 @@ export default {
             }
           }
         },
-        400: { description: "El turno no puede marcarse como realizado en su estado actual" },
-        404: { description: "Turno no encontrado" }
+        400: { description: "Falta `usuarioId`" },
+        403: { description: "El usuarioId no corresponde al médico del turno" },
+        404: { description: "Turno no encontrado" },
+        422: { description: "El turno no puede marcarse como realizado: fuera de la ventana de 48 hs o estado no compatible" }
       }
     }
   }

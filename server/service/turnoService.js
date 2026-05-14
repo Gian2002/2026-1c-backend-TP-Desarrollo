@@ -26,6 +26,9 @@ import {
     ErrorReservaSlotNoDisponible,
     ErrorTurnoAutorRequerido,
     ErrorTurnoAutorNoAutorizado,
+    ErrorTurnoActorNoEsMedico,
+    ErrorTurnoEstadoNoMutableDirectamente,
+    ErrorTurnoFiltroEstadoInvalido,
     ErrorTurnoEstadoInvalido
 } from '../errors/turnoErrors.js';
 
@@ -137,6 +140,10 @@ class TurnoService {
 
     actualizarTurnoPorId(id, datos) {
 
+        if (datos.estado !== undefined) {
+            return Promise.reject(new ErrorTurnoEstadoNoMutableDirectamente());
+        }
+
         if (datos.fechaHora !== undefined) {
             this.validarFechaHora(datos.fechaHora);
         }
@@ -147,7 +154,7 @@ class TurnoService {
 
                 const medicoId = datos.medico ?? (turno.medico?.id ?? turno.medico);
                 const fechaHora = datos.fechaHora ?? turno.fechaHora;
-                const estadoAnterior = turno.estado;
+                const estadoActual = turno.estado;
 
                 return Promise.all([
                     datos.medico !== undefined
@@ -184,16 +191,38 @@ class TurnoService {
                     return this.turnoRepository.actualizarPorId(id, datosEnriquecidos);
                 })
                     .then(turnoActualizado => {
-                        // Notificar al paciente si el turno fue confirmado
-                        if (datos.estado === EstadoTurno.CONFIRMADO && estadoAnterior !== EstadoTurno.CONFIRMADO) {
-                            this.notificacionesManager.notificarAceptacionTurno(turnoActualizado);
-                        }
                         // Si cambió la fecha de un turno confirmado, actualizar el recordatorio asociado
-                        if (datos.fechaHora !== undefined && (turnoActualizado.estado === EstadoTurno.CONFIRMADO || estadoAnterior === EstadoTurno.CONFIRMADO)) {
+                        if (datos.fechaHora !== undefined && estadoActual === EstadoTurno.CONFIRMADO) {
                             this.notificacionesManager.actualizarRecordatorioTurno(turnoActualizado);
                         }
                         return turnoActualizado;
                     });
+            });
+    }
+
+    aceptarTurnoPorId(id, { usuarioId } = {}) {
+        if (!usuarioId) {
+            return Promise.reject(new ErrorTurnoAutorRequerido());
+        }
+
+        return this.turnoRepository.buscarPorId(id)
+            .then(turno => {
+                this.validarExistencia(id, turno);
+
+                const autor = this._resolverAutor(turno, usuarioId);
+                if (!autor.esMedico) {
+                    throw new ErrorTurnoActorNoEsMedico();
+                }
+
+                return this.registrarCambioEstado(
+                    turno,
+                    EstadoTurno.CONFIRMADO,
+                    autor.usuario,
+                    'Turno aceptado'
+                ).then(turnoAceptado => {
+                    this.notificacionesManager.notificarAceptacionTurno(turnoAceptado);
+                    return turnoAceptado;
+                });
             });
     }
 
@@ -367,6 +396,9 @@ class TurnoService {
     }
 
     filtrarTurnosPorEstado(turnos, estado) {
+        if (estado === undefined || estado === null || estado === '') {
+            return turnos;
+        }
 
         const ahora = new Date();
 
@@ -375,19 +407,18 @@ class TurnoService {
                 new Date(t.fechaHora) > ahora &&
                 t.estado !== EstadoTurno.CANCELADO,
 
-            cancelados: t =>
-                t.estado === EstadoTurno.CANCELADO,
-
-            realizados: t =>
-                t.estado === EstadoTurno.REALIZADO,
-
-            en_curso: t =>
-                t.estado === EstadoTurno.EN_CURSO
+            [EstadoTurno.RESERVADO]: t => t.estado === EstadoTurno.RESERVADO,
+            [EstadoTurno.CONFIRMADO]: t => t.estado === EstadoTurno.CONFIRMADO,
+            [EstadoTurno.CANCELADO]: t => t.estado === EstadoTurno.CANCELADO,
+            [EstadoTurno.REALIZADO]: t => t.estado === EstadoTurno.REALIZADO,
+            [EstadoTurno.DISPONIBLE]: t => t.estado === EstadoTurno.DISPONIBLE,
         };
 
-        return filtros[estado]
-            ? turnos.filter(filtros[estado])
-            : turnos;
+        const predicado = filtros[estado];
+        if (!predicado) {
+            throw new ErrorTurnoFiltroEstadoInvalido(estado, Object.keys(filtros));
+        }
+        return turnos.filter(predicado);
     }
 
     obtenerTurnosPorUsuarioYEstado(tipo, usuarioId, estado) {
@@ -396,10 +427,19 @@ class TurnoService {
             .then(turnos => this.filtrarTurnosPorEstado(turnos, estado));
     }
 
-    realizarTurnoPorId(id, usuario = null) {
+    realizarTurnoPorId(id, { usuarioId } = {}) {
+        if (!usuarioId) {
+            return Promise.reject(new ErrorTurnoAutorRequerido());
+        }
+
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
+
+                const autor = this._resolverAutor(turno, usuarioId);
+                if (!autor.esMedico) {
+                    throw new ErrorTurnoActorNoEsMedico();
+                }
 
                 const ahora = new Date();
                 const fechaTurno = new Date(turno.fechaHora);
@@ -412,9 +452,12 @@ class TurnoService {
                 return this.registrarCambioEstado(
                     turno,
                     EstadoTurno.REALIZADO,
-                    usuario,
+                    autor.usuario,
                     'Turno realizado'
-                );
+                ).then(turnoRealizado => {
+                    this.notificacionesManager.notificarRealizacionTurno(turnoRealizado);
+                    return turnoRealizado;
+                });
             });
     }
 
@@ -443,8 +486,7 @@ class TurnoService {
 
     _puedeCambiarA(estadoActual, nuevoEstado) {
         const transicionesValidas = {
-            [EstadoTurno.CONFIRMADO]: [EstadoTurno.CANCELADO, EstadoTurno.EN_CURSO, EstadoTurno.REALIZADO],
-            [EstadoTurno.EN_CURSO]: [EstadoTurno.REALIZADO, EstadoTurno.CANCELADO],
+            [EstadoTurno.CONFIRMADO]: [EstadoTurno.CANCELADO, EstadoTurno.REALIZADO],
             [EstadoTurno.RESERVADO]: [EstadoTurno.CANCELADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
         };
         return (transicionesValidas[estadoActual] ?? []).includes(nuevoEstado);

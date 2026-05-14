@@ -33,7 +33,8 @@ class NotificacionesManager {
     }
 
     /**
-     * Notifica al paciente la confirmación del turno y genera el recordatorio "día previo".
+     * Notifica al paciente la confirmación del turno y genera los recordatorios "día previo"
+     * para ambas partes (paciente y médico).
      * @param {Turno} turno
      * @returns {Promise<Notificacion>}
      */
@@ -43,11 +44,19 @@ class NotificacionesManager {
             const aceptacion = this.persistirNotificacion(notificacion);
 
             try {
-                const destinatarioUsuarioId = this._idUsuarioDe(turno.paciente);
-                const recordatorio = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, destinatarioUsuarioId, false);
-                this.persistirNotificacion(recordatorio);
+                const pacienteUsuarioId = this._idUsuarioDe(turno.paciente);
+                const recordatorioPaciente = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, pacienteUsuarioId, false);
+                this.persistirNotificacion(recordatorioPaciente);
             } catch (err) {
-                console.error('Error creando recordatorio día previo:', err);
+                console.error('Error creando recordatorio día previo para paciente:', err);
+            }
+
+            try {
+                const medicoUsuarioId = this._idUsuarioDe(turno.medico);
+                const recordatorioMedico = this.factory.crearNotificacionRecordatorioDiaPrevio(turno, medicoUsuarioId, true);
+                this.persistirNotificacion(recordatorioMedico);
+            } catch (err) {
+                console.error('Error creando recordatorio día previo para médico:', err);
             }
 
             return aceptacion;
@@ -67,7 +76,7 @@ class NotificacionesManager {
             const medicoUsuarioId = this._idUsuarioDe(turno.medico);
 
             return Promise.resolve(this.repository.buscarPorTurnoId(turnoId))
-                .then(recordatorios => recordatorios ?? [])
+                .then(notifs => (notifs ?? []).filter(n => n.diaVisible != null))
                 .then(recordatorios => Promise.all(recordatorios.map(r => {
                     const destinatarioId = r.destinatario?._id ?? r.destinatario?.id ?? r.destinatario;
                     const esMedico = String(destinatarioId) === String(medicoUsuarioId);
@@ -99,7 +108,7 @@ class NotificacionesManager {
      */
     eliminarRecordatoriosPorTurno(turnoId) {
         try {
-            return Promise.resolve(this.repository.eliminarPorTurnoId(turnoId))
+            return Promise.resolve(this.repository.eliminarRecordatoriosPorTurnoId(turnoId))
                 .catch(err => {
                     console.error('Error eliminando recordatorios por turno:', err);
                     return null;
@@ -132,6 +141,30 @@ class NotificacionesManager {
             return this.persistirNotificacion(notificacion);
         } catch (error) {
             console.error('Error al crear notificación de cancelación:', error);
+            return Promise.resolve(null);
+        }
+    }
+
+    /**
+     * Notifica al paciente que su turno fue marcado como realizado por el médico.
+     * Además elimina los recordatorios asociados al turno (ya no aplican).
+     * @param {Turno} turno
+     * @returns {Promise<Notificacion>}
+     */
+    notificarRealizacionTurno(turno) {
+        try {
+            const notificacion = this.factory.crearNotificacionRealizacionTurno(turno);
+
+            try {
+                const turnoId = turno?.id ?? turno;
+                this.eliminarRecordatoriosPorTurno(turnoId);
+            } catch (err) {
+                console.error('Error eliminando recordatorios al realizar turno:', err);
+            }
+
+            return this.persistirNotificacion(notificacion);
+        } catch (error) {
+            console.error('Error al crear notificación de realización:', error);
             return Promise.resolve(null);
         }
     }

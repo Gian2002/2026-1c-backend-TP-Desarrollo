@@ -101,11 +101,26 @@ class TurnoController {
 
     realizarTurno(req, res) {
 
+        const { usuarioId } = req.body ?? {};
+
         return this.turnoService
-            .realizarTurnoPorId(req.params.id)
+            .realizarTurnoPorId(req.params.id, { usuarioId })
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} marcado como realizado`,
+                data: turno
+            }));
+    }
+
+    aceptarTurno(req, res) {
+
+        const { usuarioId } = req.body ?? {};
+
+        return this.turnoService
+            .aceptarTurnoPorId(req.params.id, { usuarioId })
+            .then(turno => res.status(200).json({
+                message:
+                    `Turno con fecha ${new Date(turno.fechaHora).toISOString()} aceptado correctamente`,
                 data: turno
             }));
     }

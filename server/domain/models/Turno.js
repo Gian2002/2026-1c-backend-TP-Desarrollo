@@ -151,18 +151,13 @@ class Turno {
     const transicionesValidas = {
       [EstadoTurno.CONFIRMADO]: [
         EstadoTurno.CANCELADO,
-        EstadoTurno.EN_CURSO,
         EstadoTurno.REALIZADO
-      ],
-
-      [EstadoTurno.EN_CURSO]: [
-        EstadoTurno.REALIZADO,
-        EstadoTurno.CANCELADO
       ],
 
       [EstadoTurno.RESERVADO]: [
         EstadoTurno.CANCELADO,
-        EstadoTurno.CONFIRMADO
+        EstadoTurno.CONFIRMADO,
+        EstadoTurno.REALIZADO
       ]
     };
 

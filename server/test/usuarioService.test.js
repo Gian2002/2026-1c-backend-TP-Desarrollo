@@ -9,6 +9,8 @@ import {
     ErrorPasswordInvalida
 } from '../errors/usuarioErrors.js';
 
+import { createRepoMock } from './mocks.js';
+
 describe('UsuarioService (unitario)', () => {
     let usuarioRepo;
     let usuarioService;
@@ -55,45 +57,55 @@ describe('UsuarioService (unitario)', () => {
     });
 });
 
-describe('UsuarioService (integración con DB)', () => {
+describe('UsuarioService (sin DB — mocks)', () => {
     let usuarioService;
     let usuarioRepo;
-    let adminId;
 
-    const seedUsernames = ['admin', 'user12345', 'dhouse', 'dgray'];
+    const seedUsers = [
+        { _id: 'u-admin', nombreUsuario: 'admin', password: 'Admin1234' },
+        { _id: 'u-user1', nombreUsuario: 'user12345', password: 'Pass1' },
+        { _id: 'u-dhouse', nombreUsuario: 'dhouse', password: 'Pass2' },
+        { _id: 'u-dgray', nombreUsuario: 'dgray', password: 'Pass3' }
+    ];
 
-    beforeAll(async () => {
-        usuarioRepo = new UsuarioRepository();
+    beforeEach(() => {
+        const users = [...seedUsers];
+
+        usuarioRepo = createRepoMock({
+            obtenerTodos: jest.fn().mockImplementation(async () => [...users]),
+            buscarPorNombreUsuario: jest.fn().mockImplementation(async (nombre) => users.find(u => u.nombreUsuario === nombre) || null),
+            buscarPorId: jest.fn().mockImplementation(async (id) => users.find(u => String(u._id) === String(id) || String(u.id) === String(id)) || null),
+            crear: jest.fn().mockImplementation(async (payload) => {
+                const nuevo = { _id: 'u-' + Math.random().toString(36).slice(2,7), ...payload };
+                users.push(nuevo);
+                return Object.assign({}, nuevo);
+            }),
+            actualizarPorId: jest.fn().mockImplementation(async (id, data) => {
+                const u = users.find(x => String(x._id) === String(id) || String(x.id) === String(id));
+                if (!u) return null;
+                Object.assign(u, data);
+                return Object.assign({}, u);
+            }),
+            eliminarPorId: jest.fn().mockImplementation(async (id) => {
+                const idx = users.findIndex(x => String(x._id) === String(id) || String(x.id) === String(id));
+                if (idx === -1) return null;
+                const [r] = users.splice(idx, 1);
+                return Object.assign({}, r);
+            })
+        });
+
         usuarioService = new UsuarioService({ usuarioRepository: usuarioRepo });
-
-        const admin = await usuarioRepo.buscarPorNombreUsuario('admin');
-        adminId = admin?._id?.toString();
-    });
-
-    beforeEach(async () => {
-        usuarioRepo = new UsuarioRepository();
-        usuarioService = new UsuarioService({ usuarioRepository: usuarioRepo });
-
-        // Limpiar usuarios de prueba (mantener seed)
-        const usuarios = await UsuarioModel.find({});
-        const aBorrar = usuarios.filter(u => !seedUsernames.includes(u.nombreUsuario));
-        if (aBorrar.length > 0) {
-            await UsuarioModel.deleteMany({ _id: { $in: aBorrar.map(u => u._id) } });
-        }
     });
 
     test('obtiene todos los usuarios (seed presente)', async () => {
         const usuarios = await usuarioService.obtenerUsuarios();
-
         expect(Array.isArray(usuarios)).toBe(true);
-        expect(usuarios.length).toBeGreaterThanOrEqual(seedUsernames.length);
+        expect(usuarios.length).toBeGreaterThanOrEqual(seedUsers.length);
     });
 
     test('obtiene usuario por ID correctamente', async () => {
-        if (!adminId) return console.warn('Usuario admin no encontrado en el seed');
-
-        const usuario = await usuarioService.obtenerUsuarioPorId(adminId);
-
+        const admin = await usuarioRepo.buscarPorNombreUsuario('admin');
+        const usuario = await usuarioService.obtenerUsuarioPorId(admin._id);
         expect(usuario).toBeDefined();
         expect(usuario.nombreUsuario).toBe('admin');
     });
@@ -103,13 +115,8 @@ describe('UsuarioService (integración con DB)', () => {
     });
 
     test('crea usuario con datos válidos', async () => {
-        const payload = {
-            nombreUsuario: `testuser${Date.now()}`,
-            password: 'Abc12345'
-        };
-
+        const payload = { nombreUsuario: `testuser${Date.now()}`, password: 'Abc12345' };
         const creado = await usuarioService.crearUsuario(payload);
-
         expect(creado).toBeDefined();
         expect(creado.nombreUsuario).toBe(payload.nombreUsuario);
     });
@@ -134,21 +141,17 @@ describe('UsuarioService (integración con DB)', () => {
 
     test('actualiza usuario por ID', async () => {
         const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toUpdate${Date.now()}`, password: 'Pass12345' });
-
         const update = { nombreUsuario: `updated${Date.now()}` };
-        const actualizado = await usuarioService.actualizarUsuarioPorId(nuevo._id.toString(), update);
-
+        const actualizado = await usuarioService.actualizarUsuarioPorId(nuevo._id || nuevo.id, update);
         expect(actualizado).toBeDefined();
         expect(actualizado.nombreUsuario).toBe(update.nombreUsuario);
     });
 
     test('elimina usuario por ID', async () => {
         const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toDelete${Date.now()}`, password: 'Pass12345' });
-        const id = nuevo._id.toString();
-
+        const id = nuevo._id || nuevo.id;
         const resultado = await usuarioService.eliminarUsuarioPorId(id);
         expect(resultado).toBeDefined();
-
         await expect(usuarioService.obtenerUsuarioPorId(id)).rejects.toThrow(ErrorUsuarioNoEncontrado);
     });
 });

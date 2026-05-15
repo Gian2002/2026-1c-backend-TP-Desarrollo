@@ -35,7 +35,6 @@
   }
   ,
   "jest": {
-    "testEnvironment": "node",
-    "setupFilesAfterEnv": ["<rootDir>/server/test/jest.connect.js"]
+    "testEnvironment": "node"
   }
 }

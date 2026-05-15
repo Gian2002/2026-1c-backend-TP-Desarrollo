@@ -2,11 +2,13 @@ import { jest } from '@jest/globals';
 import SedeService from '../service/sedeService.js';
 import SedeRepository from '../repositories/sedeRepository.js';
 import { SedeModel } from '../domain/schemas/SedeSchema.js';
+import { createRepoMock } from './mocks.js';
 import {
     ErrorSedeCamposFaltantes,
     ErrorSedeYaExiste,
     ErrorSedeNoEncontrada
 } from '../errors/sedeErrors.js';
+
 
 describe('SedeService (unitario)', () => {
     let sedeRepository;
@@ -50,116 +52,102 @@ describe('SedeService (unitario)', () => {
 });
 
 describe('SedeService (integración con DB)', () => {
-    let sedeService;
+
+describe('SedeService', () => {
     let sedeRepo;
+    let service;
 
-    let sedeCentroId;
+    beforeEach(() => {
+        const sedes = [
+            { _id: 's-1', nombre: 'Sede Centro', direccion: 'Av. Siempreviva 123' },
+            { _id: 's-2', nombre: 'Sede Norte', direccion: 'Calle Norte 45' }
+        ];
 
-    beforeAll(async () => {
-        sedeRepo = new SedeRepository();
-        sedeService = new SedeService({ sedeRepository: sedeRepo });
-
-        const sedes = await sedeRepo.obtenerTodos();
-        const sedeCentro = sedes.find(s => s.nombre === 'Sede Centro');
-
-        sedeCentroId = sedeCentro?._id?.toString();
-    });
-
-    beforeEach(async () => {
-        sedeRepo = new SedeRepository();
-        sedeService = new SedeService({ sedeRepository: sedeRepo });
-
-        // Limpiar sedes de prueba (mantener seed)
-        const sedes = await SedeModel.find({});
-        const sedesABorrar = sedes.filter(s => {
-            return s.nombre !== 'Sede Centro' && s.nombre !== 'Sede Norte';
+        sedeRepo = createRepoMock({
+            obtenerTodos: jest.fn().mockResolvedValue([...sedes]),
+            buscarPorId: jest.fn().mockImplementation(async (id) => {
+                if (id === undefined || id === null) return null;
+                const s = sedes.find(x => x._id === id || x.id === id);
+                if (!s) return null;
+                return Object.assign({}, s, { id: s._id });
+            }),
+            buscarPorNombre: jest.fn().mockImplementation(async (nombre) => sedes.find(s => s.nombre === nombre) || null),
+            crear: jest.fn().mockImplementation(async (payload) => {
+                const nuevo = { _id: 's-' + Math.random().toString(36).slice(2,7), id: undefined, ...payload };
+                nuevo.id = nuevo._id;
+                sedes.push(nuevo);
+                return Object.assign({}, nuevo);
+            }),
+            actualizarPorId: jest.fn().mockImplementation(async (id, data) => {
+                const s = sedes.find(x => x._id === id || x.id === id);
+                if (!s) return null;
+                Object.assign(s, data);
+                return Object.assign({}, s, { id: s._id });
+            }),
+            eliminarPorId: jest.fn().mockImplementation(async (id) => {
+                const idx = sedes.findIndex(x => x._id === id || x.id === id);
+                if (idx === -1) return null;
+                const [rem] = sedes.splice(idx,1);
+                return Object.assign({}, rem);
+            })
         });
-        if (sedesABorrar.length > 0) {
-            await SedeModel.deleteMany({ _id: { $in: sedesABorrar.map(s => s._id) } });
-        }
+
+        service = new SedeService({ sedeRepository: sedeRepo });
     });
 
-    test('obtiene todas las sedes del seed', async () => {
-        const sedes = await sedeService.obtenerSedes();
-
-        expect(sedes).toBeDefined();
-        expect(Array.isArray(sedes)).toBe(true);
-        expect(sedes.length).toBeGreaterThanOrEqual(2);
+    test('obtiene todas las sedes', async () => {
+        const res = await service.obtenerSedes();
+        expect(Array.isArray(res)).toBe(true);
+        expect(res.length).toBeGreaterThanOrEqual(2);
     });
 
     test('obtiene sede por ID correctamente', async () => {
-        if (!sedeCentroId) {
-            console.warn('Sede Centro no encontrada en el seed');
-            return;
-        }
-
-        const sede = await sedeService.obtenerSedePorId(sedeCentroId);
-
-        expect(sede).toBeDefined();
-        expect(sede.nombre).toBe('Sede Centro');
-        expect(sede.direccion).toBe('Av. Siempreviva 123');
+        const s = await service.obtenerSedePorId('s-1');
+        expect(s).toBeDefined();
+        expect(s.nombre).toBe('Sede Centro');
+        expect(s.direccion).toBe('Av. Siempreviva 123');
     });
 
     test('obtiene sede por nombre correctamente', async () => {
-        const sede = await sedeService.obtenerSedePorNombre('Sede Centro');
-
-        expect(sede).toBeDefined();
-        expect(sede.nombre).toBe('Sede Centro');
+        const s = await service.obtenerSedePorNombre('Sede Centro');
+        expect(s).toBeDefined();
+        expect(s.nombre).toBe('Sede Centro');
     });
 
     test('rechaza obtención si sede no existe', async () => {
-        await expect(sedeService.obtenerSedePorId('507f1f77bcf86cd799999999')).rejects.toThrow(ErrorSedeNoEncontrada);
+        await expect(service.obtenerSedePorId('no-existe')).rejects.toThrow(ErrorSedeNoEncontrada);
     });
 
     test('crea sede con datos válidos', async () => {
-        const payload = {
-            nombre: `Sede Test ${Date.now()}`,
-            direccion: `Calle Test ${Date.now()}`
-        };
-
-        const resultado = await sedeService.crearSede(payload);
-
-        expect(resultado).toBeDefined();
-        expect(resultado.nombre).toBe(payload.nombre);
-        expect(resultado.direccion).toBe(payload.direccion);
+        const payload = { nombre: `Sede Test ${Date.now()}`, direccion: `Calle Test ${Date.now()}` };
+        const res = await service.crearSede(payload);
+        expect(res).toBeDefined();
+        expect(res.nombre).toBe(payload.nombre);
+        expect(res.direccion).toBe(payload.direccion);
     });
 
     test('rechaza creación si faltan campos obligatorios', async () => {
-        await expect(sedeService.crearSede({})).rejects.toThrow(ErrorSedeCamposFaltantes);
-        await expect(sedeService.crearSede({ nombre: 'Test' })).rejects.toThrow(ErrorSedeCamposFaltantes);
-        await expect(sedeService.crearSede({ direccion: 'Calle Test' })).rejects.toThrow(ErrorSedeCamposFaltantes);
+        await expect(service.crearSede({})).rejects.toThrow(ErrorSedeCamposFaltantes);
+        await expect(service.crearSede({ nombre: 'Test' })).rejects.toThrow(ErrorSedeCamposFaltantes);
+        await expect(service.crearSede({ direccion: 'Calle Test' })).rejects.toThrow(ErrorSedeCamposFaltantes);
     });
 
     test('rechaza creación si sede ya existe por nombre', async () => {
-        await expect(sedeService.crearSede({
-            nombre: 'Sede Centro',
-            direccion: 'Otra dirección'
-        })).rejects.toThrow(ErrorSedeYaExiste);
+        await expect(service.crearSede({ nombre: 'Sede Centro', direccion: 'Otra' })).rejects.toThrow(ErrorSedeYaExiste);
     });
 
     test('actualiza sede por ID', async () => {
-        const nuevaSede = await sedeService.crearSede({
-            nombre: `Sede Actualizable ${Date.now()}`,
-            direccion: 'Dirección Original'
-        });
-
-        const actualizacion = { direccion: 'Dirección Actualizada' };
-        const resultado = await sedeService.actualizarSedePorId(nuevaSede._id.toString(), actualizacion);
-
-        expect(resultado.direccion).toBe('Dirección Actualizada');
+        const nueva = await service.crearSede({ nombre: `Sede Actualizable ${Date.now()}`, direccion: 'Dirección Original' });
+        const res = await service.actualizarSedePorId(nueva._id, { direccion: 'Dirección Actualizada' });
+        expect(res.direccion).toBe('Dirección Actualizada');
     });
 
     test('elimina sede por ID', async () => {
-        const sedeAEliminar = await sedeService.crearSede({
-            nombre: `Sede a Eliminar ${Date.now()}`,
-            direccion: 'Dirección a Eliminar'
-        });
-
-        const idAEliminar = sedeAEliminar._id.toString();
-        const resultado = await sedeService.eliminarSedePorId(idAEliminar);
-
+        const nueva = await service.crearSede({ nombre: `Sede a Eliminar ${Date.now()}`, direccion: 'Dirección a Eliminar' });
+        const id = nueva._id;
+        const resultado = await service.eliminarSedePorId(id);
         expect(resultado).toBeDefined();
-
-        await expect(sedeService.obtenerSedePorId(idAEliminar)).rejects.toThrow(ErrorSedeNoEncontrada);
+        await expect(service.obtenerSedePorId(id)).rejects.toThrow(ErrorSedeNoEncontrada);
+    });
     });
 });

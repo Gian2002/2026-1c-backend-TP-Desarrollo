@@ -34,7 +34,7 @@ describe('MedicoService (unitario)', () => {
         });
     });
 
-    test('crea médico con dependencias mockeadas', async () => {
+    test('crea médico con dependencias', async () => {
         const payload = {
             matricula: '99999',
             nombre: 'Dr Unit',
@@ -65,50 +65,55 @@ describe('MedicoService (unitario)', () => {
     });
 });
 
-describe('MedicoService (integración con datos de seed)', () => {
+describe('MedicoService (simulado)', () => {
     let repo;
     let service;
-    let houseId, grayId;
-
-    beforeAll(async () => {
-        repo = new MedicoRepository();
-        service = new MedicoService({
-            medicoRepository: repo,
-            especialidadService: EspecialidadService.instance(),
-            sedeService: SedeService.instance(),
-            practicaService: PracticaService.instance()
-        });
-        
-        // Obtener IDs de médicos que existen después del seed
-        const house = await repo.buscarPorMatricula('12345');
-        const gray = await repo.buscarPorMatricula('12346');
-        
-        houseId = house?._id.toString();
-        grayId = gray?._id.toString();
-    });
+    let especialidadService;
+    let sedeService;
+    let practicaService;
 
     beforeEach(() => {
-        repo = new MedicoRepository();
+        repo = {
+            obtenerTodos: jest.fn().mockResolvedValue([
+                { _id: '1', nombre: 'Dr. House', matricula: '12345' },
+                { _id: '2', nombre: 'Dra. Gray', matricula: '12346' }
+            ]),
+            buscarPorId: jest.fn().mockImplementation(async (id) => {
+                if (id === '1' || id === '507f1f77bcf86cd799999001') return { _id: '1', nombre: 'Dr. House', matricula: '12345' };
+                return null;
+            }),
+            buscarPorMatricula: jest.fn().mockImplementation(async (m) => {
+                if (m === '12345') return { _id: '1', nombre: 'Dr. House', matricula: '12345' };
+                if (m === '12346') return { _id: '2', nombre: 'Dra. Gray', matricula: '12346' };
+                return null;
+            }),
+            crear: jest.fn().mockImplementation(async (payload) => ({ _id: 'new', ...payload })),
+            actualizarPorId: jest.fn(),
+            eliminarPorId: jest.fn()
+        };
+
+        especialidadService = { obtenerEspecialidadPorId: jest.fn() };
+        sedeService = { obtenerSedePorId: jest.fn() };
+        practicaService = { obtenerPracticaPorId: jest.fn() };
+
         service = new MedicoService({
             medicoRepository: repo,
-            especialidadService: EspecialidadService.instance(),
-            sedeService: SedeService.instance(),
-            practicaService: PracticaService.instance()
+            especialidadService,
+            sedeService,
+            practicaService
         });
     });
 
     test('obtiene todos los médicos', async () => {
         const medicos = await service.obtenerMedicos();
-        
         expect(Array.isArray(medicos)).toBe(true);
-        expect(medicos.length).toBeGreaterThanOrEqual(2); // Al menos Dr. House y Dra. Gray
+        expect(medicos.length).toBe(2);
         expect(medicos.some(m => m.nombre === 'Dr. House')).toBe(true);
         expect(medicos.some(m => m.nombre === 'Dra. Gray')).toBe(true);
     });
 
     test('obtiene médico por ID', async () => {
-        const medico = await service.obtenerMedicoPorId(houseId);
-        
+        const medico = await service.obtenerMedicoPorId('1');
         expect(medico).toBeDefined();
         expect(medico.nombre).toBe('Dr. House');
         expect(medico.matricula).toBe('12345');
@@ -125,35 +130,17 @@ describe('MedicoService (integración con datos de seed)', () => {
     });
 
     test('rechaza creación si la matrícula ya existe', async () => {
-        // Dr. House ya existe con matrícula '12345'
-        const payload = { 
-            matricula: '12345', 
-            nombre: 'Dr Otro',
-            usuario: '507f1f77bcf86cd799999001'
-        };
-        
+        const payload = { matricula: '12345', nombre: 'Dr Otro', usuario: '507f1f77bcf86cd799999001' };
         await expect(service.crearMedico(payload)).rejects.toThrow(ErrorMedicoYaExiste);
     });
 
-    test('rechaza creación si el nombre es inválido', async () => {
-        // Nombre con números (inválido)
-        const payload = { 
-            matricula: '99998', 
-            nombre: 'Dr. Test123',
-            usuario: '507f1f77bcf86cd799999001'
-        };
-        
+    test('rechaza creación por nombre inválido', async () => {
+        const payload = { matricula: '99998', nombre: 'Dr. Test123', usuario: '507f1f77bcf86cd799999001' };
         expect(() => service.crearMedico(payload)).toThrow(ErrorNombreInvalido);
     });
 
-    test('rechaza creación si la matrícula es inválida', async () => {
-        // Matrícula con letras (debe ser solo números)
-        const payload = { 
-            matricula: 'MN12A', 
-            nombre: 'Dr Valido',
-            usuario: '507f1f77bcf86cd799999001'
-        };
-        
+    test('rechaza creación por matrícula inválida', async () => {
+        const payload = { matricula: 'MN12A', nombre: 'Dr Valido', usuario: '507f1f77bcf86cd799999001' };
         expect(() => service.crearMedico(payload)).toThrow(ErrorMatriculaInvalida);
     });
 });

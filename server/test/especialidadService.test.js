@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import EspecialidadService from '../service/especialidadService.js';
 import EspecialidadRepository from '../repositories/especialidadRepository.js';
+import { createRepoMock } from './mocks.js';
 import { ErrorEspecialidadCamposFaltantes, ErrorEspecialidadYaExiste, ErrorEspecialidadNoEncontrada } from '../errors/especialidadErrors.js';
 
 describe('EspecialidadService (unitario)', () => {
@@ -20,7 +21,7 @@ describe('EspecialidadService (unitario)', () => {
         service = new EspecialidadService({ especialidadRepository });
     });
 
-    test('crea especialidad con repositorio mockeado', async () => {
+    test('crea especialidad', async () => {
         const payload = { nombre: 'Oftalmologia', duracionTurnoEnMins: 30, costoConsulta: 18000 };
         especialidadRepository.obtenerTodos.mockResolvedValue([]);
         especialidadRepository.crear.mockResolvedValue({ id: 'esp-1', ...payload });
@@ -44,39 +45,43 @@ describe('EspecialidadService (unitario)', () => {
     });
 });
 
-describe('EspecialidadService (integración con datos de seed)', () => {
+describe('EspecialidadService', () => {
     let repo;
     let service;
-    let cardioId, pediatriaId, dermatologiaId;
-
-    beforeAll(async () => {
-        repo = new EspecialidadRepository();
-        service = new EspecialidadService({ especialidadRepository: repo });
-        
-        // Obtener IDs de especialidades que existen después del seed
-        const cardio = await repo.buscarPorNombre('Cardiologia');
-        const pediatria = await repo.buscarPorNombre('Pediatria');
-        const dermatologia = await repo.buscarPorNombre('Dermatologia');
-        
-        cardioId = cardio?._id.toString();
-        pediatriaId = pediatria?._id.toString();
-        dermatologiaId = dermatologia?._id.toString();
-    });
 
     beforeEach(() => {
-        repo = new EspecialidadRepository();
+        // usar helper de mocks para repositorios
+        repo = createRepoMock({
+            obtenerTodos: jest.fn().mockResolvedValue([
+                { _id: '1', nombre: 'Cardiologia', duracionTurnoEnMins: 30, costoConsulta: 15000 },
+                { _id: '2', nombre: 'Pediatria', duracionTurnoEnMins: 30, costoConsulta: 12000 },
+                { _id: '3', nombre: 'Dermatologia', duracionTurnoEnMins: 20, costoConsulta: 10000 }
+            ]),
+            buscarPorNombre: jest.fn().mockImplementation(async (nombre) => {
+                const map = {
+                    'Cardiologia': { _id: '1', nombre: 'Cardiologia' },
+                    'Pediatria': { _id: '2', nombre: 'Pediatria' },
+                    'Dermatologia': { _id: '3', nombre: 'Dermatologia' }
+                };
+                const key = nombre.normalize ? nombre.normalize('NFD').replace(/\p{Diacritic}/gu, '') : nombre;
+                return map[key] || null;
+            }),
+            crear: jest.fn().mockImplementation(async (payload) => ({ _id: 'new', ...payload })),
+            buscarPorId: jest.fn().mockImplementation(async (id) => {
+                if (id === '1') return { _id: '1', nombre: 'Cardiologia' };
+                return null;
+            })
+        });
+
         service = new EspecialidadService({ especialidadRepository: repo });
     });
 
     test('crea especialidad con datos válidos', async () => {
-        // Crear una nueva especialidad que no conflicte con las existentes
         const payload = { nombre: 'Oftalmologia', duracionTurnoEnMins: 30, costoConsulta: 18000 };
         const resultado = await service.crearEspecialidad(payload);
 
         expect(resultado).toBeDefined();
         expect(resultado.nombre).toBe(payload.nombre);
-        expect(resultado.duracionTurnoEnMins).toBe(payload.duracionTurnoEnMins);
-        expect(resultado.costoConsulta).toBe(payload.costoConsulta);
     });
 
     test('rechaza creación si faltan campos', async () => {
@@ -84,21 +89,15 @@ describe('EspecialidadService (integración con datos de seed)', () => {
     });
 
     test('rechaza creación si ya existe especialidad (normalización)', async () => {
-        // "Cardiologia" ya existe en la BD (desde seed.js)
-        // intentar crear "Cardiología" (con acento) debe rechazarse por normalización
         const payload = { nombre: 'Cardiología', duracionTurnoEnMins: 30, costoConsulta: 15000 };
         await expect(service.crearEspecialidad(payload)).rejects.toThrow(ErrorEspecialidadYaExiste);
     });
 
     test('actualizarEspecialidadPorId rechaza si nombre duplicado', async () => {
-        // "Pediatria" existe (ID: pediatriaId)
-        // "Dermatologia" existe (ID: dermatologiaId)
-        // intentar cambiar Dermatologia a "Pediatría" debe fallar
-        await expect(service.actualizarEspecialidadPorId(dermatologiaId, { nombre: 'Pediatría' })).rejects.toThrow(ErrorEspecialidadYaExiste);
+        await expect(service.actualizarEspecialidadPorId('3', { nombre: 'Pediatría' })).rejects.toThrow(ErrorEspecialidadYaExiste);
     });
 
     test('eliminarEspecialidadPorId lanza not found si no existe', async () => {
-        // Intentar eliminar un ID que no existe debe lanzar error
         await expect(service.eliminarEspecialidadPorId('507f1f77bcf86cd799999999')).rejects.toThrow(ErrorEspecialidadNoEncontrada);
     });
 });

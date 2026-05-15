@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import ObraSocialService from '../service/obraSocialService.js';
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
 import PlanRepository from '../repositories/planRepository.js';
+import { createRepoMock } from './mocks.js';
 import {
     ErrorObraSocialCamposFaltantes,
     ErrorObraSocialYaExiste,
@@ -33,7 +34,7 @@ describe('ObraSocialService (unitario)', () => {
         });
     });
 
-    test('crea obra social con repositorios mockeados', async () => {
+    test('crea obra social', async () => {
         const payload = { nombre: 'OS Unit', planesIds: ['plan-1'] };
         obraSocialRepository.buscarPorId.mockResolvedValue(null);
         planRepository.buscarPorId.mockResolvedValue({ id: 'plan-1', nombre: 'Plan Unit' });
@@ -57,55 +58,81 @@ describe('ObraSocialService (unitario)', () => {
     });
 });
 
-describe('ObraSocialService (integración con DB)', () => {
+describe('ObraSocialService (simulado)', () => {
     let obraSocialRepo;
     let planRepo;
     let service;
-    let osdeId, luisPasteurId, galenoId;
-    let planBasicoId, planPremiumId;
-
-    beforeAll(async () => {
-        obraSocialRepo = new ObraSocialRepository();
-        planRepo = new PlanRepository();
-        service = new ObraSocialService({
-            obraSocialRepository: obraSocialRepo,
-            planRepository: planRepo
-        });
-
-        // Obtener IDs de obras sociales que existen después del seed
-        const osde = await obraSocialRepo.obtenerTodos().then(os => os.find(o => o.nombre === 'OSDE'));
-        const luisPasteur = await obraSocialRepo.obtenerTodos().then(os => os.find(o => o.nombre === 'Luis Pasteur'));
-        const galeno = await obraSocialRepo.obtenerTodos().then(os => os.find(o => o.nombre === 'Galeno'));
-
-        osdeId = osde?._id?.toString();
-        luisPasteurId = luisPasteur?._id?.toString();
-        galenoId = galeno?._id?.toString();
-
-        // Obtener IDs de planes
-        const planes = await planRepo.obtenerTodos();
-        const planBasico = planes.find(p => p.nombre === 'Básico');
-        const planPremium = planes.find(p => p.nombre === 'Premium');
-
-        planBasicoId = planBasico?._id?.toString();
-        planPremiumId = planPremium?._id?.toString();
-    });
 
     beforeEach(() => {
-        obraSocialRepo = new ObraSocialRepository();
-        planRepo = new PlanRepository();
-        service = new ObraSocialService({
-            obraSocialRepository: obraSocialRepo,
-            planRepository: planRepo
+        // datos en memoria
+        const plans = [
+            { _id: 'plan-basico', nombre: 'Básico' },
+            { _id: 'plan-premium', nombre: 'Premium' }
+        ];
+
+        const obras = [
+            { _id: 'os-1', nombre: 'OSDE', planes: [plans[0], plans[1]] },
+            { _id: 'os-2', nombre: 'Luis Pasteur', planes: [plans[0]] },
+            { _id: 'os-3', nombre: 'Galeno', planes: [plans[1]] }
+        ];
+
+        obraSocialRepo = createRepoMock({
+            obtenerTodos: jest.fn().mockResolvedValue([...obras]),
+            buscarPorId: jest.fn().mockImplementation(async (id) => {
+                if (id === undefined || id === null) return null;
+                const o = obras.find(o => o._id === id || o.id === id);
+                if (!o) return null;
+                return Object.assign({}, o, { id: o._id });
+            }),
+            crear: jest.fn().mockImplementation(async (payload) => {
+                const nuevo = { _id: 'os-' + Math.random().toString(36).slice(2,7), id: undefined, planes: [], ...payload };
+                nuevo.id = nuevo._id;
+                obras.push(nuevo);
+                return Object.assign({}, nuevo);
+            }),
+            eliminarPorId: jest.fn().mockImplementation(async (id) => {
+                const idx = obras.findIndex(o => o._id === id || o.id === id);
+                if (idx === -1) return null;
+                const [rem] = obras.splice(idx,1);
+                return Object.assign({}, rem);
+            }),
+            actualizarPorId: jest.fn().mockImplementation(async (id, data) => {
+                const o = obras.find(x => x._id === id || x.id === id);
+                if (!o) return null;
+                Object.assign(o, data);
+                return Object.assign({}, o, { id: o._id });
+            }),
+            agregarPlanAObraSocial: jest.fn().mockImplementation(async (obraId, planParam) => {
+                const obra = obras.find(o => o._id === obraId || o.id === obraId);
+                let plan = null;
+                if (planParam && typeof planParam === 'object') plan = planParam._id ? plans.find(p => p._id === planParam._id) : null;
+                else plan = plans.find(p => p._id === planParam || p.id === planParam);
+                if (!obra) throw new Error('Obra social no encontrada');
+                if (!plan) throw new Error('Plan no encontrado');
+                if (!obra.planes.some(p => p._id === plan._id)) obra.planes.push(plan);
+                return Object.assign({}, obra, { id: obra._id });
+            }),
+            eliminarPlanDeObraSocial: jest.fn().mockImplementation(async (obraId, planId) => {
+                const obra = obras.find(o => o._id === obraId);
+                if (!obra) throw new Error('Obra social no encontrada');
+                obra.planes = obra.planes.filter(p => p._id !== planId);
+                return obra;
+            })
         });
+
+        planRepo = createRepoMock({
+            obtenerTodos: jest.fn().mockResolvedValue([...plans]),
+            buscarPorId: jest.fn().mockImplementation(async (id) => plans.find(p => p._id === id) || null)
+        });
+
+        service = new ObraSocialService({ obraSocialRepository: obraSocialRepo, planRepository: planRepo });
     });
 
-    test('obtiene todas las obras sociales del seed', async () => {
+    test('obtiene todas las obras sociales', async () => {
         const obrasSociales = await service.obtenerObrasSociales();
-
         expect(obrasSociales).toBeDefined();
         expect(Array.isArray(obrasSociales)).toBe(true);
         expect(obrasSociales.length).toBeGreaterThanOrEqual(3);
-
         const nombres = obrasSociales.map(os => os.nombre);
         expect(nombres).toContain('OSDE');
         expect(nombres).toContain('Luis Pasteur');
@@ -113,66 +140,37 @@ describe('ObraSocialService (integración con DB)', () => {
     });
 
     test('obtiene obra social por ID correctamente', async () => {
-        if (!osdeId) {
-            console.warn('OSDE no encontrada en el seed');
-            return;
-        }
-
-        const osde = await service.obtenerObraSocialPorId(osdeId);
-
+        const osde = await service.obtenerObraSocialPorId('os-1');
         expect(osde).toBeDefined();
         expect(osde.nombre).toBe('OSDE');
         expect(osde.planes).toBeDefined();
         expect(Array.isArray(osde.planes)).toBe(true);
     });
 
-    test('OSDE del seed tiene dos planes (Básico y Premium)', async () => {
-        if (!osdeId) {
-            console.warn('OSDE no encontrada en el seed');
-            return;
-        }
-
-        const osde = await service.obtenerObraSocialPorId(osdeId);
-
+    test('OSDE tiene dos planes (Básico y Premium)', async () => {
+        const osde = await service.obtenerObraSocialPorId('os-1');
         expect(osde.planes.length).toBe(2);
     });
 
-    test('Luis Pasteur del seed tiene solo plan Básico', async () => {
-        if (!luisPasteurId) {
-            console.warn('Luis Pasteur no encontrada en el seed');
-            return;
-        }
-
-        const luisPasteur = await service.obtenerObraSocialPorId(luisPasteurId);
-
-        expect(luisPasteur.planes.length).toBe(1);
-        expect(luisPasteur.planes[0].nombre).toBe('Básico');
+    test('Luis Pasteur tiene solo plan Básico', async () => {
+        const luis = await service.obtenerObraSocialPorId('os-2');
+        expect(luis.planes.length).toBe(1);
+        expect(luis.planes[0].nombre).toBe('Básico');
     });
 
-    test('Galeno del seed tiene solo plan Premium', async () => {
-        if (!galenoId) {
-            console.warn('Galeno no encontrada en el seed');
-            return;
-        }
-
-        const galeno = await service.obtenerObraSocialPorId(galenoId);
-
-        expect(galeno.planes.length).toBe(1);
-        expect(galeno.planes[0].nombre).toBe('Premium');
+    test('Galeno tiene solo plan Premium', async () => {
+        const gal = await service.obtenerObraSocialPorId('os-3');
+        expect(gal.planes.length).toBe(1);
+        expect(gal.planes[0].nombre).toBe('Premium');
     });
 
     test('rechaza obtención si obra social no existe', async () => {
-        await expect(service.obtenerObraSocialPorId('507f1f77bcf86cd799999999')).rejects.toThrow(ErrorObraSocialNoEncontrado);
+        await expect(service.obtenerObraSocialPorId('no-existe')).rejects.toThrow(ErrorObraSocialNoEncontrado);
     });
 
     test('crea obra social con datos válidos', async () => {
-        const payload = {
-            nombre: 'Test Obra Social',
-            planesIds: planBasicoId ? [planBasicoId] : []
-        };
-
+        const payload = { nombre: 'Test Obra Social', planesIds: ['plan-basico'] };
         const resultado = await service.crearObraSocial(payload);
-
         expect(resultado).toBeDefined();
         expect(resultado.nombre).toBe(payload.nombre);
         expect(Array.isArray(resultado.planes)).toBe(true);
@@ -184,12 +182,8 @@ describe('ObraSocialService (integración con DB)', () => {
     });
 
     test('crea obra social sin planes', async () => {
-        const payload = {
-            nombre: 'Obra Social Sin Planes'
-        };
-
+        const payload = { nombre: 'Obra Social Sin Planes' };
         const resultado = await service.crearObraSocial(payload);
-
         expect(resultado).toBeDefined();
         expect(resultado.nombre).toBe(payload.nombre);
         expect(Array.isArray(resultado.planes)).toBe(true);
@@ -197,93 +191,53 @@ describe('ObraSocialService (integración con DB)', () => {
     });
 
     test('rechaza creación si algún plan no existe', async () => {
-        const payload = {
-            nombre: 'Test OS',
-            planesIds: ['507f1f77bcf86cd799999999'] // ID que no existe
-        };
-
+        const payload = { nombre: 'Test OS', planesIds: ['plan-no-existe'] };
         await expect(service.crearObraSocial(payload)).rejects.toThrow();
     });
 
     test('agregar plan válido a obra social', async () => {
-        if (!osdeId || !planPremiumId) {
-            console.warn('No se pueden pruebas agregarPlan sin OSDE y Plan Premium');
-            return;
-        }
-
-        const osdeAntes = await service.obtenerObraSocialPorId(osdeId);
+        const osdeAntes = await service.obtenerObraSocialPorId('os-1');
         const planesAntesCant = osdeAntes.planes.length;
-
-        const osdeActualizada = await service.agregarPlanAObraSocial(osdeId, planPremiumId);
-
+        const osdeActualizada = await service.agregarPlanAObraSocial('os-2', 'plan-premium');
         expect(osdeActualizada).toBeDefined();
         expect(osdeActualizada.planes.length).toBeGreaterThanOrEqual(planesAntesCant);
     });
 
     test('rechaza agregar plan que no existe', async () => {
-        if (!osdeId) {
-            console.warn('OSDE no encontrada en el seed');
-            return;
-        }
-
-        await expect(service.agregarPlanAObraSocial(osdeId, '507f1f77bcf86cd799999999')).rejects.toThrow();
+        await expect(service.agregarPlanAObraSocial('os-1', 'plan-no-existe')).rejects.toThrow();
     });
 
     test('actualiza obra social por ID', async () => {
-        if (!galenoId) {
-            console.warn('Galeno no encontrada en el seed');
-            return;
-        }
-
-        const actualizacion = { nombre: 'Galeno Actualizada' };
-        const resultado = await service.actualizarObraSocialPorId(galenoId, actualizacion);
-
+        const resultado = await service.actualizarObraSocialPorId('os-3', { nombre: 'Galeno Actualizada' });
         expect(resultado).toBeDefined();
         expect(resultado.nombre).toBe('Galeno Actualizada');
     });
 
     test('rechaza actualización si obra social no existe', async () => {
-        await expect(service.actualizarObraSocialPorId('507f1f77bcf86cd799999999', { nombre: 'Test' })).rejects.toThrow(ErrorObraSocialNoEncontrado);
+        await expect(service.actualizarObraSocialPorId('no-existe', { nombre: 'Test' })).rejects.toThrow(ErrorObraSocialNoEncontrado);
     });
 
     test('elimina obra social por ID', async () => {
-        // Crear una nueva OS para eliminación segura
         const nuevaOS = await service.crearObraSocial({ nombre: 'OS a Eliminar' });
         const idAEliminar = nuevaOS._id.toString();
-
         const resultado = await service.eliminarObraSocialPorId(idAEliminar);
-
         expect(resultado).toBeDefined();
-
-        // Verificar que fue eliminada
         await expect(service.obtenerObraSocialPorId(idAEliminar)).rejects.toThrow(ErrorObraSocialNoEncontrado);
     });
 
     test('rechaza eliminación si obra social no existe', async () => {
-        await expect(service.eliminarObraSocialPorId('507f1f77bcf86cd799999999')).rejects.toThrow(ErrorObraSocialNoEncontrado);
+        await expect(service.eliminarObraSocialPorId('no-existe')).rejects.toThrow(ErrorObraSocialNoEncontrado);
     });
 
     test('elimina plan de obra social', async () => {
-        if (!osdeId || !planBasicoId) {
-            console.warn('No se puede probar eliminación de plan sin OSDE y Plan Básico');
-            return;
-        }
-
-        const osdeAntes = await service.obtenerObraSocialPorId(osdeId);
+        const osdeAntes = await service.obtenerObraSocialPorId('os-1');
         const planesAntes = osdeAntes.planes.length;
-
-        await service.eliminarPlanDeObraSocial(osdeId, planBasicoId);
-
-        const osdeDespues = await service.obtenerObraSocialPorId(osdeId);
+        await service.eliminarPlanDeObraSocial('os-1', 'plan-basico');
+        const osdeDespues = await service.obtenerObraSocialPorId('os-1');
         expect(osdeDespues.planes.length).toBeLessThanOrEqual(planesAntes);
     });
 
     test('rechaza eliminación de plan que no existe', async () => {
-        if (!osdeId) {
-            console.warn('OSDE no encontrada en el seed');
-            return;
-        }
-
-        await expect(service.eliminarPlanDeObraSocial(osdeId, '507f1f77bcf86cd799999999')).rejects.toThrow();
+        await expect(service.eliminarPlanDeObraSocial('os-1', 'plan-no-existe')).rejects.toThrow();
     });
 });

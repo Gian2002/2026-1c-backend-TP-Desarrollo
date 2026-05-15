@@ -35,15 +35,15 @@ class PracticaService {
     }
 
     crearPractica(practica) {
+        return Promise.resolve().then(() => {
+            if (!practica || !practica.codigo || !practica.nombre || !practica.duracionTurnoEnMins || !practica.costo) {
+                throw new ErrorPracticaCamposFaltantes(practica);
+            }
 
-        if (!practica || !practica.codigo || !practica.nombre || !practica.duracionTurnoEnMins || !practica.costo) {
-            return Promise.reject(new ErrorPracticaCamposFaltantes(practica));
-        }
-
-        this.validarDuracion(practica.duracionTurnoEnMins);
+            this.validarDuracion(practica.duracionTurnoEnMins);
 
         return this.practicaRepository.obtenerTodos()
-            .then(practicas => {
+        }).then(practicas => {
                 const nombreNormalizado =
                     this.normalizarTexto(practica.nombre);
 

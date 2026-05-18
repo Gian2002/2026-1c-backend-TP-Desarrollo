@@ -42,8 +42,7 @@ Esta capa se encarga de la gestión y almacenamiento de la información del sist
 
 - Repositories: abstraen el acceso a los datos, encapsulando las operaciones necesarias para su manipulación.
 
-En esta entrega en particular, la persistencia se realiza en memoria, por lo que los datos no se almacenan de forma permanente y se pierden al reiniciar la aplicación. En adición a esto, hardcodeamos algunos ejemplos con el fin de 
-hacer los testeos más dinámicos.
+Como DBMS (Database Management System) usamos MongoDB, un software que administra Bases de Datos No relacionales, donde se persisten los datos y entidades modeladas en el trabajo.
 
 # Dependencias
 
@@ -54,6 +53,8 @@ A continuación se listan las principales dependencias utilizadas en el trabajo:
 * **cors**: middleware para habilitar solicitudes entre distintos orígenes.
 * **jest**: herramienta para realizar tests unitarios automatizados.
 * **babel-jest**: permite ejecutar tests con sintaxis moderna de JavaScript.
+* **mongoose**: librería ODM permite modelar y gestionar datos de MongoDB desde Node.js.
+* **swagger-ui-express**: middleware que permite mostrar documentación interactiva de APIs en aplicaciones Express.
 
 # Documentación Adicional
 

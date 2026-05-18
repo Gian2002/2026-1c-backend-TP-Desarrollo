@@ -25,9 +25,17 @@ export class ErrorPlanCamposFaltantes extends PlanError {
   }
 }
 
+export class ErrorPlanInvalido extends PlanError {
+  constructor(issues) {
+    const mensaje = issues.map(i => i.message).join(', ');
+    super(400, mensaje);
+  }
+}
+
 export default {
   PlanError,
   ErrorPlanNoEncontrado,
   ErrorPlanYaExiste,
-  ErrorPlanCamposFaltantes
+  ErrorPlanCamposFaltantes,
+  ErrorPlanInvalido
 };

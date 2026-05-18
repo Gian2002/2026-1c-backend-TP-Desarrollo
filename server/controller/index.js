@@ -1,0 +1,21 @@
+import PacienteController from './pacienteController.js';
+import MedicoController from './medicoController.js';
+import TurnoController from './turnoController.js';
+import EspecialidadController from './especialidadController.js';
+import ObraSocialController from './obraSocialController.js';
+import PlanController from './planController.js';
+import PracticaController from './practicaController.js';
+import SedeController from './sedeController.js';
+import UsuarioController from './usuarioController.js';
+import HealthcheckController from './healthcheckController.js';
+
+export const pacienteController = PacienteController.instance();
+export const medicoController = MedicoController.instance();
+export const turnoController = TurnoController.instance();
+export const especialidadController = EspecialidadController.instance();
+export const obraSocialController = ObraSocialController.instance();
+export const planController = PlanController.instance();
+export const practicaController = PracticaController.instance();
+export const sedeController = SedeController.instance();
+export const usuarioController = UsuarioController.instance();
+export const healthcheckController = HealthcheckController.instance();

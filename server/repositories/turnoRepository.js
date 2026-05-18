@@ -1,110 +1,113 @@
-import Turno from '../domain/models/Turno.js';
+import mongoose from 'mongoose';
+import { TurnoModel } from '../domain/schemas/TurnoSchema.js';
 import { EstadoTurno } from '../domain/enums/Enums.js';
-class TurnoRepository {
-    constructor() {
-        this.turnos = [
-            new Turno("1", "2", new Date("2026-05-10"), "1", EstadoTurno.RESERVADO, "1", 0),
-            new Turno("2", "1", new Date("2026-05-11"), "1", EstadoTurno.RESERVADO, "2", 0)
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos);
-            });
-        });
-    }
-
-    crear(turno) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoTurno = new Turno(turno.medico, turno.paciente, turno.fechaHora, turno.practica, EstadoTurno.CONFIRMADO, turno.sede, turno.costo);
-                this.turnos.push(nuevoTurno);
-                resolve(nuevoTurno);
-            });
-        });
-    }
-
-    buscarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos.find(t => String(t.id) === String(id)) ?? null);
-            });
-        });
-    }
-
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(
-                    t => String(t.id) === String(id)
-                );
-                turno.actualizar(datos);
-                resolve(turno);
-            });
-        });
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const eliminado = this.turnos.find(
-                    t => String(t.id) === String(id)
-                );
-
-                this.turnos = this.turnos.filter(
-                    t => String(t.id) !== String(id)
-                );
-
-                resolve(eliminado);
-            });
-        });
-    }
-
-    cancelarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(
-                    t => String(t.id) === String(id)
-                );
-                turno.actualizar({ estado: EstadoTurno.CANCELADO });
-                resolve(turno);
-            });
-        });
-    }
-
-    buscarPorMedicoYFecha(medicoId, fechaHora) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos.find(t => {
-                    const tMedicoId = t.medico?.id !== undefined
-                        ? String(t.medico.id)
-                        : String(t.medico);
-
-                    const tDate = new Date(t.fechaHora);
-                    const inputDate = new Date(fechaHora);
-
-                    if (isNaN(tDate) || isNaN(inputDate)) return false;
-
-                    return tMedicoId === String(medicoId) &&
-                        tDate.getTime() === inputDate.getTime();
-                }) ?? null);
-            });
-        });
-    }
-
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
+function idOf(value) {
+  return value?._id ?? value?.id ?? value;
 }
 
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+const POBLAR = [
+  { path: 'medico', populate: 'usuario especialidades practicas sedes disponibilidades.sede disponibilidades.especialidad disponibilidades.practica' },
+  { path: 'paciente', populate: { path: 'usuario obraSocial plan' } },
+  { path: 'practica' },
+  { path: 'especialidad' },
+  { path: 'sede' },
+  { path: 'historialEstados.usuario' },
+];
+
+class TurnoRepository {
+
+  obtenerTodos() {
+    return TurnoModel.find().populate(POBLAR).exec();
+  }
+
+  crear(turno) {
+    return TurnoModel.create({
+      medico: idOf(turno.medico),
+      paciente: idOf(turno.paciente),
+      fechaHora: turno.fechaHora,
+      practica: idOf(turno.practica) ?? null,
+      especialidad: idOf(turno.especialidad) ?? null,
+      estado: turno.estado ?? EstadoTurno.RESERVADO,
+      sede: idOf(turno.sede) ?? null,
+      costo: turno.costo,
+      historialEstados: [],
+    }).then(doc => TurnoModel.findById(doc._id).populate(POBLAR).exec());
+  }
+
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return TurnoModel.findById(id).populate(POBLAR).exec();
+  }
+
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.medico !== undefined) update.medico = idOf(datos.medico);
+    if (datos.paciente !== undefined) update.paciente = idOf(datos.paciente);
+    if (datos.fechaHora !== undefined) update.fechaHora = datos.fechaHora;
+    if (datos.practica !== undefined) update.practica = idOf(datos.practica);
+    if (datos.especialidad !== undefined) update.especialidad = idOf(datos.especialidad);
+    if (datos.estado !== undefined) update.estado = datos.estado;
+    if (datos.sede !== undefined) update.sede = idOf(datos.sede);
+    if (datos.costo !== undefined) update.costo = datos.costo;
+    if (datos.historialEstados !== undefined) {
+      update.historialEstados = datos.historialEstados.map(h => ({
+        fechaHoraIngreso: h.fechaHoraIngreso,
+        estado: h.estado,
+        motivo: h.motivo ?? '',
+        usuario: idOf(h.usuario) ?? null,
+      }));
+    }
+    return TurnoModel.findByIdAndUpdate(id, update, { returnDocument: 'after' }).populate(POBLAR).exec();
+  }
+
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return TurnoModel.findByIdAndDelete(id).exec();
+  }
+
+  buscarPorMedicoYFecha(medicoId, fechaHora) {
+    if (!mongoose.isValidObjectId(medicoId)) return Promise.resolve(null);
+    return TurnoModel.findOne({
+      medico: medicoId,
+      fechaHora: new Date(fechaHora),
+    }).populate(POBLAR).exec();
+  }
+
+  buscarTurnosPorMedicoYDia(medicoId, fecha) {
+    if (!mongoose.isValidObjectId(medicoId)) return Promise.resolve([]);
+    const inicio = new Date(fecha);
+    inicio.setUTCHours(0, 0, 0, 0);
+    const fin = new Date(inicio);
+    fin.setUTCDate(fin.getUTCDate() + 1);
+    return TurnoModel.find({
+      medico: medicoId,
+      fechaHora: { $gte: inicio, $lt: fin },
+      estado: { $ne: EstadoTurno.CANCELADO },
+    }).populate(POBLAR).exec();
+  }
+
+  buscarPorUsuario(tipo, usuarioId) {
+    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve([]);
+
+    const refModel = tipo === 'medico' ? 'Medico' : 'Paciente';
+    const refField = tipo;
+
+    const Model = mongoose.model(refModel);
+    return Model.find({ usuario: usuarioId }).select('_id').exec()
+      .then(entidades => {
+        const ids = entidades.map(e => e._id);
+        return TurnoModel.find({ [refField]: { $in: ids } }).populate(POBLAR).exec();
+      });
+  }
+
+  static _instance;
+
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default TurnoRepository;

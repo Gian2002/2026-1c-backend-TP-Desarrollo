@@ -1,92 +1,53 @@
-import Practica from '../domain/models/Practica.js';
+import mongoose from 'mongoose';
+import { PracticaModel } from '../domain/schemas/PracticaSchema.js';
 
 class PracticaRepository {
-    constructor() {
-        this.practicas = [
-            new Practica("LAB-SANG", "Extracción para análisis de sangre", 15, 12000),
-            new Practica("OFT-CONTROL", "Control oftalmológico", 25, 10000),
-            new Practica("ODONTO-CLEAN", "Limpieza dental", 45, 25000)
-        ];
-    }
 
-    obtenerTodos() {
-        return new Promise((resolve, reject) => {
-            asincronico(() => {
-                resolve(this.practicas);
-            });
-        });
-    }
+  obtenerTodos() {
+    return PracticaModel.find().exec();
+  }
 
-    crear(practica) {
-        return new Promise((resolve, reject) => {
-            asincronico(() => {
-                const nuevaPractica = new Practica(practica.codigo, practica.nombre, practica.duracionTurnoEnMins, practica.costo);
-                this.practicas.push(nuevaPractica);
-                resolve(nuevaPractica);
-            });
-        });
-    }
+  crear(practica) {
+    return PracticaModel.create({
+      codigo: practica.codigo,
+      nombre: practica.nombre,
+      duracionTurnoEnMins: practica.duracionTurnoEnMins,
+      costo: practica.costo,
+    });
+  }
 
-    buscarPorId(id) {
-        return new Promise((resolve, reject) => {
-            asincronico(() => {
-                resolve(this.practicas.find(p => p.id === id) ?? null);
-            });
-        });
-    }
+  buscarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PracticaModel.findById(id).exec();
+  }
 
-    buscarPorCodigo(codigo) {
-        return new Promise((resolve, reject) => {
-            asincronico(() => {
-                resolve(
-                    this.practicas.find(p => p.codigo.toLowerCase() === codigo.toLowerCase()) ?? null
-                );
-            });
-        });
-    }
+  buscarPorCodigo(codigo) {
+    return PracticaModel.findOne({
+      codigo: new RegExp(`^${codigo}$`, 'i')
+    }).exec();
+  }
 
-    actualizarPorId(id, datos) {
-        return new Promise((resolve) => {
-            asincronico(() => {
+  actualizarPorId(id, datos) {
+    if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
+    const update = {};
+    if (datos.codigo !== undefined) update.codigo = datos.codigo;
+    if (datos.nombre !== undefined) update.nombre = datos.nombre;
+    if (datos.duracionTurnoEnMins !== undefined) update.duracionTurnoEnMins = datos.duracionTurnoEnMins;
+    if (datos.costo !== undefined) update.costo = datos.costo;
+    return PracticaModel.findByIdAndUpdate(id, update, { new: true }).exec();
+  }
 
-                this.buscarPorId(id).then(practica => {
+  eliminarPorId(id) {
+    if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
+    return PracticaModel.findByIdAndDelete(id).exec();
+  }
 
-                    if (!practica || !datos) {
-                        return resolve(null);
-                    }
+  static _instance;
 
-                    practica.actualizar(datos);
-                    resolve(practica);
-                });
-
-            });
-        });
-    }
-
-    eliminarPorId(id) {
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const eliminado = this.practicas.find(p => p.id === id);
-                this.practicas = this.practicas.filter(p => p.id !== id);
-
-                resolve(eliminado);
-            });
-        });
-    }
-
-    static _instance;
-
-    static instance() {
-        this._instance ||= new this();
-        return this._instance;
-    }
-}
-
-//MOCK PARA PRUEBAS INICIALES :)
-function asincronico(callback) {
-    setTimeout(callback, 500);
+  static instance() {
+    this._instance ||= new this();
+    return this._instance;
+  }
 }
 
 export default PracticaRepository;
-
-export const practicaRepository = PracticaRepository.instance();

@@ -1,4 +1,5 @@
 import { obraSocialService } from '../service/index.js';
+import { obraSocialDTO } from '../dtos/obraSocialDTO.js';
 
 class obraSocialController {
     static _instance;
@@ -9,31 +10,48 @@ class obraSocialController {
         this.obraSocialService = service;
     }
 
-    obtenerObraSocial(req, res) {
-        return this.obraSocialService.obtenerObrasSociales(req.params.id)
-            .then(os => res.status(200).json(os));
+    obtenerObrasSociales(req, res) {
+    return this.obraSocialService.obtenerObrasSociales()
+        .then(os =>
+            res.status(200).json(
+                os.map(obraSocialDTO)
+            )
+        );
     }
 
     obtenerObraSocialPorId(req, res) {
-        return this.obraSocialService.obtenerObraSocialPorId(req.params.id)
-            .then(os => res.status(200).json(os));
+    return this.obraSocialService
+        .obtenerObraSocialPorId(req.params.id)
+        .then(os =>
+            res.status(200).json(
+                obraSocialDTO(os)
+            )
+        );
     }
 
     crearObraSocial(req, res) {
-        return this.obraSocialService.crearObraSocial(req.body)
-            .then(os => res.status(201).json({
-                message: `Obra Social con ese id (${os.id}) creada correctamente`,
-                data: os
-            }));
+    return this.obraSocialService
+        .crearObraSocial(req.body)
+        .then(os => res.status(201).json({
+            message:
+                `Obra Social con id (${os.id}) creada correctamente`,
+
+            data: obraSocialDTO(os)
+        }));
     }
 
     actualizarObraSocialPorId(req, res) {
-        return this.obraSocialService.actualizarObraSocialPorId(req.params.id, req.body)
-            .then(os => res.status(200).json({
-                message:
-                    `Obra Social con nombre ${os.nombre} actualizada correctamente`,
-                data: os
-            }));
+    return this.obraSocialService
+        .actualizarObraSocialPorId(
+            req.params.id,
+            req.body
+        )
+        .then(os => res.status(200).json({
+            message:
+                `Obra Social con nombre ${os.nombre} actualizada correctamente`,
+
+            data: obraSocialDTO(os)
+        }));
     }
 
     eliminarObraSocialPorId(req, res) {
@@ -46,10 +64,15 @@ class obraSocialController {
 
     agregarPlanAObraSocial(req, res) {
     return this.obraSocialService
-        .agregarPlanAObraSocial(req.params.id, req.body.planId)
+        .agregarPlanAObraSocial(
+            req.params.id,
+            req.body.planId
+        )
         .then(os => res.status(200).json({
-            message: `Plan agregado correctamente a ${os.nombre}`,
-            data: os
+            message:
+                `Plan agregado correctamente a ${os.nombre}`,
+
+            data: obraSocialDTO(os)
         }));
     }
 

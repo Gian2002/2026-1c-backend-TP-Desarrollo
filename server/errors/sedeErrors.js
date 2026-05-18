@@ -12,6 +12,13 @@ class ErrorSedeNoEncontrada extends SedeError {
     }
 }
 
+class ErrorSedeInvalida extends SedeError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 class ErrorSedeYaExiste extends SedeError {
     constructor(nombre) {
         super(409, `Ya existe una sede con nombre ${nombre}`);
@@ -29,5 +36,6 @@ export {
     SedeError,
     ErrorSedeNoEncontrada,
     ErrorSedeYaExiste,
-    ErrorSedeCamposFaltantes
+    ErrorSedeCamposFaltantes,
+    ErrorSedeInvalida
 };

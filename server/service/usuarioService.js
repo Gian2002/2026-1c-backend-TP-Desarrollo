@@ -1,0 +1,100 @@
+import UsuarioRepository from '../repositories/usuarioRepository.js';
+import { passwordSchema } from '../validators/usuarioValidator.js';
+
+import {
+    ErrorUsuarioCamposFaltantes,
+    ErrorUsuarioYaExiste,
+    ErrorUsuarioNoEncontrado,
+    ErrorPasswordInvalida
+} from '../errors/usuarioErrors.js';
+
+class UsuarioService {
+
+    static _instance;
+
+    constructor({
+        usuarioRepository = UsuarioRepository.instance()
+    } = {}) {
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    obtenerUsuarios() {
+        return this.usuarioRepository.obtenerTodos();
+    }
+
+    obtenerUsuarioPorId(id) {
+        return this.usuarioRepository.buscarPorId(id)
+            .then(usuario => this.validarExistencia(id, usuario));
+    }
+
+
+    validarPassword(password) {
+        const resultado = passwordSchema.safeParse(password);
+        if (!resultado.success) {
+            throw new ErrorPasswordInvalida(resultado.error.issues);
+        }
+    } // Está bien que sea sincrono ya que la regex es una operación rápida y no involucra operaciones de E/S o procesos que puedan bloquear el event loop.
+
+
+    crearUsuario(usuario) {
+
+        if (!usuario || !usuario.nombreUsuario || !usuario.password) {
+
+            return Promise.reject(new ErrorUsuarioCamposFaltantes(usuario));
+        }
+
+         this.validarPassword(usuario.password);
+
+        return this.usuarioRepository
+            .buscarPorNombreUsuario(usuario.nombreUsuario)
+            .then(existente => {
+
+                if (existente) {
+                    throw new ErrorUsuarioYaExiste(usuario.nombreUsuario);
+                }
+
+                return this.usuarioRepository.crear(usuario);
+            });
+    }
+
+    actualizarUsuarioPorId(id, usuario) {
+    return this.usuarioRepository
+        .actualizarPorId(id, usuario)
+        .then(usuarioActualizado =>
+            this.validarExistencia(id, usuarioActualizado)
+        )
+        .catch(error => {
+            if (error.code === 11000) {
+                throw new ErrorUsuarioYaExiste(usuario.nombreUsuario);
+            }
+            throw error;
+        });
+}
+
+    eliminarUsuarioPorId(id) {
+        return this.usuarioRepository.buscarPorId(id)
+            .then(usuario => {
+
+                this.validarExistencia(id, usuario);
+
+                return this.usuarioRepository.eliminarPorId(id);
+            });
+    }
+
+    validarExistencia(id, usuario) {
+
+        if (!usuario) {
+            throw new ErrorUsuarioNoEncontrado(id);
+        }
+
+        return usuario;
+    }
+
+    static instance() {
+        this._instance ||= new this();
+
+        return this._instance;
+    }
+}
+
+export default UsuarioService;

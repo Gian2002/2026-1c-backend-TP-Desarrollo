@@ -12,6 +12,11 @@ class ErrorEspecialidadNoEncontrada extends EspecialidadError {
     }
 }
 
+class ErrorEspecialidadNoEncontradaNombre extends EspecialidadError {
+    constructor(nombre) {
+        super(404, `Especialidad con nombre ${nombre} no encontrada`);
+    }
+}
 class ErrorEspecialidadYaExiste extends EspecialidadError {
     constructor(nombre) {
         super(409, `Ya existe una especialidad con nombre ${nombre}`);
@@ -26,9 +31,18 @@ class ErrorEspecialidadCamposFaltantes extends EspecialidadError {
     }
 }
 
+class ErrorEspecialidadInvalida extends EspecialidadError {
+    constructor(issues) {
+        const mensaje = issues.map(i => i.message).join(', ');
+        super(400, mensaje);
+    }
+}
+
 export {
     EspecialidadError,
     ErrorEspecialidadNoEncontrada,
     ErrorEspecialidadYaExiste,
-    ErrorEspecialidadCamposFaltantes
+    ErrorEspecialidadNoEncontradaNombre,
+    ErrorEspecialidadCamposFaltantes,
+    ErrorEspecialidadInvalida
 };

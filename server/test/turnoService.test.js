@@ -1,183 +1,433 @@
 import { jest } from '@jest/globals';
 import TurnoService from '../service/turnoService.js';
-import TurnoRepository from '../repositories/turnoRepository.js';
-import MedicoRepository from '../repositories/medicoRepository.js';
 import Turno from '../domain/models/Turno.js';
 import Medico from '../domain/models/Medico.js';
 import Paciente from '../domain/models/Paciente.js';
+import Plan from '../domain/models/Plan.js';
+import Especialidad from '../domain/models/Especialidad.js';
+import Sede from '../domain/models/Sede.js';
+import Usuario from '../domain/models/Usuario.js';
+import CoberturaEspecialidad from '../domain/models/CoberturaEspecialidad.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
-import { EstadoTurno, DiaSemana } from '../domain/enums/Enums.js';
-import { ErrorTurnoCancelacionInvalida, ErrorTurnoSinDisponibilidad } from '../errors/turnoErrors.js';
+import { EstadoTurno, DiaSemana, NivelCobertura } from '../domain/enums/Enums.js';
+import TurnoRepository from '../repositories/turnoRepository.js';
+import MedicoRepository from '../repositories/medicoRepository.js';
+import PacienteRepository from '../repositories/pacienteRepository.js';
+import SedeRepository from '../repositories/sedeRepository.js';
+import EspecialidadRepository from '../repositories/especialidadRepository.js';
+import { TurnoModel } from '../domain/schemas/TurnoSchema.js';
+import { createRepoMock } from './mocks.js';
+import {
+    ErrorTurnoCancelacionInvalida,
+    ErrorTurnoCamposFaltantes,
+    ErrorTurnoBusquedaPacienteRequerido,
+    ErrorTurnoBusquedaRangoFechasInvalido,
+    ErrorTurnoBusquedaOrdenInvalido,
+    ErrorReservaServicioRequerido,
+    ErrorReservaServiciosAmbiguos,
+    ErrorReservaSlotNoDisponible,
+    ErrorTurnoAutorRequerido,
+    ErrorTurnoAutorNoAutorizado
+} from '../errors/turnoErrors.js';
 
-describe('Cancelación de turnos', () => {
+function mockTurnoRepo(turnos = []) {
+    return {
+        obtenerTodos: jest.fn().mockResolvedValue(turnos),
+        buscarPorId: jest.fn().mockImplementation(async (id) =>
+            turnos.find(t => String(t.id) === String(id)) ?? null),
+        crear: jest.fn().mockImplementation(async (turno) => ({ id: 'nuevo-turno', ...turno })),
+        actualizarPorId: jest.fn().mockImplementation(async (id, datos) => {
+            const turno = turnos.find(t => String(t.id) === String(id));
+            if (turno && typeof turno.actualizar === 'function') turno.actualizar(datos);
+            return turno;
+        }),
+        buscarPorMedicoYFecha: jest.fn().mockResolvedValue(null),
+    };
+}
 
-    let turnoService;
-    let repo;
+describe('Cancelación de turnos (unitario)', () => {
 
-    beforeEach(() => {
-        //para controlar los setTimeOut del repo
+    function escenario({ fechaTurno = new Date('2026-05-10T15:00:00Z'), ahora = new Date('2026-05-10T13:00:00Z') } = {}) {
         jest.useFakeTimers();
+        jest.setSystemTime(ahora);
 
-        repo = new TurnoRepository();
+        const usuarioPaciente = new Usuario('lmessi', '1234');
+        const turno = new Turno(
+            new Medico(null, '12345', 'Dr. House', null, null, null, null),
+            new Paciente(usuarioPaciente, 'Leo Messi', '35123456', new Date('1995-04-12'), null, null),
+            fechaTurno,
+            null,
+            EstadoTurno.RESERVADO,
+            null,
+            0
+        );
 
-        turnoService = new TurnoService({
+        const repo = mockTurnoRepo([turno]);
+        const cambiosRepo = { crear: jest.fn().mockResolvedValue(undefined) };
+        const notificacionesManager = { notificarCancelacionTurno: jest.fn() };
+
+        const service = new TurnoService({
             turnoRepository: repo,
-            medicoRepository: new MedicoRepository()
+            cambioEstadoTurnoRepository: cambiosRepo,
+            notificacionesManager
         });
-    });
 
-    //limpia
+        return { service, turno, usuarioPaciente, repo, cambiosRepo };
+    }
+
     afterEach(() => {
         jest.useRealTimers();
     });
 
     test('Debe cancelar turno si faltan más de 1 hora', async () => {
-        //simula que son las 13:00
-        const ahora = new Date("2026-05-10T13:00:00");
-        jest.setSystemTime(ahora);
-
-        // turno a las 15:00, faltan 2 horas
-        //Directo al repo para: AISLAR Y NO ARRASTRAR ERRORES DE COSAS NO IMPLEMENTADAS AL 100%
-        repo.turnos[0] = new Turno(
-            new Medico(null, "12345", "Dr.House", null, null, null, null),
-            new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
-            new Date("2026-05-10T15:00:00"),
-            null,
-            EstadoTurno.RESERVADO,
-            null,
-            0
-        );
-
-        ////Devuelve una Promise porque el flujo usa async (repo + service)
-        const promise = turnoService.cancelarTurnoPorId(repo.turnos[0].id);
-        //avanzar el tiempo simulado, ejecutar TODOS los setTimeout, resolver todas las promesas pendientes
-        await jest.runAllTimersAsync();
-        const resultado = await promise;
-
-        //Devolvió algo (no lanzó error), funcionó :)
+        const { service, turno, usuarioPaciente } = escenario();
+        const resultado = await service.cancelarTurnoPorId(turno.id, {
+            usuarioId: usuarioPaciente.id, motivo: 'No puedo asistir'
+        });
         expect(resultado).toBeDefined();
     });
 
     test('NO debe cancelar turno si falta menos de 1 hora', async () => {
-        //Simula que es las 15 horas
-        const ahora = new Date("2026-05-10T15:00:00");
-        jest.setSystemTime(ahora);
-
-        //el turno es a las 15.30hs menos de 1 hora
-        repo.turnos[0] = new Turno(
-            new Medico(null, "12345", "Dr.House", null, null, null, null),
-            new Paciente(null, "Leo Messi", "35123456", new Date("1995-04-12"), null, null, []),
-            new Date("2026-05-10T15:30:00"),
-            null,
-            EstadoTurno.RESERVADO,
-            null,
-            0
-        );
-
-        const promise = turnoService.cancelarTurnoPorId(repo.turnos[0].id);
-
-        //Verifica que lo devuelto es el error esperado :)
-        const expectPromise = expect(promise).rejects.toThrow(ErrorTurnoCancelacionInvalida);
-
-        await jest.runAllTimersAsync();
-
-        await expectPromise;
+        const { service, turno, usuarioPaciente } = escenario({
+            ahora: new Date('2026-05-10T15:00:00Z'),
+            fechaTurno: new Date('2026-05-10T15:30:00Z')
+        });
+        await expect(service.cancelarTurnoPorId(turno.id, {
+            usuarioId: usuarioPaciente.id, motivo: 'tarde'
+        })).rejects.toThrow(ErrorTurnoCancelacionInvalida);
     });
 });
 
-describe('Alta de turno valida disponibilidad', () => {
+describe('Reserva de turno (POST /turnos) (unitario)', () => {
     let turnoService;
     let turnoRepository;
-    let medicoService;
+
+    function construirMocks({ medico, paciente, practica, especialidad, sede, turnos = [] }) {
+        turnoRepository = {
+            obtenerTodos: jest.fn().mockResolvedValue(turnos),
+            crear: jest.fn().mockImplementation(async (turno) => ({ id: 'nuevo-turno', ...turno }))
+        };
+
+        return new TurnoService({
+            turnoRepository,
+            medicoService: { obtenerMedicoPorId: jest.fn().mockResolvedValue(medico) },
+            sedeService: { obtenerSedePorId: jest.fn().mockResolvedValue(sede) },
+            pacienteService: { obtenerPacientePorId: jest.fn().mockResolvedValue(paciente) },
+            practicaService: { obtenerPracticaPorId: jest.fn().mockResolvedValue(practica) },
+            especialidadService: { obtenerEspecialidadPorId: jest.fn().mockResolvedValue(especialidad) },
+            notificacionesManager: { notificarReservaTurno: jest.fn() }
+        });
+    }
 
     beforeEach(() => {
-        turnoRepository = {
-            buscarPorMedicoYFecha: jest.fn().mockResolvedValue(null),
-            crear: jest.fn().mockImplementation(async (turno) => ({
-                id: 'nuevo-turno',
-                ...turno,
-                estado: EstadoTurno.CONFIRMADO
-            }))
-        };
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
+    });
 
-        medicoService = {
-            obtenerMedicoPorId: jest.fn()
-        };
+    afterEach(() => {
+        jest.useRealTimers();
+    });
 
-        turnoService = new TurnoService({
-            turnoRepository,
-            medicoService,
-            sedeService: {
-                obtenerSedePorId: jest.fn().mockResolvedValue({ id: '1' })
-            },
-            pacienteService: {
-                obtenerPacientePorId: jest.fn().mockResolvedValue({ id: '1' })
-            },
-            practicaService: {
-                obtenerPracticaPorId: jest.fn().mockResolvedValue({ id: '1' })
-            }
+    test('Reserva un turno por especialidad con costo según cobertura', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede],
+            [new DisponibilidadHoraria(DiaSemana.MARTES, '09:00', '10:00', sede, esp, null)]);
+        const plan = new Plan('Plus', [new CoberturaEspecialidad(esp, NivelCobertura.PARCIAL, 60)], []);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, plan);
+
+        turnoService = construirMocks({ medico, paciente, especialidad: esp, sede });
+
+        const resultado = await turnoService.crearTurno({
+            pacienteId: paciente.id,
+            medicoId: medico.id,
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
+            especialidadId: esp.id,
+            sedeId: sede.id
         });
+
+        expect(turnoRepository.crear).toHaveBeenCalledWith(expect.objectContaining({
+            estado: EstadoTurno.RESERVADO,
+            costo: 2000,
+            especialidad: esp,
+            practica: null
+        }));
+        expect(resultado.costo).toBe(2000);
     });
 
-    test('Debe crear el turno cuando el medico tiene disponibilidad en dia y horario', async () => {
-        const medicoDisponible = new Medico(
-            null,
-            '12347',
-            'Dr.Disponible',
-            [],
-            [],
-            [],
-            [new DisponibilidadHoraria(DiaSemana.SABADO, '09:00', '12:00')]
-        );
+    test('Rechaza la reserva si el slot no está disponible', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede], []);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, null);
 
-        //mockea que el repo devuelve especificamente ese medico creado :)
-        medicoService.obtenerMedicoPorId.mockResolvedValue(medicoDisponible);
+        turnoService = construirMocks({ medico, paciente, especialidad: esp, sede });
 
-        const turnoPayload = {
-            medico: '1',
-            paciente: '1',
-            fechaHora: new Date('2026-05-09T10:30:00'),
-            practica: '1',
-            sede: '1',
-            costo: 1000
-        };
+        await expect(turnoService.crearTurno({
+            pacienteId: paciente.id,
+            medicoId: medico.id,
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
+            especialidadId: esp.id,
+            sedeId: sede.id
+        })).rejects.toThrow(ErrorReservaSlotNoDisponible);
 
-        const resultado = await turnoService.crearTurno(turnoPayload);
-
-        expect(resultado).toEqual(
-        expect.objectContaining({
-        medico: turnoPayload.medico,
-        paciente: turnoPayload.paciente
-    })
-);
-    });
-
-    test('Debe rechazar el alta cuando el medico no tiene disponibilidad', async () => {
-        const medicoSinDisponibilidad = new Medico(
-            null,
-            '12348',
-            'Dr.SinDisponibilidad',
-            [],
-            [],
-            [],
-            []
-        );
-
-        medicoService.obtenerMedicoPorId.mockResolvedValue(medicoSinDisponibilidad);
-
-        const turnoPayload = {
-            medico: '1',
-            paciente: '1',
-            fechaHora: new Date('2026-05-09T10:30:00'),
-            practica: '1',
-            sede: '1',
-            costo: 1000
-        };
-
-        //espera que falle y tire especificamente ErrorTurnoSinDisponibilidad
-        await expect(turnoService.crearTurno(turnoPayload)).rejects.toThrow(ErrorTurnoSinDisponibilidad);
         expect(turnoRepository.crear).not.toHaveBeenCalled();
     });
 
-    //Faltaría un test de que si esta ocupado el medico con un turno en ese horario tire error 
+    test('Rechaza si no se indica especialidadId ni practicaId', async () => {
+        turnoService = construirMocks({ medico: null, paciente: null, sede: null });
+        await expect(turnoService.crearTurno({
+            pacienteId: '1',
+            medicoId: '1',
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
+            sedeId: '1'
+        })).rejects.toThrow(ErrorReservaServicioRequerido);
+    });
+
+    test('Rechaza si especialidadId y practicaId vienen juntas', async () => {
+        turnoService = construirMocks({ medico: null, paciente: null, sede: null });
+        await expect(turnoService.crearTurno({
+            pacienteId: '1',
+            medicoId: '1',
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
+            especialidadId: '1',
+            practicaId: '1',
+            sedeId: '1'
+        })).rejects.toThrow(ErrorReservaServiciosAmbiguos);
+    });
+
+    test('Rechaza si faltan campos obligatorios', async () => {
+        turnoService = construirMocks({ medico: null, paciente: null, sede: null });
+        await expect(turnoService.crearTurno({
+            pacienteId: '1',
+            fechaHora: new Date('2026-05-12T09:00:00Z')
+        })).rejects.toThrow(ErrorTurnoCamposFaltantes);
+    });
+});
+
+describe('Búsqueda de turnos disponibles (unitario)', () => {
+    let turnoService;
+
+    function construirServicio({ medicos, turnos, paciente }) {
+        return new TurnoService({
+            turnoRepository: {
+                obtenerTodos: jest.fn().mockResolvedValue(turnos ?? [])
+            },
+            medicoService: {
+                obtenerMedicos: jest.fn().mockResolvedValue(medicos ?? []),
+                obtenerMedicoPorId: jest.fn().mockImplementation(async (id) =>
+                    (medicos ?? []).find(m => String(m.id) === String(id)) ?? null)
+            },
+            pacienteService: { obtenerPacientePorId: jest.fn().mockResolvedValue(paciente) },
+            sedeService: {},
+            practicaService: {},
+            especialidadService: {},
+            notificacionesManager: {}
+        });
+    }
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    test('pacienteId ausente lanza ErrorTurnoBusquedaPacienteRequerido', async () => {
+        turnoService = construirServicio({ paciente: null });
+        await expect(turnoService.buscarTurnosDisponibles({}))
+            .rejects.toThrow(ErrorTurnoBusquedaPacienteRequerido);
+    });
+
+    test('ordenarPor inválido lanza error', async () => {
+        turnoService = construirServicio({ paciente: null });
+        await expect(turnoService.buscarTurnosDisponibles({ pacienteId: '1', ordenarPor: 'X' }))
+            .rejects.toThrow(ErrorTurnoBusquedaOrdenInvalido);
+    });
+
+    test('fechaDesde > fechaHasta lanza error', async () => {
+        turnoService = construirServicio({ paciente: null });
+        await expect(turnoService.buscarTurnosDisponibles({
+            pacienteId: '1',
+            fechaDesde: '2026-06-10',
+            fechaHasta: '2026-06-01'
+        })).rejects.toThrow(ErrorTurnoBusquedaRangoFechasInvalido);
+    });
+
+    test('Paciente sin plan: NO_CUBIERTA y costoFinal === costoBase', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede],
+            [new DisponibilidadHoraria(DiaSemana.MARTES, '09:00', '10:00', sede, esp, null)]);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, null);
+
+        turnoService = construirServicio({ medicos: [medico], turnos: [], paciente });
+
+        const { resultados } = await turnoService.buscarTurnosDisponibles({
+            pacienteId: paciente.id,
+            especialidadId: esp.id,
+            fechaDesde: '2026-05-12',
+            fechaHasta: '2026-05-12'
+        });
+
+        expect(resultados.length).toBeGreaterThan(0);
+        resultados.forEach(r => {
+            expect(r.nivelCobertura).toBe(NivelCobertura.NO_CUBIERTA);
+            expect(r.costoFinal).toBe(5000);
+        });
+    });
+
+    test('Plan con cobertura TOTAL: costoFinal === 0', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede],
+            [new DisponibilidadHoraria(DiaSemana.MARTES, '09:00', '10:00', sede, esp, null)]);
+        const plan = new Plan('Plus', [new CoberturaEspecialidad(esp, NivelCobertura.TOTAL)], []);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, plan);
+
+        turnoService = construirServicio({ medicos: [medico], turnos: [], paciente });
+
+        const { resultados } = await turnoService.buscarTurnosDisponibles({
+            pacienteId: paciente.id,
+            especialidadId: esp.id,
+            fechaDesde: '2026-05-12',
+            fechaHasta: '2026-05-12'
+        });
+
+        expect(resultados.length).toBeGreaterThan(0);
+        resultados.forEach(r => {
+            expect(r.nivelCobertura).toBe(NivelCobertura.TOTAL);
+            expect(r.costoFinal).toBe(0);
+        });
+    });
+});
+
+describe('TurnoService (integración con DB)', () => {
+
+describe('TurnoService', () => {
+    let turnoService;
+    let turnoRepo;
+    let cambiosRepo;
+    let notificacionesManager;
+    let medico;
+    let paciente;
+    let especialidad;
+    let sede;
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
+
+        especialidad = new Especialidad('Cardiologia', 30, 5000);
+        sede = new Sede('Sede Centro', 'Av. Siempreviva 123');
+        medico = new Medico(null, 'M1', 'Dr. House', [especialidad], [], [sede], [new DisponibilidadHoraria(DiaSemana.MARTES, '09:00', '10:00', sede, especialidad, null)]);
+        paciente = new Paciente(new Usuario('lpaciente', 'pwd'), 'Leo', '35123456', new Date('1990-01-01'), null, null);
+
+        const turnos = [];
+
+        turnoRepo = createRepoMock({
+            obtenerTodos: jest.fn().mockImplementation(async () => [...turnos]),
+            buscarPorId: jest.fn().mockImplementation(async (id) => turnos.find(t => String(t._id ?? t.id) === String(id)) || null),
+            crear: jest.fn().mockImplementation(async (t) => { const nuevo = { _id: 't-' + Math.random().toString(36).slice(2,7), ...t }; turnos.push(nuevo); return Object.assign({}, nuevo); }),
+            actualizarPorId: jest.fn().mockImplementation(async (id, datos) => { const t = turnos.find(x => String(x._id ?? x.id) === String(id)); if (!t) return null; Object.assign(t, datos); return Object.assign({}, t); }),
+            eliminarPorId: jest.fn().mockImplementation(async (id) => { const idx = turnos.findIndex(x => String(x._id ?? x.id) === String(id)); if (idx === -1) return null; const [r] = turnos.splice(idx,1); return r; }),
+            buscarPorMedicoYFecha: jest.fn().mockResolvedValue(null),
+            buscarPorUsuario: jest.fn().mockImplementation(async (tipo, usuarioId) => turnos.filter(t => {
+                if (tipo === 'paciente') return String(t.paciente?.id ?? t.paciente) === String(usuarioId);
+                return String(t.medico?.id ?? t.medico) === String(usuarioId);
+            }))
+        });
+
+        cambiosRepo = { crear: jest.fn().mockResolvedValue(undefined) };
+        notificacionesManager = {
+            notificarReservaTurno: jest.fn(),
+            notificarCancelacionTurno: jest.fn(),
+            notificarAceptacionTurno: jest.fn(),
+            notificarReprogramacionTurno: jest.fn(),
+            actualizarRecordatorioTurno: jest.fn(),
+            notificarRealizacionTurno: jest.fn()
+        };
+
+        turnoService = new TurnoService({
+            turnoRepository: turnoRepo,
+            cambioEstadoTurnoRepository: cambiosRepo,
+            medicoService: { obtenerMedicoPorId: jest.fn().mockResolvedValue(medico), obtenerMedicos: jest.fn().mockResolvedValue([medico]) },
+            pacienteService: { obtenerPacientePorId: jest.fn().mockResolvedValue(paciente) },
+            sedeService: { obtenerSedePorId: jest.fn().mockResolvedValue(sede) },
+            especialidadService: { obtenerEspecialidadPorId: jest.fn().mockResolvedValue(especialidad) },
+            practicaService: { obtenerPracticaPorId: jest.fn().mockResolvedValue(null) },
+            notificacionesManager
+        });
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    test('obtiene todos los turnos', async () => {
+        const res = await turnoService.obtenerTurnos();
+        expect(Array.isArray(res)).toBe(true);
+    });
+
+    test('crea turno en slot disponible', async () => {
+        const resultado = await turnoService.crearTurno({
+            pacienteId: paciente.id,
+            medicoId: medico.id,
+            fechaHora: new Date('2026-05-12T09:00:00Z'),
+            especialidadId: especialidad.id,
+            sedeId: sede.id
+        });
+        expect(resultado).toBeDefined();
+        expect(resultado.estado).toBe(EstadoTurno.RESERVADO);
+    });
+
+    test('rechaza creación si faltan campos obligatorios', async () => {
+        await expect(turnoService.crearTurno({})).rejects.toThrow(ErrorTurnoCamposFaltantes);
+    });
+
+    test('rechaza creación si no especifica especialidad ni práctica', async () => {
+        await expect(turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: new Date(), sedeId: sede.id })).rejects.toThrow(ErrorReservaServicioRequerido);
+    });
+
+    test('rechaza creación en slot no disponible', async () => {
+        // First create a turno at that slot
+        const fecha = new Date('2026-05-12T09:00:00Z');
+        await turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: fecha, especialidadId: especialidad.id, sedeId: sede.id });
+        await expect(turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: fecha, especialidadId: especialidad.id, sedeId: sede.id })).rejects.toThrow(ErrorReservaSlotNoDisponible);
+    });
+
+    test('cancela turno con más de 1 hora de anticipación', async () => {
+        // Use a fixed future slot that falls on the médico disponibilidad (martes 09:00)
+        const fecha = new Date('2026-05-12T09:00:00Z');
+        const creado = await turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: fecha, especialidadId: especialidad.id, sedeId: sede.id });
+        const res = await turnoService.cancelarTurnoPorId(creado._id, { usuarioId: paciente.usuario.id, motivo: 'Test' });
+        expect(res.estado).toBe(EstadoTurno.CANCELADO);
+    });
+
+    test('rechaza cancelación sin 1 hora de anticipación', async () => {
+        // Simulate system time shortly before a medico slot so cancellation is <1h
+        jest.setSystemTime(new Date('2026-05-12T08:30:00Z'));
+        const fecha = new Date('2026-05-12T09:00:00Z');
+        const creado = await turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: fecha, especialidadId: especialidad.id, sedeId: sede.id });
+        await expect(turnoService.cancelarTurnoPorId(creado._id, { usuarioId: paciente.usuario.id, motivo: 'Test' })).rejects.toThrow(ErrorTurnoCancelacionInvalida);
+        // restore suite default time
+        jest.setSystemTime(new Date('2026-05-11T08:00:00Z'));
+    });
+
+    test('busca turnos disponibles con filtros', async () => {
+        const fechaDesde = new Date(); fechaDesde.setUTCDate(fechaDesde.getUTCDate() + 2);
+        const fechaHasta = new Date(fechaDesde); fechaHasta.setUTCDate(fechaHasta.getUTCDate() + 7);
+        const { resultados } = await turnoService.buscarTurnosDisponibles({ pacienteId: paciente.id, medicoId: medico.id, especialidadId: especialidad.id, sedeId: sede.id, fechaDesde, fechaHasta });
+        expect(Array.isArray(resultados)).toBe(true);
+    });
+
+    test('obtiene turnos por usuario y estado', async () => {
+        const fecha = new Date('2026-05-12T09:00:00Z');
+        const creado = await turnoService.crearTurno({ pacienteId: paciente.id, medicoId: medico.id, fechaHora: fecha, especialidadId: especialidad.id, sedeId: sede.id });
+        const turnosFuturos = await turnoService.obtenerTurnosPorUsuarioYEstado('paciente', paciente.id, 'futuros');
+        expect(Array.isArray(turnosFuturos)).toBe(true);
+    });
+    });
 });

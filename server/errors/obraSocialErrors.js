@@ -25,9 +25,17 @@ class ErrorObraSocialCamposFaltantes extends ObraSocialError {
   }
 }
 
+class ErrorObraSocialInvalida extends ObraSocialError {
+  constructor(issues) {
+    const mensaje = issues.map(i => i.message).join(', ');
+    super(400, mensaje);
+  }
+}
+
 export {
   ObraSocialError,
   ErrorObraSocialNoEncontrado,
   ErrorObraSocialYaExiste,
-  ErrorObraSocialCamposFaltantes
+  ErrorObraSocialCamposFaltantes,
+  ErrorObraSocialInvalida
 };

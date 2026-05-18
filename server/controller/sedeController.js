@@ -1,4 +1,5 @@
 import { sedeService } from '../service/index.js';
+import {sedeDTO} from '../dtos/sedeDTO.js';
 
 class SedeController {
     static _instance;
@@ -10,13 +11,13 @@ class SedeController {
     }
 
     obtenerSedes(req, res) {
-        return this.sedeService.obtenerSedes(req.params.id)
-            .then(sedes => res.status(200).json(sedes));
+        return this.sedeService.obtenerSedes()
+            .then(sedes => res.status(200).json(sedes.map(sedeDTO)));
     }
 
     obtenerSedePorId(req, res) {
         return this.sedeService.obtenerSedePorId(req.params.id)
-            .then(sede => res.status(200).json(sede));
+            .then(sede => res.status(200).json(sedeDTO(sede)));
     }
 
     // obtenerSedePorNombre(req, res) {
@@ -28,7 +29,7 @@ class SedeController {
         return this.sedeService.crearSede(req.body)
             .then(sede => res.status(201).json({
                 message: `Sede con nombre ${sede.nombre} creada correctamente`,
-                data: sede
+                data: sedeDTO(sede)
             }));
     }
 
@@ -36,7 +37,7 @@ class SedeController {
         return this.sedeService.actualizarSedePorId(req.params.id, req.body)
             .then(sede => res.status(200).json({
                 message:`Sede con id ${sede.id} actualizada correctamente`,
-                data: sede
+                data: sedeDTO(sede)
             }));
     }
 
@@ -44,7 +45,7 @@ class SedeController {
         return this.sedeService.eliminarSedePorId(req.params.id)
             .then(sede => res.status(200).json({
                 message: `Sede con id ${sede.id} eliminada correctamente`,
-                data: sede
+                data: sedeDTO(sede)
             }));
     }
 

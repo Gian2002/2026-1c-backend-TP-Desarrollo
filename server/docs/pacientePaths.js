@@ -229,7 +229,6 @@ export default {
       description: "Lista los turnos asociados al paciente. El parámetro `id` del path es el `Usuario._id` del paciente (no el `Paciente._id`). Puede filtrarse por estado.",
       parameters: [
         PacienteIdParam,
-        description: "ID del usuario del paciente"}
         {
           name: "estado",
           in: "query",

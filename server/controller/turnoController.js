@@ -136,7 +136,9 @@ class TurnoController {
             fechaDesde,
             fechaHasta,
             ordenarPor,
-            direccion
+            direccion,
+            page,
+            pageSize
         } = req.query;
 
         return this.turnoService.buscarTurnosDisponibles({
@@ -148,8 +150,10 @@ class TurnoController {
             fechaDesde,
             fechaHasta,
             ordenarPor,
-            direccion
-        }).then(resultado => res.status(200).json(resultado.map(turnoResumenDTO)));
+            direccion,
+            page,
+            pageSize
+        }).then(resultado => res.status(200).json(resultado));
     }
 
     static instance() {

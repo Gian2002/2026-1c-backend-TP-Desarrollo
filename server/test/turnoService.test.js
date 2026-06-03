@@ -23,6 +23,7 @@ import {
     ErrorTurnoBusquedaPacienteRequerido,
     ErrorTurnoBusquedaRangoFechasInvalido,
     ErrorTurnoBusquedaOrdenInvalido,
+    ErrorTurnoBusquedaPaginacionInvalida,
     ErrorReservaServicioRequerido,
     ErrorReservaServiciosAmbiguos,
     ErrorReservaSlotNoDisponible,
@@ -301,6 +302,129 @@ describe('Búsqueda de turnos disponibles (unitario)', () => {
             expect(r.nivelCobertura).toBe(NivelCobertura.TOTAL);
             expect(r.costoFinal).toBe(0);
         });
+    });
+
+    function escenarioConVariosSlots() {
+        // Ventana 09:00–11:30 con turnos de 30 min => 5 slots
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede],
+            [new DisponibilidadHoraria(DiaSemana.MARTES, '09:00', '11:30', sede, esp, null)]);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, null);
+        const service = construirServicio({ medicos: [medico], turnos: [], paciente });
+        return { service, paciente, esp };
+    }
+
+    test('Paginación por defecto: devuelve metadata con page=1 y pageSize=20', async () => {
+        const { service, paciente, esp } = escenarioConVariosSlots();
+
+        const { resultados, paginacion } = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id,
+            especialidadId: esp.id,
+            fechaDesde: '2026-05-12',
+            fechaHasta: '2026-05-12'
+        });
+
+        expect(paginacion).toEqual({
+            page: 1,
+            pageSize: 20,
+            totalResultados: resultados.length,
+            totalPaginas: 1
+        });
+    });
+
+    test('Paginación recorta resultados y reporta totales correctos', async () => {
+        const { service, paciente, esp } = escenarioConVariosSlots();
+
+        const pagina1 = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            page: 1, pageSize: 2
+        });
+        expect(pagina1.resultados).toHaveLength(2);
+        expect(pagina1.paginacion).toEqual({
+            page: 1, pageSize: 2, totalResultados: 5, totalPaginas: 3
+        });
+
+        const pagina2 = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            page: 2, pageSize: 2
+        });
+        expect(pagina2.resultados).toHaveLength(2);
+
+        const pagina3 = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            page: 3, pageSize: 2
+        });
+        expect(pagina3.resultados).toHaveLength(1);
+
+        // Las páginas no se solapan
+        const fechasP1 = pagina1.resultados.map(r => r.fechaHora.getTime());
+        const fechasP2 = pagina2.resultados.map(r => r.fechaHora.getTime());
+        expect(fechasP1.some(f => fechasP2.includes(f))).toBe(false);
+    });
+
+    test('page fuera de rango devuelve resultados vacíos pero metadata válida', async () => {
+        const { service, paciente, esp } = escenarioConVariosSlots();
+
+        const { resultados, paginacion } = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            page: 99, pageSize: 10
+        });
+
+        expect(resultados).toEqual([]);
+        expect(paginacion.totalResultados).toBe(5);
+        expect(paginacion.totalPaginas).toBe(1);
+    });
+
+    test('Acepta page y pageSize como strings (query params)', async () => {
+        const { service, paciente, esp } = escenarioConVariosSlots();
+
+        const { resultados, paginacion } = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            page: '2', pageSize: '2'
+        });
+        expect(resultados).toHaveLength(2);
+        expect(paginacion.page).toBe(2);
+        expect(paginacion.pageSize).toBe(2);
+    });
+
+    test.each([
+        ['page=0', { page: 0, pageSize: 10 }],
+        ['page negativo', { page: -1, pageSize: 10 }],
+        ['page no entero', { page: 'abc', pageSize: 10 }],
+        ['pageSize=0', { page: 1, pageSize: 0 }],
+        ['pageSize > 100', { page: 1, pageSize: 101 }],
+        ['pageSize no numérico', { page: 1, pageSize: 'x' }],
+    ])('Paginación inválida (%s) lanza ErrorTurnoBusquedaPaginacionInvalida', async (_, params) => {
+        const { service, paciente, esp } = escenarioConVariosSlots();
+
+        await expect(service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12',
+            ...params
+        })).rejects.toThrow(ErrorTurnoBusquedaPaginacionInvalida);
+    });
+
+    test('Sin resultados: totalPaginas === 0', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const sede = new Sede('Central', 'Calle 1');
+        const medico = new Medico(null, 'M1', 'Dr. A', [esp], [], [sede], []);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, null);
+        const service = construirServicio({ medicos: [medico], turnos: [], paciente });
+
+        const { resultados, paginacion } = await service.buscarTurnosDisponibles({
+            pacienteId: paciente.id, especialidadId: esp.id,
+            fechaDesde: '2026-05-12', fechaHasta: '2026-05-12'
+        });
+
+        expect(resultados).toEqual([]);
+        expect(paginacion.totalResultados).toBe(0);
+        expect(paginacion.totalPaginas).toBe(0);
     });
 });
 

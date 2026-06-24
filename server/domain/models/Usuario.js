@@ -3,20 +3,24 @@ class Usuario {
   #id;
   #nombreUsuario;
   #password;
+  #email;
 
   static numId = 1;
 
   /**
    * @param {string} nombreUsuario
    * @param {string} password
+   * @param {string} email
    */
-  constructor(nombreUsuario, password) {
+  constructor(nombreUsuario, password, email) {
     /** @type {string} */
     this.#id = String(Usuario.numId);
     /** @type {string} */
     this.#nombreUsuario = nombreUsuario;
     /** @type {string} */
     this.#password = password;
+    /** @type {string} */
+    this.#email = email;
 
     Usuario.numId++;
   }
@@ -33,16 +37,22 @@ class Usuario {
     return this.#password;
   }
 
+  get email() {
+    return this.#email;
+  }
+
   actualizar(data) {
     if (data.nombreUsuario !== undefined) this.#nombreUsuario = data.nombreUsuario;
     if (data.password !== undefined) this.#password = data.password;
+    if(data.email !== undefined) this.#email = data.email;
   }
 
   toJSON() {
     return {
       id: this.#id,
       nombreUsuario: this.#nombreUsuario,
-      password: this.#password
+      password: this.#password,
+      email: this.#email
     };
   }
 }

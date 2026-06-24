@@ -47,6 +47,12 @@ class UsuarioController {
             }));
     }
 
+    login(req, res) {
+    const { email, password } = req.body;
+    return this.usuarioService.login(email, password)
+        .then(({ token }) => res.status(200).json({ token }));
+    }
+    
     static instance() {
         this._instance ||= new this();
 

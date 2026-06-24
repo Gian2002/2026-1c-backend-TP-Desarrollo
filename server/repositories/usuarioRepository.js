@@ -11,6 +11,7 @@ class UsuarioRepository {
     return UsuarioModel.create({
       nombreUsuario: usuario.nombreUsuario,
       password: usuario.password,
+      email: usuario.email
     });
   }
 
@@ -22,6 +23,12 @@ class UsuarioRepository {
   buscarPorNombreUsuario(nombreUsuario) {
     return UsuarioModel.findOne({
       nombreUsuario: new RegExp(`^${nombreUsuario}$`, 'i')
+    }).exec();
+  }
+
+  buscarPorEmail(email) {
+    return UsuarioModel.findOne({
+        email: new RegExp(`^${email}$`, 'i')
     }).exec();
   }
 

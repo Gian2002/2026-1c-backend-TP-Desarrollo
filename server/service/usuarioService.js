@@ -1,5 +1,7 @@
 import UsuarioRepository from '../repositories/usuarioRepository.js';
 import { passwordSchema } from '../validators/usuarioValidator.js';
+import jwt from 'jsonwebtoken';
+import AppError from '../errors/appErrors.js';
 
 import {
     ErrorUsuarioCamposFaltantes,
@@ -38,7 +40,7 @@ class UsuarioService {
 
     crearUsuario(usuario) {
 
-        if (!usuario || !usuario.nombreUsuario || !usuario.password) {
+        if (!usuario || !usuario.nombreUsuario || !usuario.password || !usuario.email) {
 
             return Promise.reject(new ErrorUsuarioCamposFaltantes(usuario));
         }
@@ -89,6 +91,28 @@ class UsuarioService {
 
         return usuario;
     }
+
+    login(email, password) {
+    if (!email || !password) {
+        return Promise.reject(new ErrorUsuarioCamposFaltantes({ email, password }));
+    }
+
+    return this.usuarioRepository.buscarPorEmail(email)
+        .then(usuario => {
+            if (!usuario || usuario.password !== password) {
+                throw new AppError('Credenciales incorrectas', 401);
+            }
+
+            const token = jwt.sign(
+                { id: usuario.id, rol: usuario.rol, nombre: usuario.nombreUsuario },
+                process.env.JWT_SECRET,
+                { expiresIn: '8h' }
+            );
+
+            return { token };
+        });
+}
+
 
     static instance() {
         this._instance ||= new this();

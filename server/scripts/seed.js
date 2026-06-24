@@ -36,10 +36,10 @@ async function upsert(Model, filtro, datos) {
 }
 
 // 1. Usuarios
-const userAdmin = await upsert(UsuarioModel, { nombreUsuario: 'admin' }, { password: 'admin' });
-const userPaciente = await upsert(UsuarioModel, { nombreUsuario: 'user12345' }, { password: '1234' });
-const userHouse = await upsert(UsuarioModel, { nombreUsuario: 'dhouse' }, { password: '1234' });
-const userGray = await upsert(UsuarioModel, { nombreUsuario: 'dgray' }, { password: '1234' });
+const userAdmin = await upsert(UsuarioModel, { nombreUsuario: 'admin' }, { password: 'admin', email: 'admin@sweetmedical.com', rol: 'admin' });
+const userPaciente = await upsert(UsuarioModel, { nombreUsuario: 'user12345' }, { password: '1234', email: 'paciente@sweetmedical.com', rol: 'paciente' });
+const userHouse = await upsert(UsuarioModel, { nombreUsuario: 'dhouse' }, { password: '1234', email: 'house@sweetmedical.com', rol: 'medico' });
+const userGray = await upsert(UsuarioModel, { nombreUsuario: 'dgray' }, { password: '1234', email: 'gray@sweetmedical.com', rol: 'medico' });
 
 // 2. Especialidades, Practicas, Sedes
 const cardio = await upsert(EspecialidadModel, { nombre: 'Cardiologia' }, { duracionTurnoEnMins: 20, costoConsulta: 25000 });

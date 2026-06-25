@@ -1,4 +1,6 @@
 import UsuarioRepository from '../repositories/usuarioRepository.js';
+import MedicoRepository from '../repositories/medicoRepository.js';
+import PacienteRepository from '../repositories/pacienteRepository.js';
 import { passwordSchema } from '../validators/usuarioValidator.js';
 import jwt from 'jsonwebtoken';
 import AppError from '../errors/appErrors.js';
@@ -15,9 +17,13 @@ class UsuarioService {
     static _instance;
 
     constructor({
-        usuarioRepository = UsuarioRepository.instance()
+        usuarioRepository = UsuarioRepository.instance(),
+        medicoRepository = MedicoRepository.instance(),
+        pacienteRepository = PacienteRepository.instance()
     } = {}) {
         this.usuarioRepository = usuarioRepository;
+        this.medicoRepository = medicoRepository;
+        this.pacienteRepository = pacienteRepository;
     }
 
     obtenerUsuarios() {
@@ -80,6 +86,37 @@ class UsuarioService {
                 this.validarExistencia(id, usuario);
 
                 return this.usuarioRepository.eliminarPorId(id);
+            });
+    }
+
+    obtenerPerfilPorUsuario(id, rol) {
+        if (!['medico', 'paciente'].includes(rol)) {
+            return Promise.reject(new AppError(400, 'El rol debe ser medico o paciente'));
+        }
+
+        return this.usuarioRepository.buscarPorId(id)
+            .then(usuario => {
+                this.validarExistencia(id, usuario);
+
+                const busqueda = rol === 'medico'
+                    ? this.medicoRepository.buscarPorUsuarioId(id)
+                    : this.pacienteRepository.buscarPorUsuarioId(id);
+
+                return busqueda;
+            })
+            .then(perfil => {
+                if (!perfil) {
+                    throw new AppError(404, `No existe un perfil de ${rol} asociado al usuario ${id}`);
+                }
+
+                return {
+                    usuarioId: id,
+                    perfilId: perfil.id,
+                    perfil: {
+                        id: perfil.id,
+                        nombre: perfil.nombre
+                    }
+                };
             });
     }
 

@@ -33,6 +33,13 @@ class PacienteRepository {
       .exec();
   }
 
+  buscarPorUsuarioId(usuarioId) {
+    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve(null);
+    return PacienteModel.findOne({ usuario: usuarioId })
+      .populate('usuario obraSocial plan')
+      .exec();
+  }
+
   actualizarPorId(id, datos) {
     if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
     const update = {};

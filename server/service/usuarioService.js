@@ -137,7 +137,7 @@ class UsuarioService {
     return this.usuarioRepository.buscarPorEmail(email)
         .then(usuario => {
             if (!usuario || usuario.password !== password) {
-                throw new AppError('Credenciales incorrectas', 401);
+                throw new AppError(401, 'Credenciales incorrectas');
             }
 
             const token = jwt.sign(

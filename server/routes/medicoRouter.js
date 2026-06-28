@@ -22,7 +22,7 @@ router.route('/:id/disponibilidades')
   .delete(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.eliminarDisponibilidadPorMedicoId(req, res, next)));
 
 router.route("/:id/turnos")
-    .get(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => turnoController.obtenerTurnosPorMedico(req, res, next)));  
+    .get(verificarToken, verificarRol('medico', 'paciente'), asyncHandler((req, res, next) => turnoController.obtenerTurnosPorMedico(req, res, next)));  
     
 router.route('/:id/especialidades')
   .get(verificarToken, asyncHandler((req, res, next) => medicoController.obtenerEspecialidadesPorMedicoId(req, res, next)))

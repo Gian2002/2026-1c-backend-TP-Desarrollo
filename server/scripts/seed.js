@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import mongoose from 'mongoose';
 import { connectMongo, disconnectMongo } from '../db/mongoose.js';
 import { UsuarioModel } from '../domain/schemas/UsuarioSchema.js';
 import { EspecialidadModel } from '../domain/schemas/EspecialidadSchema.js';
@@ -14,19 +15,9 @@ import { NivelCobertura, DiaSemana } from '../domain/enums/Enums.js';
 
 await connectMongo();
 
-// Limpiar datos de seed para evitar duplicados entre ejecuciones.
-await Promise.all([
-  NotificacionModel.deleteMany({}),
-  TurnoModel.deleteMany({}),
-  UsuarioModel.deleteMany({}),
-  EspecialidadModel.deleteMany({}),
-  PracticaModel.deleteMany({}),
-  SedeModel.deleteMany({}),
-  PlanModel.deleteMany({}),
-  ObraSocialModel.deleteMany({}),
-  MedicoModel.deleteMany({}),
-  PacienteModel.deleteMany({})
-]);
+// Dropear la base de datos completa antes de recrear los datos de seed.
+await mongoose.connection.dropDatabase();
+console.log('Base de datos eliminada. Recreando datos de seed...');
 
 async function upsert(Model, filtro, datos) {
   let doc = await Model.findOne(filtro).exec();

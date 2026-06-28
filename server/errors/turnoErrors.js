@@ -93,6 +93,12 @@ class ErrorTurnoBusquedaOrdenInvalido extends TurnoError {
     }
 }
 
+class ErrorTurnoBusquedaPaginacionInvalida extends TurnoError {
+    constructor(page, pageSize) {
+        super(400, `Parámetros de paginación inválidos: page=${page}, pageSize=${pageSize}. page debe ser un entero >= 1; pageSize debe ser un entero entre 1 y 100.`);
+    }
+}
+
 class ErrorReservaServicioRequerido extends TurnoError {
     constructor() {
         super(400, 'Debe indicarse especialidadId o practicaId para reservar el turno');
@@ -155,6 +161,7 @@ export {
   ErrorTurnoBusquedaPacienteRequerido,
   ErrorTurnoBusquedaRangoFechasInvalido,
   ErrorTurnoBusquedaOrdenInvalido,
+  ErrorTurnoBusquedaPaginacionInvalida,
   ErrorReservaServicioRequerido,
   ErrorReservaServiciosAmbiguos,
   ErrorReservaSlotNoDisponible,

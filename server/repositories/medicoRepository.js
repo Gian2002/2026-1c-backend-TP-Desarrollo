@@ -49,6 +49,11 @@ class MedicoRepository {
     return MedicoModel.findOne({ matricula }).populate(POBLAR).exec();
   }
 
+  buscarPorUsuarioId(usuarioId) {
+    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve(null);
+    return MedicoModel.findOne({ usuario: usuarioId }).populate(POBLAR).exec();
+  }
+
   actualizarPorId(id, datos) {
     if (!mongoose.isValidObjectId(id) || !datos) return Promise.resolve(null);
     const update = {};

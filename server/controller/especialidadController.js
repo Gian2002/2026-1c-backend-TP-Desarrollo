@@ -1,6 +1,5 @@
 import { especialidadService } from '../service/index.js';
 import {especialidadDTO} from '../dtos/especialidadDTO.js';
-import { id } from 'zod/locales';
 
 class EspecialidadController {
     static _instance;
@@ -13,7 +12,7 @@ class EspecialidadController {
 
     obtenerEspecialidades(req, res) {
         return this.especialidadService.obtenerEspecialidades()
-            .then(especialidades => res.status(200).json(especialidades.map(especialidadDTO(especialidad))));
+            .then(especialidades => res.status(200).json(especialidades.map(especialidadDTO)));
     }
 
     obtenerEspecialidadPorId(req, res) {

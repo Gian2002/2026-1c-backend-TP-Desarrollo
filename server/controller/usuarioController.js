@@ -21,6 +21,11 @@ class UsuarioController {
             .then(usuario => res.status(200).json(usuarioDTO(usuario)));
     }
 
+    obtenerPerfilPorUsuario(req, res) {
+        return this.usuarioService.obtenerPerfilPorUsuario(req.params.id, req.query.rol)
+            .then(perfil => res.status(200).json(perfil));
+    }
+
     crearUsuario(req, res) {
         return this.usuarioService.crearUsuario(req.body)
             .then(usuario => res.status(201).json({
@@ -47,6 +52,12 @@ class UsuarioController {
             }));
     }
 
+    login(req, res) {
+    const { email, password } = req.body;
+    return this.usuarioService.login(email, password)
+        .then(({ token }) => res.status(200).json({ token }));
+    }
+    
     static instance() {
         this._instance ||= new this();
 

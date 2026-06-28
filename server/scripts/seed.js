@@ -35,13 +35,47 @@ async function upsert(Model, filtro, datos) {
   return doc;
 }
 
-// 1. Usuarios
-const userAdmin = await upsert(UsuarioModel, { nombreUsuario: 'admin' }, { password: 'admin' });
-const userPaciente = await upsert(UsuarioModel, { nombreUsuario: 'user12345' }, { password: '1234' });
-const userHouse = await upsert(UsuarioModel, { nombreUsuario: 'dhouse' }, { password: '1234' });
-const userGray = await upsert(UsuarioModel, { nombreUsuario: 'dgray' }, { password: '1234' });
+function proximaFechaTurno(diaSemana, hora) {
+  const [hh, mm] = hora.split(':').map(Number);
+  const fecha = new Date();
+  fecha.setUTCHours(hh, mm, 0, 0);
 
-// 2. Especialidades, Practicas, Sedes
+  let diasFaltantes = (diaSemana - fecha.getUTCDay() + 7) % 7;
+  if (diasFaltantes === 0 && fecha <= new Date()) {
+    diasFaltantes = 7;
+  }
+
+  fecha.setUTCDate(fecha.getUTCDate() + diasFaltantes);
+  return fecha;
+}
+
+function horaUtc(fecha) {
+  return fecha.toISOString().slice(11, 16);
+}
+
+function turnosDeHoy(cantidad) {
+  const ahora = new Date();
+  const primeraFecha = new Date();
+  primeraFecha.setUTCMinutes(0, 0, 0);
+  primeraFecha.setUTCHours(Math.max(9, ahora.getUTCHours() + 1));
+
+  if (primeraFecha.getUTCHours() > 20) {
+    primeraFecha.setUTCHours(20, 0, 0, 0);
+  }
+
+  return Array.from({ length: cantidad }, (_item, indice) => {
+    const fecha = new Date(primeraFecha);
+    fecha.setUTCHours(primeraFecha.getUTCHours() + indice);
+    return fecha;
+  });
+}
+
+
+const userAdmin = await upsert(UsuarioModel, { nombreUsuario: 'admin' }, { password: 'admin', email: 'admin@sweetmedical.com', rol: 'admin' });
+const userPaciente = await upsert(UsuarioModel, { nombreUsuario: 'user12345' }, { password: '1234', email: 'paciente@sweetmedical.com', rol: 'paciente' });
+const userHouse = await upsert(UsuarioModel, { nombreUsuario: 'dhouse' }, { password: '1234', email: 'house@sweetmedical.com', rol: 'medico' });
+const userGray = await upsert(UsuarioModel, { nombreUsuario: 'dgray' }, { password: '1234', email: 'gray@sweetmedical.com', rol: 'medico' });
+
 const cardio = await upsert(EspecialidadModel, { nombre: 'Cardiologia' }, { duracionTurnoEnMins: 20, costoConsulta: 25000 });
 const pediatria = await upsert(EspecialidadModel, { nombre: 'Pediatria' }, { duracionTurnoEnMins: 25, costoConsulta: 20000 });
 const dermatologia = await upsert(EspecialidadModel, { nombre: 'Dermatologia' }, { duracionTurnoEnMins: 15, costoConsulta: 22000 });
@@ -53,7 +87,13 @@ const odontoClean = await upsert(PracticaModel, { codigo: 'ODONTO-CLEAN' }, { no
 const sedeCentro = await upsert(SedeModel, { nombre: 'Sede Centro' }, { direccion: 'Av. Siempreviva 123' });
 const sedeNorte = await upsert(SedeModel, { nombre: 'Sede Norte' }, { direccion: 'Calle Falsa 456' });
 
-// 3. Planes (con coberturas embebidas)
+const fechasTurnosHoy = turnosDeHoy(3);
+const disponibilidadHoy = {
+  diaSemana: fechasTurnosHoy[0].getUTCDay(),
+  horaDesde: horaUtc(fechasTurnosHoy[0]),
+  horaHasta: horaUtc(new Date(fechasTurnosHoy[fechasTurnosHoy.length - 1].getTime() + 60 * 60 * 1000)),
+};
+
 const planBasico = await upsert(PlanModel, { nombre: 'Básico' }, {
   coberturasEspecialidad: [
     { especialidad: cardio._id, nivel: NivelCobertura.PARCIAL, porcentajeCobertura: 30 },
@@ -78,12 +118,10 @@ const planPremium = await upsert(PlanModel, { nombre: 'Premium' }, {
   ],
 });
 
-// 4. Obras sociales
 const osdeOS = await upsert(ObraSocialModel, { nombre: 'OSDE' }, { planes: [planBasico._id, planPremium._id] });
 const pasteurOS = await upsert(ObraSocialModel, { nombre: 'Luis Pasteur' }, { planes: [planBasico._id] });
 const galenoOS = await upsert(ObraSocialModel, { nombre: 'Galeno' }, { planes: [planPremium._id] });
 
-// 5. Medicos (con disponibilidades embebidas)
 await upsert(MedicoModel, { matricula: '12345' }, {
   usuario: userHouse._id,
   nombre: 'Dr. House',
@@ -91,6 +129,7 @@ await upsert(MedicoModel, { matricula: '12345' }, {
   practicas: [labSang._id, oftControl._id],
   sedes: [sedeCentro._id, sedeNorte._id],
   disponibilidades: [
+    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: cardio._id, practica: null },
     { diaSemana: DiaSemana.LUNES, horaDesde: '09:00', horaHasta: '13:00', sede: sedeCentro._id, especialidad: cardio._id, practica: null },
     { diaSemana: DiaSemana.MIERCOLES, horaDesde: '14:00', horaHasta: '18:00', sede: sedeCentro._id, especialidad: pediatria._id, practica: null },
     { diaSemana: DiaSemana.SABADO, horaDesde: '09:00', horaHasta: '13:00', sede: sedeNorte._id, especialidad: null, practica: labSang._id },
@@ -105,16 +144,12 @@ await upsert(MedicoModel, { matricula: '12346' }, {
   practicas: [odontoClean._id],
   sedes: [sedeCentro._id],
   disponibilidades: [
+    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: dermatologia._id, practica: null },
     { diaSemana: DiaSemana.MARTES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: dermatologia._id, practica: null },
     { diaSemana: DiaSemana.JUEVES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: null, practica: odontoClean._id },
   ],
 });
 
-// 6. Pacientes
-// Pacientes con distintas combinaciones de obra social/plan para probar el cálculo
-// de cobertura sobre los mismos turnos. Costos base de referencia:
-//   Cardiología 25000 · Pediatría 20000 · Dermatología 22000
-//   labSang 12000 · oftControl 10000 · odontoClean 25000
 await upsert(PacienteModel, { dni: '35123456' }, {
   usuario: userPaciente._id,
   nombre: 'Leo Messi',
@@ -125,7 +160,7 @@ await upsert(PacienteModel, { dni: '35923446' }, {
   fechaNacimiento: new Date('1980-04-12'),
 });
 
-// Sin obra social → todo NO_CUBIERTA, paga el costo base completo.
+
 await upsert(PacienteModel, { dni: '40111222' }, {
   nombre: 'Bruno Sin Cobertura',
   fechaNacimiento: new Date('1990-01-01'),
@@ -165,7 +200,44 @@ await upsert(PacienteModel, { dni: '40111226' }, {
   obraSocial: galenoOS._id,
   plan: planPremium._id,
 });
-// 7. Notificaciones de ejemplo (se crean al ejecutar `npm run seed`)
+
+const pacientesSeed = await PacienteModel.find().sort({ dni: 1 }).exec();
+const medicoHouseHoy = await MedicoModel.findOne({ matricula: '12345' }).exec();
+const medicoGrayHoy = await MedicoModel.findOne({ matricula: '12346' }).exec();
+
+async function crearTurnosDeHoyParaMedico({ medico, especialidad, costo, pacientesOffset = 0 }) {
+  if (!medico || !pacientesSeed.length) return;
+
+  for (const [indice, fechaHora] of fechasTurnosHoy.entries()) {
+    const paciente = pacientesSeed[(indice + pacientesOffset) % pacientesSeed.length];
+    await upsert(TurnoModel, { medico: medico._id, paciente: paciente._id, fechaHora }, {
+      medico: medico._id,
+      paciente: paciente._id,
+      fechaHora,
+      especialidad,
+      practica: null,
+      estado: 'RESERVADO',
+      costo,
+      sede: sedeCentro._id,
+      historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: 'Seed turno de hoy', usuario: userAdmin._id } ]
+    });
+  }
+}
+
+await crearTurnosDeHoyParaMedico({
+  medico: medicoHouseHoy,
+  especialidad: cardio._id,
+  costo: 25000,
+});
+
+await crearTurnosDeHoyParaMedico({
+  medico: medicoGrayHoy,
+  especialidad: dermatologia._id,
+  costo: 22000,
+  pacientesOffset: 3,
+});
+
+
 await upsert(NotificacionModel, { destinatario: userHouse._id, mensaje: 'Nuevo turno reservado por Leo Messi' }, {
   destinatario: userHouse._id,
   remitente: userPaciente._id,
@@ -183,13 +255,7 @@ await upsert(NotificacionModel, { destinatario: userPaciente._id, mensaje: 'Tu t
 // 8. Turnos de ejemplo y recordatorio asociado
 // El turno se ubica en el próximo LUNES 10:00 UTC, dentro de la franja
 // "LUNES 09:00–13:00 · cardio · sedeCentro" de Dr. House definida arriba.
-const turnoFecha = (() => {
-  const d = new Date();
-  d.setUTCHours(10, 0, 0, 0);
-  const diasHastaLunes = (1 - d.getUTCDay() + 7) % 7 || 7;
-  d.setUTCDate(d.getUTCDate() + diasHastaLunes);
-  return d;
-})();
+const turnoFecha = proximaFechaTurno(DiaSemana.LUNES, '10:00');
 const medicoDoc = await MedicoModel.findOne({ matricula: '12345' }).exec();
 const pacienteDoc = await PacienteModel.findOne({ dni: '35123456' }).exec();
 if (medicoDoc && pacienteDoc) {
@@ -224,11 +290,7 @@ const medicoForNext = await MedicoModel.findOne().exec();
 const pacienteForNext = await PacienteModel.findOne({ dni: '35123456' }).exec() || await PacienteModel.findOne().exec();
 if (medicoForNext && pacienteForNext && medicoForNext.disponibilidades?.length) {
   const disp = medicoForNext.disponibilidades[0];
-  const [hh, mm] = disp.horaDesde.split(':').map(Number);
-  const proximaFecha = new Date();
-  proximaFecha.setUTCHours(hh, mm, 0, 0);
-  const diasFaltantes = (disp.diaSemana - proximaFecha.getUTCDay() + 7) % 7 || 7;
-  proximaFecha.setUTCDate(proximaFecha.getUTCDate() + diasFaltantes);
+  const proximaFecha = proximaFechaTurno(disp.diaSemana, disp.horaDesde);
 
   await upsert(TurnoModel, { medico: medicoForNext._id, paciente: pacienteForNext._id, fechaHora: proximaFecha }, {
     medico: medicoForNext._id,

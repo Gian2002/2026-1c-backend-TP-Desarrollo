@@ -21,6 +21,7 @@ import {
     ErrorTurnoBusquedaPacienteRequerido,
     ErrorTurnoBusquedaRangoFechasInvalido,
     ErrorTurnoBusquedaOrdenInvalido,
+    ErrorTurnoBusquedaPaginacionInvalida,
     ErrorReservaServicioRequerido,
     ErrorReservaServiciosAmbiguos,
     ErrorReservaSlotNoDisponible,
@@ -501,7 +502,9 @@ class TurnoService {
         fechaDesde,
         fechaHasta,
         ordenarPor = 'fecha',
-        direccion = 'asc'
+        direccion = 'asc',
+        page = 1,
+        pageSize = 20
     } = {}) {
         if (!pacienteId) {
             return Promise.reject(new ErrorTurnoBusquedaPacienteRequerido());
@@ -511,6 +514,12 @@ class TurnoService {
         const direccionValida = ['asc', 'desc'].includes(direccion);
         if (!ordenarPorValido || !direccionValida) {
             return Promise.reject(new ErrorTurnoBusquedaOrdenInvalido(ordenarPor, direccion));
+        }
+
+        const pageParsed = this._parsearEnteroPositivo(page);
+        const pageSizeParsed = this._parsearEnteroPositivo(pageSize);
+        if (pageParsed === null || pageSizeParsed === null || pageSizeParsed > 100) {
+            return Promise.reject(new ErrorTurnoBusquedaPaginacionInvalida(page, pageSize));
         }
 
         const desdeParsed = this._parsearFecha(fechaDesde);
@@ -547,12 +556,36 @@ class TurnoService {
                             });
                         });
 
-                        const resultados = slots.map(slot => this._enriquecerSlotConCobertura(slot, plan));
-                        resultados.sort(this._comparadorResultados(ordenarPor, direccion));
+                        const enriquecidos = slots.map(slot => this._enriquecerSlotConCobertura(slot, plan));
+                        enriquecidos.sort(this._comparadorResultados(ordenarPor, direccion));
 
-                        return { resultados };
+                        const totalResultados = enriquecidos.length;
+                        const totalPaginas = totalResultados === 0 ? 0 : Math.ceil(totalResultados / pageSizeParsed);
+                        const desdeIdx = (pageParsed - 1) * pageSizeParsed;
+                        const resultados = enriquecidos.slice(desdeIdx, desdeIdx + pageSizeParsed);
+
+                        return {
+                            resultados,
+                            paginacion: {
+                                page: pageParsed,
+                                pageSize: pageSizeParsed,
+                                totalResultados,
+                                totalPaginas
+                            }
+                        };
                     });
             });
+    }
+
+    _parsearEnteroPositivo(valor) {
+        if (typeof valor === 'number') {
+            return Number.isInteger(valor) && valor >= 1 ? valor : null;
+        }
+        if (typeof valor === 'string' && /^\d+$/.test(valor.trim())) {
+            const n = Number(valor.trim());
+            return n >= 1 ? n : null;
+        }
+        return null;
     }
 
     _obtenerMedicosCandidatos({ medicoId, especialidadId, practicaId, sedeId }) {

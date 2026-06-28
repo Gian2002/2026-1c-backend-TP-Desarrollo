@@ -1,5 +1,9 @@
 import UsuarioRepository from '../repositories/usuarioRepository.js';
+import MedicoRepository from '../repositories/medicoRepository.js';
+import PacienteRepository from '../repositories/pacienteRepository.js';
 import { passwordSchema } from '../validators/usuarioValidator.js';
+import jwt from 'jsonwebtoken';
+import AppError from '../errors/appErrors.js';
 
 import {
     ErrorUsuarioCamposFaltantes,
@@ -13,9 +17,13 @@ class UsuarioService {
     static _instance;
 
     constructor({
-        usuarioRepository = UsuarioRepository.instance()
+        usuarioRepository = UsuarioRepository.instance(),
+        medicoRepository = MedicoRepository.instance(),
+        pacienteRepository = PacienteRepository.instance()
     } = {}) {
         this.usuarioRepository = usuarioRepository;
+        this.medicoRepository = medicoRepository;
+        this.pacienteRepository = pacienteRepository;
     }
 
     obtenerUsuarios() {
@@ -38,7 +46,7 @@ class UsuarioService {
 
     crearUsuario(usuario) {
 
-        if (!usuario || !usuario.nombreUsuario || !usuario.password) {
+        if (!usuario || !usuario.nombreUsuario || !usuario.password || !usuario.email) {
 
             return Promise.reject(new ErrorUsuarioCamposFaltantes(usuario));
         }
@@ -81,6 +89,37 @@ class UsuarioService {
             });
     }
 
+    obtenerPerfilPorUsuario(id, rol) {
+        if (!['medico', 'paciente'].includes(rol)) {
+            return Promise.reject(new AppError(400, 'El rol debe ser medico o paciente'));
+        }
+
+        return this.usuarioRepository.buscarPorId(id)
+            .then(usuario => {
+                this.validarExistencia(id, usuario);
+
+                const busqueda = rol === 'medico'
+                    ? this.medicoRepository.buscarPorUsuarioId(id)
+                    : this.pacienteRepository.buscarPorUsuarioId(id);
+
+                return busqueda;
+            })
+            .then(perfil => {
+                if (!perfil) {
+                    throw new AppError(404, `No existe un perfil de ${rol} asociado al usuario ${id}`);
+                }
+
+                return {
+                    usuarioId: id,
+                    perfilId: perfil.id,
+                    perfil: {
+                        id: perfil.id,
+                        nombre: perfil.nombre
+                    }
+                };
+            });
+    }
+
     validarExistencia(id, usuario) {
 
         if (!usuario) {
@@ -89,6 +128,28 @@ class UsuarioService {
 
         return usuario;
     }
+
+    login(email, password) {
+    if (!email || !password) {
+        return Promise.reject(new ErrorUsuarioCamposFaltantes({ email, password }));
+    }
+
+    return this.usuarioRepository.buscarPorEmail(email)
+        .then(usuario => {
+            if (!usuario || usuario.password !== password) {
+                throw new AppError('Credenciales incorrectas', 401);
+            }
+
+            const token = jwt.sign(
+                { id: usuario.id, rol: usuario.rol, nombre: usuario.nombreUsuario },
+                process.env.JWT_SECRET,
+                { expiresIn: '8h' }
+            );
+
+            return { token };
+        });
+}
+
 
     static instance() {
         this._instance ||= new this();

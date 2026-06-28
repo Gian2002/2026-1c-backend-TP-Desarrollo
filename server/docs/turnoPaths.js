@@ -215,23 +215,46 @@ export default {
           required: false,
           description: "Dirección de ordenamiento.",
           schema: { type: "string", enum: ["asc", "desc"], default: "asc" }
+        },
+        {
+          name: "page",
+          in: "query",
+          required: false,
+          description: "Número de página (empieza en 1).",
+          schema: { type: "integer", minimum: 1, default: 1, example: 1 }
+        },
+        {
+          name: "pageSize",
+          in: "query",
+          required: false,
+          description: "Cantidad de resultados por página (máximo 100).",
+          schema: { type: "integer", minimum: 1, maximum: 100, default: 20, example: 20 }
         }
       ],
       responses: {
         200: {
-          description: "Listado de turnos disponibles",
+          description: "Listado paginado de turnos disponibles",
           content: {
             "application/json": {
               schema: {
                 type: "object",
                 properties: {
-                  resultados: { type: "array", items: TurnoDisponibleSchema }
+                  resultados: { type: "array", items: TurnoDisponibleSchema },
+                  paginacion: {
+                    type: "object",
+                    properties: {
+                      page: { type: "integer", example: 1 },
+                      pageSize: { type: "integer", example: 20 },
+                      totalResultados: { type: "integer", example: 47 },
+                      totalPaginas: { type: "integer", example: 3 }
+                    }
+                  }
                 }
               }
             }
           }
         },
-        400: { description: "Parámetros inválidos (pacienteId faltante, ordenarPor/direccion inválido, rango de fechas inválido)" },
+        400: { description: "Parámetros inválidos (pacienteId faltante, ordenarPor/direccion inválido, rango de fechas inválido o paginación inválida)" },
         404: { description: "Paciente no encontrado" }
       }
     }

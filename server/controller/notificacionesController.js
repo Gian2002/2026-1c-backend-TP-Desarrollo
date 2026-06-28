@@ -12,21 +12,36 @@ class NotificacionesController {
     }
 
     obtenerNotificaciones(req, res) {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
         return this.notificacionesService
-            .obtenerNotificacionesPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
+            .obtenerNotificacionesPorUsuarioId(req.params.id, page, limit)
+            .then(result => res.status(200).json({
+                data: result.data.map(notificacionDTO),
+                pagination: { totalPages: result.totalPages, totalItems: result.totalItems, page, limit }
+            }));
     }
 
     obtenerNotificacionesNuevas(req, res) {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
         return this.notificacionesService
-            .obtenerNotificacionesNuevasPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
+            .obtenerNotificacionesNuevasPorUsuarioId(req.params.id, page, limit)
+            .then(result => res.status(200).json({
+                data: result.data.map(notificacionDTO),
+                pagination: { totalPages: result.totalPages, totalItems: result.totalItems, page, limit }
+            }));
     }
 
     obtenerNotificacionesLeidas(req, res) {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
         return this.notificacionesService
-            .obtenerNotificacionesLeidasPorUsuarioId(req.params.id)
-            .then(notificaciones => res.status(200).json(notificaciones.map(notificacionDTO)));
+            .obtenerNotificacionesLeidasPorUsuarioId(req.params.id, page, limit)
+            .then(result => res.status(200).json({
+                data: result.data.map(notificacionDTO),
+                pagination: { totalPages: result.totalPages, totalItems: result.totalItems, page, limit }
+            }));
     }
 
     marcarNotificacionComoLeida(req, res) {

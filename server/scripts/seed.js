@@ -66,6 +66,8 @@ const userAdmin = await upsert(UsuarioModel, { nombreUsuario: 'admin' }, { passw
 const userPaciente = await upsert(UsuarioModel, { nombreUsuario: 'user12345' }, { password: '1234', email: 'paciente@sweetmedical.com', rol: 'paciente' });
 const userHouse = await upsert(UsuarioModel, { nombreUsuario: 'dhouse' }, { password: '1234', email: 'house@sweetmedical.com', rol: 'medico' });
 const userGray = await upsert(UsuarioModel, { nombreUsuario: 'dgray' }, { password: '1234', email: 'gray@sweetmedical.com', rol: 'medico' });
+const userNewPac = await upsert(UsuarioModel, { nombreUsuario: 'anya' }, { password: '1234', email: 'anya@sweetmedical.com', rol: 'paciente' });
+const userNewMed = await upsert(UsuarioModel, { nombreUsuario: 'dstrange' }, { password: '1234', email: 'strange@sweetmedical.com', rol: 'medico' });
 
 const cardio = await upsert(EspecialidadModel, { nombre: 'Cardiologia' }, { duracionTurnoEnMins: 20, costoConsulta: 25000 });
 const pediatria = await upsert(EspecialidadModel, { nombre: 'Pediatria' }, { duracionTurnoEnMins: 25, costoConsulta: 20000 });
@@ -141,6 +143,17 @@ await upsert(MedicoModel, { matricula: '12346' }, {
   ],
 });
 
+await upsert(MedicoModel, { matricula: '99999' }, {
+  usuario: userNewMed._id,
+  nombre: 'Dr. Strange',
+  especialidades: [cardio._id],
+  practicas: [],
+  sedes: [sedeCentro._id],
+  disponibilidades: [
+    { diaSemana: DiaSemana.VIERNES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: cardio._id, practica: null },
+  ],
+});
+
 await upsert(PacienteModel, { dni: '35123456' }, {
   usuario: userPaciente._id,
   nombre: 'Leo Messi',
@@ -153,14 +166,15 @@ await upsert(PacienteModel, { dni: '35923446' }, {
 
 
 await upsert(PacienteModel, { dni: '40111222' }, {
-  nombre: 'Bruno Sin Cobertura',
+  nombre: 'Bruno Hernandez',
   fechaNacimiento: new Date('1990-01-01'),
 });
 
 // OSDE / Básico: cardio PARCIAL 30%, pediatría PARCIAL 50%,
 // labSang TOTAL (gratis), oftControl PARCIAL 40%; dermat y odontoClean sin cobertura.
 await upsert(PacienteModel, { dni: '40111223' }, {
-  nombre: 'Ana Basico OSDE',
+  usuario: userNewPac._id,
+  nombre: 'Anya Taylor',
   fechaNacimiento: new Date('1992-03-15'),
   obraSocial: osdeOS._id,
   plan: planBasico._id,
@@ -169,7 +183,7 @@ await upsert(PacienteModel, { dni: '40111223' }, {
 // OSDE / Premium: cardio y pediatría TOTAL (gratis), dermat PARCIAL 80%,
 // labSang y oftControl TOTAL, odontoClean PARCIAL 60%.
 await upsert(PacienteModel, { dni: '40111224' }, {
-  nombre: 'Carlos Premium OSDE',
+  nombre: 'Carlos Tevez',
   fechaNacimiento: new Date('1985-07-22'),
   obraSocial: osdeOS._id,
   plan: planPremium._id,
@@ -178,7 +192,7 @@ await upsert(PacienteModel, { dni: '40111224' }, {
 // Luis Pasteur / Básico: mismas coberturas que el plan Básico de OSDE,
 // pero a través de otra obra social.
 await upsert(PacienteModel, { dni: '40111225' }, {
-  nombre: 'Diana Basico Pasteur',
+  nombre: 'Lucas Rodriguez',
   fechaNacimiento: new Date('1988-11-05'),
   obraSocial: pasteurOS._id,
   plan: planBasico._id,
@@ -186,7 +200,7 @@ await upsert(PacienteModel, { dni: '40111225' }, {
 
 // Galeno / Premium: mismas coberturas que Premium de OSDE pero por otra obra social.
 await upsert(PacienteModel, { dni: '40111226' }, {
-  nombre: 'Esteban Premium Galeno',
+  nombre: 'Esteban LaFuente',
   fechaNacimiento: new Date('1980-02-14'),
   obraSocial: galenoOS._id,
   plan: planPremium._id,
@@ -210,7 +224,7 @@ async function crearTurnosDeHoyParaMedico({ medico, especialidad, costo, pacient
       estado: 'RESERVADO',
       costo,
       sede: sedeCentro._id,
-      historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: 'Seed turno de hoy', usuario: userAdmin._id } ]
+      historialEstados: [{ fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: 'Seed turno de hoy', usuario: userAdmin._id }]
     });
   }
 }
@@ -258,7 +272,7 @@ if (medicoDoc && pacienteDoc) {
     estado: 'CONFIRMADO',
     costo: 25000,
     sede: sedeCentro._id,
-    historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'CONFIRMADO', motivo: '', usuario: userAdmin._id } ]
+    historialEstados: [{ fechaHoraIngreso: new Date(), estado: 'CONFIRMADO', motivo: '', usuario: userAdmin._id }]
   });
 
   // Recordatorio: visible el día anterior al turno
@@ -270,6 +284,59 @@ if (medicoDoc && pacienteDoc) {
     mensaje: 'Recordatorio: tienes un turno mañana',
     turno: turno._id,
     diaVisible,
+    leida: false
+  });
+}
+
+// Más notificaciones para userPaciente (Leo Messi)
+await upsert(NotificacionModel, { destinatario: userPaciente._id, mensaje: 'Turno cancelado por Dr. House debido a imprevistos' }, {
+  destinatario: userPaciente._id,
+  remitente: userHouse._id,
+  mensaje: 'Turno cancelado por Dr. House debido a imprevistos',
+  leida: true,
+});
+// Más notificaciones para userHouse (Dr. House)
+await upsert(NotificacionModel, { destinatario: userHouse._id, mensaje: 'Turno cancelado por Ana Basico OSDE' }, {
+  destinatario: userHouse._id,
+  remitente: userPaciente._id,
+  mensaje: 'Turno cancelado por Ana',
+  leida: true,
+});
+await upsert(NotificacionModel, { destinatario: userHouse._id, mensaje: 'Recordatorio: Tienes 3 consultas pendientes hoy en Sede Centro' }, {
+  destinatario: userHouse._id,
+  remitente: userAdmin._id,
+  mensaje: 'Recordatorio: Tienes 3 consultas pendientes hoy en Sede Centro',
+  leida: false,
+});
+
+// Más notificaciones para userGray (Dra. Gray)
+await upsert(NotificacionModel, { destinatario: userGray._id, mensaje: 'Nuevo turno reservado por Carlos Premium OSDE' }, {
+  destinatario: userGray._id,
+  remitente: userPaciente._id,
+  mensaje: 'Nuevo turno reservado por Carlos',
+  leida: false,
+});
+
+const turnoFechaNew = proximaFechaTurno(DiaSemana.VIERNES, '11:00');
+const medicoNewDoc = await MedicoModel.findOne({ matricula: '99999' }).exec();
+const pacienteNewDoc = await PacienteModel.findOne({ dni: '40111223' }).exec();
+if (medicoNewDoc && pacienteNewDoc) {
+  const turnoNew = await upsert(TurnoModel, { medico: medicoNewDoc._id, paciente: pacienteNewDoc._id, fechaHora: turnoFechaNew }, {
+    medico: medicoNewDoc._id,
+    paciente: pacienteNewDoc._id,
+    fechaHora: turnoFechaNew,
+    especialidad: cardio._id,
+    estado: 'CONFIRMADO',
+    costo: 25000,
+    sede: sedeCentro._id,
+    historialEstados: [{ fechaHoraIngreso: new Date(), estado: 'CONFIRMADO', motivo: '', usuario: userAdmin._id }]
+  });
+
+  await upsert(NotificacionModel, { destinatario: userNewPac._id, mensaje: 'Tu turno fue confirmado por Dr. Strange' }, {
+    destinatario: userNewPac._id,
+    remitente: userNewMed._id,
+    mensaje: 'Tu turno fue confirmado por Dr. Strange',
+    turno: turnoNew._id,
     leida: false
   });
 }
@@ -292,7 +359,7 @@ if (medicoForNext && pacienteForNext && medicoForNext.disponibilidades?.length) 
     estado: 'RESERVADO',
     costo: 1000,
     sede: disp.sede,
-    historialEstados: [ { fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: '', usuario: userAdmin._id } ]
+    historialEstados: [{ fechaHoraIngreso: new Date(), estado: 'RESERVADO', motivo: '', usuario: userAdmin._id }]
   });
 }
 

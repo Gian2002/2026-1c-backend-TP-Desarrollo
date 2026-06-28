@@ -22,33 +22,63 @@ class NotificacionRepository {
     });
   }
 
-  obtenerPorUsuarioId(usuarioId) {
-    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve([]);
+  async obtenerPorUsuarioId(usuarioId, page = 1, limit = 10) {
+    if (!mongoose.isValidObjectId(usuarioId)) return { totalItems: 0, totalPages: 0, data: [] };
     const ahora = new Date();
-    return NotificacionModel.find({
+    const filtro = {
       destinatario: usuarioId,
       $or: [{ diaVisible: null }, { diaVisible: { $lte: ahora } }],
-    }).populate(POBLAR).exec();
+    };
+    const [totalItems, data] = await Promise.all([
+      NotificacionModel.countDocuments(filtro).exec(),
+      NotificacionModel.find(filtro)
+        .populate(POBLAR)
+        .sort({ fechaHoraCreacion: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec()
+    ]);
+    return { totalItems, totalPages: Math.ceil(totalItems / limit), data };
   }
 
-  obtenerNuevasPorUsuarioId(usuarioId) {
-    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve([]);
+  async obtenerNuevasPorUsuarioId(usuarioId, page = 1, limit = 10) {
+    if (!mongoose.isValidObjectId(usuarioId)) return { totalItems: 0, totalPages: 0, data: [] };
     const ahora = new Date();
-    return NotificacionModel.find({
+    const filtro = {
       destinatario: usuarioId,
       leida: false,
       $or: [{ diaVisible: null }, { diaVisible: { $lte: ahora } }],
-    }).populate(POBLAR).exec();
+    };
+    const [totalItems, data] = await Promise.all([
+      NotificacionModel.countDocuments(filtro).exec(),
+      NotificacionModel.find(filtro)
+        .populate(POBLAR)
+        .sort({ fechaHoraCreacion: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec()
+    ]);
+    return { totalItems, totalPages: Math.ceil(totalItems / limit), data };
   }
 
-  obtenerLeidasPorUsuarioId(usuarioId) {
-    if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve([]);
+  async obtenerLeidasPorUsuarioId(usuarioId, page = 1, limit = 10) {
+    if (!mongoose.isValidObjectId(usuarioId)) return { totalItems: 0, totalPages: 0, data: [] };
     const ahora = new Date();
-    return NotificacionModel.find({
+    const filtro = {
       destinatario: usuarioId,
       leida: true,
       $or: [{ diaVisible: null }, { diaVisible: { $lte: ahora } }],
-    }).populate(POBLAR).exec();
+    };
+    const [totalItems, data] = await Promise.all([
+      NotificacionModel.countDocuments(filtro).exec(),
+      NotificacionModel.find(filtro)
+        .populate(POBLAR)
+        .sort({ fechaHoraCreacion: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec()
+    ]);
+    return { totalItems, totalPages: Math.ceil(totalItems / limit), data };
   }
 
   buscarPorTurnoId(turnoId) {

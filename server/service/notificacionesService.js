@@ -15,45 +15,49 @@ class NotificacionesService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    obtenerNotificacionesPorUsuarioId(usuarioId) {
+    obtenerNotificacionesPorUsuarioId(usuarioId, page = 1, limit = 10) {
         return this.usuarioRepository.buscarPorId(usuarioId)
             .then(usuario => this.validarUsuario(usuarioId, usuario))
-            .then(() => this.notificacionRepository.obtenerPorUsuarioId(usuarioId));
+            .then(() => this.notificacionRepository.obtenerPorUsuarioId(usuarioId, page, limit));
     }
 
-    obtenerNotificacionesNuevasPorUsuarioId(usuarioId) {
+    obtenerNotificacionesNuevasPorUsuarioId(usuarioId, page = 1, limit = 10) {
         return this.usuarioRepository.buscarPorId(usuarioId)
             .then(usuario => this.validarUsuario(usuarioId, usuario))
-            .then(() => this.notificacionRepository.obtenerNuevasPorUsuarioId(usuarioId));
+            .then(() => this.notificacionRepository.obtenerNuevasPorUsuarioId(usuarioId, page, limit));
     }
 
-    obtenerNotificacionesLeidasPorUsuarioId(usuarioId) {
+    obtenerNotificacionesLeidasPorUsuarioId(usuarioId, page = 1, limit = 10) {
         return this.usuarioRepository.buscarPorId(usuarioId)
             .then(usuario => this.validarUsuario(usuarioId, usuario))
-            .then(() => this.notificacionRepository.obtenerLeidasPorUsuarioId(usuarioId));
+            .then(() => this.notificacionRepository.obtenerLeidasPorUsuarioId(usuarioId, page, limit));
     }
 
     marcarNotificacionComoLeida(usuarioId, notificacionId) {
         return this.usuarioRepository.buscarPorId(usuarioId)
             .then(usuario => this.validarUsuario(usuarioId, usuario))
             .then(() => this.notificacionRepository.marcarComoLeida(usuarioId, notificacionId))
-            .then(notificacion => this.validarNotificacion(usuarioId, notificacionId, notificacion));
+            .then(notificacion => {
+                if (!notificacion) {
+                    throw new ErrorNotificacionNoEncontrada(`Notificacion con id ${notificacionId} no encontrada o no pertenece al usuario ${usuarioId}`);
+                }
+                return notificacion;
+            });
     }
 
-    validarUsuario(id, usuario) {
+    validarUsuario(usuarioId, usuario) {
         if (!usuario) {
-            throw new ErrorUsuarioNoEncontrado(id);
+            throw new ErrorUsuarioNoEncontrado(`Usuario con id ${usuarioId} no encontrado`);
         }
-
-        return usuario;
     }
 
-    validarNotificacion(usuarioId, notificacionId, notificacion) {
+    validarNotificacion(notificacionId, notificacion, usuarioId) {
         if (!notificacion) {
-            throw new ErrorNotificacionNoEncontrada(notificacionId, usuarioId);
+            throw new ErrorNotificacionNoEncontrada(`Notificacion con id ${notificacionId} no encontrada`);
         }
-
-        return notificacion;
+        if (notificacion.destinatario.id !== usuarioId && notificacion.destinatario._id?.toString() !== usuarioId) {
+            throw new ErrorNotificacionNoEncontrada(`Notificacion con id ${notificacionId} no pertenece al usuario ${usuarioId}`);
+        }
     }
 
     static instance() {

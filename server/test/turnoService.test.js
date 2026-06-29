@@ -555,3 +555,86 @@ describe('TurnoService', () => {
     });
     });
 });
+
+describe('Recálculo de costos por cambio de obra social/plan (unitario)', () => {
+
+    function turnoPorEspecialidad(esp, estado, costo) {
+        return new Turno(null, null, new Date('2026-05-12T09:00:00Z'), null, estado, null, costo, esp);
+    }
+
+    function mockRepo(turnos) {
+        return {
+            buscarPorPaciente: jest.fn().mockImplementation(async (id, { estados } = {}) =>
+                turnos.filter(t => !estados || estados.includes(t.estado))),
+            actualizarPorId: jest.fn().mockImplementation(async (id, datos) => {
+                const t = turnos.find(x => String(x.id) === String(id));
+                if (t) t.actualizar(datos);
+                return t;
+            }),
+        };
+    }
+
+    test('Recalcula el costo de un turno RESERVADO con el nuevo plan', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const turno = turnoPorEspecialidad(esp, EstadoTurno.RESERVADO, 5000);
+        const turnoRepository = mockRepo([turno]);
+        const service = new TurnoService({ turnoRepository });
+
+        const plan = new Plan('Plus', [new CoberturaEspecialidad(esp, NivelCobertura.PARCIAL, 60)], []);
+        const paciente = new Paciente(null, 'Juan', '111', new Date('1990-01-01'), null, plan);
+
+        await service.recalcularCostosPorPaciente(paciente);
+
+        expect(turnoRepository.buscarPorPaciente).toHaveBeenCalledWith(
+            paciente.id,
+            { estados: [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO] }
+        );
+        expect(turnoRepository.actualizarPorId).toHaveBeenCalledWith(turno.id, { costo: 2000 });
+        expect(turno.costo).toBe(2000);
+    });
+
+    test('Plan con cobertura TOTAL deja el turno en costo 0', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const turno = turnoPorEspecialidad(esp, EstadoTurno.CONFIRMADO, 5000);
+        const turnoRepository = mockRepo([turno]);
+        const service = new TurnoService({ turnoRepository });
+
+        const plan = new Plan('Full', [new CoberturaEspecialidad(esp, NivelCobertura.TOTAL)], []);
+        const paciente = new Paciente(null, 'Ana', '222', new Date('1990-01-01'), null, plan);
+
+        await service.recalcularCostosPorPaciente(paciente);
+
+        expect(turnoRepository.actualizarPorId).toHaveBeenCalledWith(turno.id, { costo: 0 });
+    });
+
+    test('No persiste si el costo recalculado no cambia (sin plan => costo base)', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const turno = turnoPorEspecialidad(esp, EstadoTurno.RESERVADO, 5000);
+        const turnoRepository = mockRepo([turno]);
+        const service = new TurnoService({ turnoRepository });
+
+        const paciente = new Paciente(null, 'Sin Plan', '333', new Date('1990-01-01'), null, null);
+
+        await service.recalcularCostosPorPaciente(paciente);
+
+        expect(turnoRepository.actualizarPorId).not.toHaveBeenCalled();
+        expect(turno.costo).toBe(5000);
+    });
+
+    test('No toca turnos REALIZADO ni CANCELADO', async () => {
+        const esp = new Especialidad('Clínica', 30, 5000);
+        const realizado = turnoPorEspecialidad(esp, EstadoTurno.REALIZADO, 5000);
+        const cancelado = turnoPorEspecialidad(esp, EstadoTurno.CANCELADO, 5000);
+        const turnoRepository = mockRepo([realizado, cancelado]);
+        const service = new TurnoService({ turnoRepository });
+
+        const plan = new Plan('Full', [new CoberturaEspecialidad(esp, NivelCobertura.TOTAL)], []);
+        const paciente = new Paciente(null, 'Pepe', '444', new Date('1990-01-01'), null, plan);
+
+        await service.recalcularCostosPorPaciente(paciente);
+
+        expect(turnoRepository.actualizarPorId).not.toHaveBeenCalled();
+        expect(realizado.costo).toBe(5000);
+        expect(cancelado.costo).toBe(5000);
+    });
+});

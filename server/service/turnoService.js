@@ -601,6 +601,23 @@ class TurnoService {
         }));
     }
 
+    recalcularCostosPorPaciente(paciente) {
+        const pacienteId = paciente?.id ?? paciente?._id ?? paciente;
+        const plan = paciente?.plan ?? null;
+        return this.turnoRepository
+            .buscarPorPaciente(pacienteId, { estados: [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO] })
+            .then(turnos => Promise.all(turnos.map(turno => {
+                const costoBase = turno.especialidad
+                    ? turno.especialidad.costoConsulta
+                    : (turno.practica?.costo ?? 0);
+                const slotLike = { especialidad: turno.especialidad, practica: turno.practica, costoBase };
+                const { nivel, porcentajeCobertura } = this._obtenerCoberturaParaSlot(slotLike, plan);
+                const costoFinal = this._calcularCostoFinal(costoBase, nivel, porcentajeCobertura);
+                if (costoFinal === turno.costo) return Promise.resolve(turno);
+                return this.turnoRepository.actualizarPorId(turno.id ?? turno._id, { costo: costoFinal });
+            })));
+    }
+
     _enriquecerSlotConCobertura(slot, plan) {
         const { nivel, porcentajeCobertura } = this._obtenerCoberturaParaSlot(slot, plan);
         const costoFinal = this._calcularCostoFinal(slot.costoBase, nivel, porcentajeCobertura);

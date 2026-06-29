@@ -21,3 +21,7 @@ export const sedeService = SedeService.instance();
 export const usuarioService = UsuarioService.instance();
 export const notificacionesService = NotificacionesService.instance();
 export const healthcheckService = HealthcheckService.instance();
+
+// Wiring para evitar dependencia circular en el constructor:
+// PacienteService dispara el recalculo de costos de turnos al actualizar obra social/plan.
+pacienteService.turnoService = turnoService;

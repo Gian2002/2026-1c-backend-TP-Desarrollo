@@ -88,6 +88,13 @@ class TurnoRepository {
     }).populate(POBLAR).exec();
   }
 
+  buscarPorPaciente(pacienteId, { estados } = {}) {
+    if (!mongoose.isValidObjectId(pacienteId)) return Promise.resolve([]);
+    const filtro = { paciente: pacienteId };
+    if (estados) filtro.estado = { $in: estados };
+    return TurnoModel.find(filtro).populate(POBLAR).exec();
+  }
+
   buscarPorUsuario(tipo, usuarioId) {
     if (!mongoose.isValidObjectId(usuarioId)) return Promise.resolve([]);
 

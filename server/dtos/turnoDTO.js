@@ -64,7 +64,10 @@ export function turnoResumenDTO(turno) {
             turno.practica?.nombre,
 
         sede:
-            turno.sede?.nombre
+            turno.sede?.nombre,
+
+        costo:
+            turno.costo
     };
 }
 

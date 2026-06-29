@@ -26,7 +26,10 @@ export function notificacionDTO(
             notificacion.diaVisible,
 
         turnoId:
-            notificacion.turnoId,
+            notificacion.turno?.id ??
+            notificacion.turno?._id?.toString() ??
+            notificacion.turnoId ??
+            null,
 
         destinatario:
             usuarioDTO(

@@ -16,11 +16,13 @@ class PacienteService {
     constructor({
         pacienteRepository = PacienteRepository.instance(),
         planRepository = PlanRepository.instance(),
-        obraSocialRepository = ObraSocialRepository.instance()
+        obraSocialRepository = ObraSocialRepository.instance(),
+        turnoService = null
     } = {}) {
         this.pacienteRepository = pacienteRepository;
         this.obraSocialRepository = obraSocialRepository;
         this.planRepository = planRepository;
+        this.turnoService = turnoService;
     }
 
     obtenerPacientes() {
@@ -161,6 +163,14 @@ class PacienteService {
             };
 
             return this.pacienteRepository.actualizarPorId(id, pacienteActualizado);
+        })
+
+        //recalcular costos de turnos futuros activos segun el nuevo plan/obra social
+        .then(pacienteActualizado => {
+            if (!this.turnoService) return pacienteActualizado;
+            return this.turnoService
+                .recalcularCostosPorPaciente(pacienteActualizado)
+                .then(() => pacienteActualizado);
         });
     }
 

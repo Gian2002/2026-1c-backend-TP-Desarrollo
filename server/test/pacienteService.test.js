@@ -79,6 +79,26 @@ describe('PacienteService (unitario)', () => {
             fechaNacimiento: '1990-01-01T00:00:00.000Z'
         })).rejects.toThrow(ErrorPacienteYaExiste);
     });
+
+    test('al actualizar dispara el recálculo de costos de turnos con el paciente actualizado', async () => {
+        const turnoService = { recalcularCostosPorPaciente: jest.fn().mockResolvedValue([]) };
+        service = new PacienteService({
+            pacienteRepository,
+            obraSocialRepository,
+            planRepository,
+            turnoService
+        });
+
+        const pacienteActualizado = { id: 'pac-1', dni: '40111222', plan: { id: 'plan-2' } };
+        pacienteRepository.buscarPorId.mockResolvedValue({ id: 'pac-1', dni: '40111222' });
+        planRepository.buscarPorId.mockResolvedValue({ id: 'plan-2', nombre: 'Plan 2' });
+        pacienteRepository.actualizarPorId.mockResolvedValue(pacienteActualizado);
+
+        const resultado = await service.actualizarPacientePorId('pac-1', { planId: 'plan-2' });
+
+        expect(turnoService.recalcularCostosPorPaciente).toHaveBeenCalledWith(pacienteActualizado);
+        expect(resultado).toBe(pacienteActualizado);
+    });
 });
 
 describe('PacienteService (simulado', () => {

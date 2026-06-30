@@ -90,12 +90,11 @@ class MedicoRepository {
     ).populate(POBLAR).exec();
   }
 
-  eliminarDisponibilidadPorMedicoId(id, diaSemana, horaDesde, horaHasta) {
+  eliminarDisponibilidadPorMedicoId(id, idDisponibilidad) {
     if (!mongoose.isValidObjectId(id)) return Promise.resolve(null);
-    const dia = typeof diaSemana === 'number' ? diaSemana : DiaSemana[diaSemana];
     return MedicoModel.findByIdAndUpdate(
       id,
-      { $pull: { disponibilidades: { diaSemana: dia, horaDesde, horaHasta } } },
+      { $pull: { disponibilidades: { _id: idDisponibilidad } } },
       { new: true }
     ).populate(POBLAR).exec();
   }

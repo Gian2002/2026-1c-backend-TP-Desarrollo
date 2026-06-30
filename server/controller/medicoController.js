@@ -69,12 +69,14 @@ class MedicoController {
   }
 
   eliminarDisponibilidadPorMedicoId(req, res) {
-    return this.medicoService.eliminarDisponibilidadPorMedicoId(req.params.id, req.body)
-      .then(medico => res.status(200).json({
-        message: `Disponibilidad eliminada correctamente`,
-        data: medicoDTO(medico)
-      }));
-}
+  return this.medicoService.eliminarDisponibilidadPorMedicoId(
+    req.params.id,
+    req.params.idDisponibilidad)
+    .then(medico => res.status(200).json({
+      message: 'Disponibilidad eliminada correctamente',
+      data: medicoDTO(medico)
+    }));
+  }
 
   obtenerEspecialidadesPorMedicoId(req, res) {
     return this.medicoService

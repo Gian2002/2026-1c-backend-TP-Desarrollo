@@ -18,8 +18,11 @@ router.route('/:id')
 router.route('/:id/disponibilidades')
   .get(verificarToken, asyncHandler((req, res, next) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res, next)))
   .post(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.agregarDisponibilidadesPorMedicoId(req, res, next)))
-  .put(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.actualizarDisponibilidadesPorMedicoId(req, res, next)))
-  .delete(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.eliminarDisponibilidadPorMedicoId(req, res, next)));
+  .put(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.actualizarDisponibilidadesPorMedicoId(req, res, next)));
+
+router.route('/:id/disponibilidades/:idDisponibilidad')
+  .delete(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => 
+    medicoController.eliminarDisponibilidadPorMedicoId(req, res, next)));
 
 router.route("/:id/turnos")
     .get(verificarToken, verificarRol('medico', 'paciente'), asyncHandler((req, res, next) => turnoController.obtenerTurnosPorMedico(req, res, next)));  

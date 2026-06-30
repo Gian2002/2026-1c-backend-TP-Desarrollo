@@ -57,25 +57,25 @@ class MedicoService {
     if (!nombreValidation.success) {
       throw new ErrorNombreInvalido(nombreValidation.error.issues);
     }
-  } // Está bien que sea sincrono ya que no tocan el repository ni devuelven promesas
+  }
 
   validarMatricula(matricula) {
     const matriculaValidation = matriculaSchema.safeParse(matricula);
     if (!matriculaValidation.success) {
       throw new ErrorMatriculaInvalida(matriculaValidation.error.issues);
     }
-  } // Está bien que sea sincrono ya que no tocan el repository ni devuelven promesas
+  }
 
   crearMedico(medico) {
     if (!medico || !medico.matricula || !medico.nombre) {
       return Promise.reject(new ErrorMedicoCamposFaltantes(medico));
     }
-      
+
     this.validarNombre(medico.nombre);
     this.validarMatricula(medico.matricula);
 
-    if(medico.disponibilidades) {
-        this.validarDisponibilidades(medico.disponibilidades);
+    if (medico.disponibilidades) {
+      this.validarDisponibilidades(medico.disponibilidades);
     }
 
     return this.medicoRepository.buscarPorMatricula(medico.matricula)
@@ -101,13 +101,13 @@ class MedicoService {
 
   actualizarMedicoPorId(id, medico) {
     if (medico.nombre !== undefined) {
-        this.validarNombre(medico.nombre);
+      this.validarNombre(medico.nombre);
     }
 
     if (medico.matricula !== undefined) {
-        this.validarMatricula(medico.matricula);
+      this.validarMatricula(medico.matricula);
     }
-    
+
     return this.medicoRepository.buscarPorId(id)
       .then(existente => this.validarExistencia(id, existente))
       .then(() => Promise.all([
@@ -138,11 +138,6 @@ class MedicoService {
     });
   }
 
-  /**
-   * Construye instancias de DisponibilidadHoraria validando que cada body item
-   * tenga sede + servicio (especialidad XOR practica) y que pertenezcan al médico.
-   * @private
-   */
   _construirDisponibilidades(medico, disponibilidades) {
     return disponibilidades.map(d => {
       if (!d || !d.diaSemana || !d.horaDesde || !d.horaHasta || !d.sedeId) {
@@ -173,6 +168,14 @@ class MedicoService {
     });
   }
 
+  validarDisponibilidades(input) {
+    const schema = Array.isArray(input) ? disponibilidadesSchema : disponibilidadSchema;
+    const resultado = schema.safeParse(input);
+    if (!resultado.success) {
+      throw new ErrorDisponibilidadInvalida(resultado.error.issues);
+    }
+  }
+
   agregarDisponibilidadesPorMedicoId(id, body) {
     if (!body || !Array.isArray(body.disponibilidades) || body.disponibilidades.length === 0) {
       return Promise.reject(new ErrorDisponibilidadesVacias());
@@ -186,36 +189,6 @@ class MedicoService {
       })
       .then(medico => this.validarExistencia(id, medico));
   }
-validarDisponibilidades(input) {
-    const schema = Array.isArray(input) ? disponibilidadesSchema : disponibilidadSchema;
-    const resultado = schema.safeParse(input);
-    if (!resultado.success) {
-        throw new ErrorDisponibilidadInvalida(resultado.error.issues);
-    }
-}
-  
-eliminarDisponibilidadPorMedicoId(id, disponibilidad) {
-    if (!disponibilidad) {
-        throw new ErrorDisponibilidadInvalida([{ message: 'La disponibilidad es requerida' }]);
-    }
-
-    this.validarDisponibilidades(disponibilidad);
-
-    return this.medicosRepository.eliminarDisponibilidadPorMedicoId(id, disponibilidad.diaSemana, disponibilidad.horaDesde, disponibilidad.horaHasta)
-        .then(medico => this.validarExistencia(id, medico));
-  }
-
-actualizarDisponibilidadesPorMedicoId(id, body) {
-    if (!body || !body.disponibilidades) {
-        throw new ErrorDisponibilidadInvalida([{ message: 'Las disponibilidades son requeridas' }]);
-    }
-
-    this.validarDisponibilidades(body.disponibilidades);
-
-    return this.medicosRepository
-        .reemplazarDisponibilidadesPorId(id, body)
-        .then(medico => this.validarExistencia(id, medico));
-}
 
   actualizarDisponibilidadesPorMedicoId(id, body) {
     if (!body || !Array.isArray(body.disponibilidades) || body.disponibilidades.length === 0) {
@@ -231,11 +204,11 @@ actualizarDisponibilidadesPorMedicoId(id, body) {
       .then(medico => this.validarExistencia(id, medico));
   }
 
-  eliminarDisponibilidadPorMedicoId(id, body) {
-    if (!body || !body.diaSemana || !body.horaDesde || !body.horaHasta) {
+  eliminarDisponibilidadPorMedicoId(id, idDisponibilidad) {
+    if (!idDisponibilidad) {
       return Promise.reject(new ErrorDisponibilidadCamposFaltantes());
     }
-    return this.medicoRepository.eliminarDisponibilidadPorMedicoId(id, body.diaSemana, body.horaDesde, body.horaHasta)
+    return this.medicoRepository.eliminarDisponibilidadPorMedicoId(id, idDisponibilidad)
       .then(medico => this.validarExistencia(id, medico));
   }
 
@@ -246,20 +219,6 @@ actualizarDisponibilidadesPorMedicoId(id, body) {
         return medico.especialidades;
       });
   }
-  agregarDisponibilidadesPorMedicoId(id, body) {
-    if (!body || !body.disponibilidades) {
-        throw new ErrorDisponibilidadInvalida([{ message: 'Las disponibilidades son requeridas' }]);
-    }
-
-    this.validarDisponibilidades(body.disponibilidades); // cubre array vacío y campos inválidos
-
-    return this.medicoRepository
-        .actualizarDisponibilidadesPorId(id, body)
-        .then(medico => {
-            this.validarExistencia(id, medico);
-            return medico;
-        });
-}
 
   agregarEspecialidadPorMedicoId(idMedico, body) {
     if (!body || !body.nombre) {

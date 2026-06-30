@@ -9,10 +9,10 @@ export function disponibilidadDTO(
     if (!disponibilidad) return null;
 
     return {
+        id: disponibilidad._id?.toString() ?? disponibilidad.id ?? null,
+
         diaSemana:
-            Object.keys(DiaSemana).find(dia =>
-                        DiaSemana[dia] ===
-                        disponibilidad.diaSemana),
+            Object.keys(DiaSemana).find(dia => DiaSemana[dia] === disponibilidad.diaSemana),
 
         horaDesde:
             disponibilidad.horaDesde,

@@ -31,6 +31,65 @@ const NotificacionSchema = {
 };
 
 export default {
+    "/usuarios/login": {
+    post: {
+      tags: ["Usuarios"],
+      summary: "Inicia sesión",
+      description: "Valida email y password. Si las credenciales son correctas, devuelve un JWT.",
+      security: [], // importante: el login NO requiere token
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                email: {
+                  type: "string",
+                  example: "paciente@sweetmedical.com"
+                },
+                password: {
+                  type: "string",
+                  example: "1234"
+                }
+              },
+              required: ["email", "password"]
+            },
+            example: {
+              email: "paciente@sweetmedical.com",
+              password: "1234"
+            }
+          }
+        }
+      },
+      responses: {
+        200: {
+          description: "Login exitoso",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  token: {
+                    type: "string",
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  }
+                }
+              },
+              example: {
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              }
+            }
+          }
+        },
+        401: {
+          description: "Credenciales inválidas"
+        }
+      }
+    }
+  },
+
+  
   "/usuarios": {
     get: {
       tags: ["Usuarios"],

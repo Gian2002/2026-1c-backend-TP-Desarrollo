@@ -25,6 +25,22 @@ export default {
     }
   ],
 
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT"
+      }
+    }
+  },
+
+  security: [
+    {
+      bearerAuth: []
+    }
+  ],
+  
   tags: [
     { name: "Healthcheck", description: "Verificación del estado del servicio" },
     { name: "Usuarios", description: "Gestión de cuentas de usuario" },

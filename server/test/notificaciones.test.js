@@ -41,7 +41,7 @@ describe('Notificaciones (unitario)', () => {
 	});
 
 	test('obtenerPorUsuarioId con id inválido devuelve vacío', async () => {
-		await expect(repo.obtenerPorUsuarioId('no-es-id')).resolves.toEqual([]);
+		await expect(repo.obtenerPorUsuarioId('no-es-id')).resolves.toEqual({ totalItems: 0, totalPages: 0, data: [] });
 	});
 
 	test('buscarPorTurnoId con id inválido devuelve vacío', async () => {
@@ -57,13 +57,17 @@ describe('Notificaciones (simulado)', () => {
 	beforeEach(() => {
 		repo = createRepoMock({
 			crear: jest.fn().mockImplementation(async (payload) => ({ _id: 'n-' + Math.random().toString(36).slice(2, 7), ...payload })),
-			obtenerPorUsuarioId: jest.fn().mockResolvedValue([
-				{ mensaje: 'Prueba notificacion nueva', destinatario: destinatarioId },
-				{ mensaje: 'Prueba notificacion leida', destinatario: destinatarioId, leida: true }
-			]),
-			obtenerNuevasPorUsuarioId: jest.fn().mockResolvedValue([
-				{ mensaje: 'Prueba notificacion nueva', destinatario: destinatarioId }
-			]),
+			obtenerPorUsuarioId: jest.fn().mockResolvedValue({
+				data: [
+					{ mensaje: 'Prueba notificacion nueva', destinatario: destinatarioId },
+					{ mensaje: 'Prueba notificacion leida', destinatario: destinatarioId, leida: true }
+				]
+			}),
+			obtenerNuevasPorUsuarioId: jest.fn().mockResolvedValue({
+				data: [
+					{ mensaje: 'Prueba notificacion nueva', destinatario: destinatarioId }
+				]
+			}),
 			buscarPorTurnoId: jest.fn().mockResolvedValue([]),
 			eliminarPorId: jest.fn().mockResolvedValue(null),
 			marcarComoLeida: jest.fn().mockImplementation(async (userId, id) => ({ _id: id, leida: true, fechaHoraLeida: new Date() }))
@@ -93,16 +97,16 @@ describe('Notificaciones (simulado)', () => {
 
 	test('obtener notificaciones por usuario', async () => {
 		const lista = await repo.obtenerPorUsuarioId(destinatarioId);
-		expect(Array.isArray(lista)).toBe(true);
-		expect(lista.some(n => n.mensaje === 'Prueba notificacion nueva')).toBe(true);
-		expect(lista.some(n => n.mensaje === 'Prueba notificacion leida')).toBe(true);
+		expect(Array.isArray(lista.data)).toBe(true);
+		expect(lista.data.some(n => n.mensaje === 'Prueba notificacion nueva')).toBe(true);
+		expect(lista.data.some(n => n.mensaje === 'Prueba notificacion leida')).toBe(true);
 	});
 
 	test('obtener nuevas por usuario (solo no leídas)', async () => {
 		const nuevas = await repo.obtenerNuevasPorUsuarioId(destinatarioId);
-		expect(Array.isArray(nuevas)).toBe(true);
-		expect(nuevas.some(n => n.mensaje === 'Prueba notificacion nueva')).toBe(true);
-		expect(nuevas.some(n => n.mensaje === 'Prueba notificacion leida')).toBe(false);
+		expect(Array.isArray(nuevas.data)).toBe(true);
+		expect(nuevas.data.some(n => n.mensaje === 'Prueba notificacion nueva')).toBe(true);
+		expect(nuevas.data.some(n => n.mensaje === 'Prueba notificacion leida')).toBe(false);
 	});
 
 	test('marcar notificación como leída', async () => {

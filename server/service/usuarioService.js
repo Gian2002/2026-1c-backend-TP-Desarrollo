@@ -9,7 +9,8 @@ import {
     ErrorUsuarioCamposFaltantes,
     ErrorUsuarioYaExiste,
     ErrorUsuarioNoEncontrado,
-    ErrorPasswordInvalida
+    ErrorPasswordInvalida,
+    ErrorLoginCamposFaltantes
 } from '../errors/usuarioErrors.js';
 
 class UsuarioService {
@@ -131,7 +132,7 @@ class UsuarioService {
 
     login(email, password) {
     if (!email || !password) {
-        return Promise.reject(new ErrorUsuarioCamposFaltantes({ email, password }));
+        return Promise.reject(new ErrorLoginCamposFaltantes({ email, password }));
     }
 
     return this.usuarioRepository.buscarPorEmail(email)

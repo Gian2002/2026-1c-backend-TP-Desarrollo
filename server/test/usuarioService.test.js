@@ -31,7 +31,8 @@ describe('UsuarioService (unitario)', () => {
     test('crea usuario con repositorio mockeado', async () => {
         const payload = {
             nombreUsuario: 'unitario1',
-            password: 'Abc12345'
+            password: 'Abc12345',
+            email: 'unitario1@test.com'
         };
 
         usuarioRepo.buscarPorNombreUsuario.mockResolvedValue(null);
@@ -52,7 +53,7 @@ describe('UsuarioService (unitario)', () => {
     test('rechaza creación si nombre de usuario ya existe', async () => {
         usuarioRepo.buscarPorNombreUsuario.mockResolvedValue({ id: 'existente', nombreUsuario: 'unitario1' });
 
-        await expect(usuarioService.crearUsuario({ nombreUsuario: 'unitario1', password: 'Abc12345' })).rejects.toThrow(ErrorUsuarioYaExiste);
+        await expect(usuarioService.crearUsuario({ nombreUsuario: 'unitario1', password: 'Abc12345', email: 'unitario1@test.com' })).rejects.toThrow(ErrorUsuarioYaExiste);
         expect(usuarioRepo.crear).not.toHaveBeenCalled();
     });
 });
@@ -62,10 +63,10 @@ describe('UsuarioService (sin DB — mocks)', () => {
     let usuarioRepo;
 
     const seedUsers = [
-        { _id: 'u-admin', nombreUsuario: 'admin', password: 'Admin1234' },
-        { _id: 'u-user1', nombreUsuario: 'user12345', password: 'Pass1' },
-        { _id: 'u-dhouse', nombreUsuario: 'dhouse', password: 'Pass2' },
-        { _id: 'u-dgray', nombreUsuario: 'dgray', password: 'Pass3' }
+        { _id: 'u-admin', nombreUsuario: 'admin', password: 'Admin1234', email: 'admin@test.com' },
+        { _id: 'u-user1', nombreUsuario: 'user12345', password: 'Pass1', email: 'user1@test.com' },
+        { _id: 'u-dhouse', nombreUsuario: 'dhouse', password: 'Pass2', email: 'dhouse@test.com' },
+        { _id: 'u-dgray', nombreUsuario: 'dgray', password: 'Pass3', email: 'dgray@test.com' }
     ];
 
     beforeEach(() => {
@@ -115,7 +116,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     });
 
     test('crea usuario con datos válidos', async () => {
-        const payload = { nombreUsuario: `testuser${Date.now()}`, password: 'Abc12345' };
+        const payload = { nombreUsuario: `testuser${Date.now()}`, password: 'Abc12345', email: 'test@test.com' };
         const creado = await usuarioService.crearUsuario(payload);
         expect(creado).toBeDefined();
         expect(creado.nombreUsuario).toBe(payload.nombreUsuario);
@@ -128,7 +129,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     });
 
     test('rechaza creación si nombre de usuario ya existe', async () => {
-        await expect(usuarioService.crearUsuario({ nombreUsuario: 'admin', password: 'Admin1234' })).rejects.toThrow(ErrorUsuarioYaExiste);
+        await expect(usuarioService.crearUsuario({ nombreUsuario: 'admin', password: 'Admin1234', email: 'admin@test.com' })).rejects.toThrow(ErrorUsuarioYaExiste);
     });
 
     test('actualiza rechaza si usuario no existe', async () => {
@@ -140,7 +141,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     });
 
     test('actualiza usuario por ID', async () => {
-        const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toUpdate${Date.now()}`, password: 'Pass12345' });
+        const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toUpdate${Date.now()}`, password: 'Pass12345', email: 'update@test.com' });
         const update = { nombreUsuario: `updated${Date.now()}` };
         const actualizado = await usuarioService.actualizarUsuarioPorId(nuevo._id || nuevo.id, update);
         expect(actualizado).toBeDefined();
@@ -148,7 +149,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     });
 
     test('elimina usuario por ID', async () => {
-        const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toDelete${Date.now()}`, password: 'Pass12345' });
+        const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toDelete${Date.now()}`, password: 'Pass12345', email: 'delete@test.com' });
         const id = nuevo._id || nuevo.id;
         const resultado = await usuarioService.eliminarUsuarioPorId(id);
         expect(resultado).toBeDefined();

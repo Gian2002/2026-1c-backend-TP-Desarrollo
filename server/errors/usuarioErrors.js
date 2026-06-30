@@ -18,6 +18,21 @@ class ErrorUsuarioYaExiste extends UsuarioError {
     }
 }
 
+class ErrorLoginCamposFaltantes extends UsuarioError {
+    constructor(payload = {}) {
+
+        const fields = [
+            'email',
+            'password'
+        ].filter(field => !payload[field]);
+
+        super(
+            400,
+            `Faltan campos requeridos: ${fields.join(', ')}.`
+        );
+    }
+}
+
 class ErrorUsuarioCamposFaltantes extends UsuarioError {
     constructor(payload = {}) {
 
@@ -45,5 +60,6 @@ export {
     ErrorUsuarioNoEncontrado,
     ErrorUsuarioYaExiste,
     ErrorUsuarioCamposFaltantes,
-    ErrorPasswordInvalida
+    ErrorPasswordInvalida,
+    ErrorLoginCamposFaltantes
 };

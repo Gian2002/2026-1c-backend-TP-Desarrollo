@@ -19,11 +19,11 @@ export default {
   },
 
   servers: [
-    {
-      url: "http://localhost:8080",
-      description: "Servidor de desarrollo local"
-    }
-  ],
+  {
+    url: process.env.API_URL || "http://localhost:8080",
+    description: "Servidor"
+  }
+],
 
   components: {
     securitySchemes: {
@@ -40,7 +40,7 @@ export default {
       bearerAuth: []
     }
   ],
-  
+
   tags: [
     { name: "Healthcheck", description: "Verificación del estado del servicio" },
     { name: "Usuarios", description: "Gestión de cuentas de usuario" },

@@ -109,6 +109,7 @@ class Agenda {
     const ocupadosPorMedico = (turnosOcupados ?? []).filter(t => Agenda._mismoMedico(t, medico));
 
     const slots = [];
+    const clavesVistas = new Set();
     const cursor = new Date(desde);
 
     while (cursor <= hasta) {
@@ -128,6 +129,11 @@ class Agenda {
 
           if (fechaHora < ahora) continue;
           if (Agenda._estaOcupado(fechaHora, duracion, ocupadosPorMedico)) continue;
+
+          const sedeId = disp.sede?.id ?? disp.sede?._id ?? null;
+          const clave = `${sedeId}|${fechaHora.getTime()}`;
+          if (clavesVistas.has(clave)) continue;
+          clavesVistas.add(clave);
 
           slots.push({
             medico,

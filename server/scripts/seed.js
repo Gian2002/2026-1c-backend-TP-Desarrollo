@@ -87,6 +87,19 @@ const disponibilidadHoy = {
   horaHasta: horaUtc(new Date(fechasTurnosHoy[fechasTurnosHoy.length - 1].getTime() + 60 * 60 * 1000)),
 };
 
+// Antepone la franja de "hoy" solo si no colisiona con una franja fija del mismo
+// servicio ese mismo día. Si colisiona (p. ej. el seed corre un martes y ya hay
+// una franja fija de MARTES para esa especialidad), la franja fija ya cubre hoy,
+// así se evitan disponibilidades solapadas que generarían slots duplicados.
+function conFranjaHoy(fijas, franjaHoy) {
+  const colisiona = fijas.some(d =>
+    d.diaSemana === franjaHoy.diaSemana &&
+    String(d.especialidad ?? '') === String(franjaHoy.especialidad ?? '') &&
+    String(d.practica ?? '') === String(franjaHoy.practica ?? '')
+  );
+  return colisiona ? [...fijas] : [franjaHoy, ...fijas];
+}
+
 const planBasico = await upsert(PlanModel, { nombre: 'Básico' }, {
   coberturasEspecialidad: [
     { especialidad: cardio._id, nivel: NivelCobertura.PARCIAL, porcentajeCobertura: 30 },
@@ -121,13 +134,15 @@ await upsert(MedicoModel, { matricula: '12345' }, {
   especialidades: [cardio._id, pediatria._id],
   practicas: [labSang._id, oftControl._id],
   sedes: [sedeCentro._id, sedeNorte._id],
-  disponibilidades: [
-    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: cardio._id, practica: null },
-    { diaSemana: DiaSemana.LUNES, horaDesde: '09:00', horaHasta: '13:00', sede: sedeCentro._id, especialidad: cardio._id, practica: null },
-    { diaSemana: DiaSemana.MIERCOLES, horaDesde: '14:00', horaHasta: '18:00', sede: sedeCentro._id, especialidad: pediatria._id, practica: null },
-    { diaSemana: DiaSemana.SABADO, horaDesde: '09:00', horaHasta: '13:00', sede: sedeNorte._id, especialidad: null, practica: labSang._id },
-    { diaSemana: DiaSemana.LUNES, horaDesde: '14:00', horaHasta: '17:00', sede: sedeCentro._id, especialidad: null, practica: oftControl._id },
-  ],
+  disponibilidades: conFranjaHoy(
+    [
+      { diaSemana: DiaSemana.LUNES, horaDesde: '09:00', horaHasta: '13:00', sede: sedeCentro._id, especialidad: cardio._id, practica: null },
+      { diaSemana: DiaSemana.MIERCOLES, horaDesde: '14:00', horaHasta: '18:00', sede: sedeCentro._id, especialidad: pediatria._id, practica: null },
+      { diaSemana: DiaSemana.SABADO, horaDesde: '09:00', horaHasta: '13:00', sede: sedeNorte._id, especialidad: null, practica: labSang._id },
+      { diaSemana: DiaSemana.LUNES, horaDesde: '14:00', horaHasta: '17:00', sede: sedeCentro._id, especialidad: null, practica: oftControl._id },
+    ],
+    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: cardio._id, practica: null }
+  ),
 });
 
 await upsert(MedicoModel, { matricula: '12346' }, {
@@ -136,11 +151,13 @@ await upsert(MedicoModel, { matricula: '12346' }, {
   especialidades: [dermatologia._id],
   practicas: [odontoClean._id],
   sedes: [sedeCentro._id],
-  disponibilidades: [
-    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: dermatologia._id, practica: null },
-    { diaSemana: DiaSemana.MARTES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: dermatologia._id, practica: null },
-    { diaSemana: DiaSemana.JUEVES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: null, practica: odontoClean._id },
-  ],
+  disponibilidades: conFranjaHoy(
+    [
+      { diaSemana: DiaSemana.MARTES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: dermatologia._id, practica: null },
+      { diaSemana: DiaSemana.JUEVES, horaDesde: '10:00', horaHasta: '16:00', sede: sedeCentro._id, especialidad: null, practica: odontoClean._id },
+    ],
+    { ...disponibilidadHoy, sede: sedeCentro._id, especialidad: dermatologia._id, practica: null }
+  ),
 });
 
 await upsert(MedicoModel, { matricula: '99999' }, {

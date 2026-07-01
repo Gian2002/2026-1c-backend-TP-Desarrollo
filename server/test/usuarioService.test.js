@@ -106,13 +106,13 @@ describe('UsuarioService (sin DB — mocks)', () => {
 
     test('obtiene usuario por ID correctamente', async () => {
         const admin = await usuarioRepo.buscarPorNombreUsuario('admin');
-        const usuario = await usuarioService.obtenerUsuarioPorId(admin._id);
+        const usuario = await usuarioService.obtenerUsuarioPorId(admin._id, { rol: 'admin' });
         expect(usuario).toBeDefined();
         expect(usuario.nombreUsuario).toBe('admin');
     });
 
     test('rechaza obtención si usuario no existe', async () => {
-        await expect(usuarioService.obtenerUsuarioPorId('507f1f77bcf86cd799999999')).rejects.toThrow(ErrorUsuarioNoEncontrado);
+        await expect(usuarioService.obtenerUsuarioPorId('507f1f77bcf86cd799999999', { rol: 'admin' })).rejects.toThrow(ErrorUsuarioNoEncontrado);
     });
 
     test('crea usuario con datos válidos', async () => {
@@ -133,7 +133,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     });
 
     test('actualiza rechaza si usuario no existe', async () => {
-        await expect(usuarioService.actualizarUsuarioPorId('507f1f77bcf86cd799999999', { nombreUsuario: 'noexiste' })).rejects.toThrow(ErrorUsuarioNoEncontrado);
+        await expect(usuarioService.actualizarUsuarioPorId('507f1f77bcf86cd799999999', { nombreUsuario: 'noexiste' }, { rol: 'admin' })).rejects.toThrow(ErrorUsuarioNoEncontrado);
     });
 
     test('validarPassword lanza ErrorPasswordInvalida para contraseñas débiles', async () => {
@@ -143,7 +143,7 @@ describe('UsuarioService (sin DB — mocks)', () => {
     test('actualiza usuario por ID', async () => {
         const nuevo = await usuarioService.crearUsuario({ nombreUsuario: `toUpdate${Date.now()}`, password: 'Pass12345', email: 'update@test.com' });
         const update = { nombreUsuario: `updated${Date.now()}` };
-        const actualizado = await usuarioService.actualizarUsuarioPorId(nuevo._id || nuevo.id, update);
+        const actualizado = await usuarioService.actualizarUsuarioPorId(nuevo._id || nuevo.id, update, { rol: 'admin' });
         expect(actualizado).toBeDefined();
         expect(actualizado.nombreUsuario).toBe(update.nombreUsuario);
     });
@@ -153,6 +153,6 @@ describe('UsuarioService (sin DB — mocks)', () => {
         const id = nuevo._id || nuevo.id;
         const resultado = await usuarioService.eliminarUsuarioPorId(id);
         expect(resultado).toBeDefined();
-        await expect(usuarioService.obtenerUsuarioPorId(id)).rejects.toThrow(ErrorUsuarioNoEncontrado);
+        await expect(usuarioService.obtenerUsuarioPorId(id, { rol: 'admin' })).rejects.toThrow(ErrorUsuarioNoEncontrado);
     });
 });

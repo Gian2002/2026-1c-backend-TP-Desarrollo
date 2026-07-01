@@ -51,7 +51,7 @@ class ErrorDisponibilidadesVacias extends MedicoError {
 
 class ErrorDisponibilidadServiciosAmbiguos extends MedicoError {
   constructor() {
-    super(400, 'Una disponibilidad no puede indicar especialidadId y practicaId al mismo tiempo.');
+    super(400, 'Una disponibilidad no puede indicar especialidad y practica al mismo tiempo.');
   }
 }
 
@@ -112,6 +112,12 @@ class ErrorPracticaNoAsignadaAlMedico extends MedicoError {
   }
 }
 
+class ErrorMedicoSinPermiso extends MedicoError {
+    constructor() {
+        super(403, 'No tenés permiso para realizar esta acción sobre este médico');
+    }
+}
+
 export {
   MedicoError,
   ErrorMedicoNoEncontrado,
@@ -130,5 +136,6 @@ export {
   ErrorCamposFaltantesEspecialidades,
   ErrorCamposFaltantesPractica,
   ErrorPracticaYaAsignada,
-  ErrorPracticaNoAsignadaAlMedico
+  ErrorPracticaNoAsignadaAlMedico,
+  ErrorMedicoSinPermiso
 };

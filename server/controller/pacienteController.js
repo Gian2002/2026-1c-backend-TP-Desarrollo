@@ -21,7 +21,7 @@ class PacienteController {
     }
 
     obtenerPacientePorId(req, res) {
-    return this.pacienteService.obtenerPacientePorId(req.params.id)
+    return this.pacienteService.obtenerPacientePorId(req.params.id, req.user)
         .then(paciente =>
             res.status(200).json(
                 pacienteDTO(paciente)
@@ -39,7 +39,7 @@ class PacienteController {
 });}
 
     actualizarPacientePorId(req, res) {
-        return this.pacienteService.actualizarPacientePorId(req.params.id, req.body)
+        return this.pacienteService.actualizarPacientePorId(req.params.id, req.body, req.user)
             .then(paciente => res.status(200).json({
                 message:
                     `Paciente con DNI ${paciente.dni} actualizado correctamente`,

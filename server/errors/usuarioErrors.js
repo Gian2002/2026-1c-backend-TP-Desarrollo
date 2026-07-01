@@ -55,11 +55,18 @@ class ErrorPasswordInvalida extends UsuarioError {
     }
 }
 
+class ErrorUsuarioSinPermiso extends UsuarioError {
+    constructor() {
+        super(403, 'No tenés permiso para realizar esta acción sobre este usuario');
+    }
+}
+
 export {
     UsuarioError,
     ErrorUsuarioNoEncontrado,
     ErrorUsuarioYaExiste,
     ErrorUsuarioCamposFaltantes,
     ErrorPasswordInvalida,
-    ErrorLoginCamposFaltantes
+    ErrorLoginCamposFaltantes,
+    ErrorUsuarioSinPermiso
 };

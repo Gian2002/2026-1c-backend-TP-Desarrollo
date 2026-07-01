@@ -19,7 +19,7 @@ const verificarToken = (req, res, next) => {
 export const verificarRol = (...roles) => (req, res, next) => {
     if (req.user.rol === 'admin') return next();
     if (!roles.includes(req.user.rol)) {
-        return next(new AppError('No tenés permisos para acceder a este recurso', 403));
+        return next(new AppError(403, 'No tenés permisos para acceder a este recurso'));
     }
     next();
 };

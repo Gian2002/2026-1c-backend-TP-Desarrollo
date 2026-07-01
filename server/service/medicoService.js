@@ -25,7 +25,8 @@ import {
   ErrorEspecialidadNoAsignadaAlMedico,
   ErrorEspecialidadYaAsignada,
   ErrorPracticaYaAsignada,
-  ErrorPracticaNoAsignadaAlMedico
+  ErrorPracticaNoAsignadaAlMedico,
+  ErrorMedicoSinPermiso
 } from '../errors/medicoErrors.js';
 
 class MedicoService {
@@ -99,37 +100,44 @@ class MedicoService {
       });
   }
 
-  actualizarMedicoPorId(id, medico) {
+  actualizarMedicoPorId(id, medico, usuarioSolicitante) {
     if (medico.nombre !== undefined) {
-      this.validarNombre(medico.nombre);
+        this.validarNombre(medico.nombre);
     }
-
     if (medico.matricula !== undefined) {
-      this.validarMatricula(medico.matricula);
+        this.validarMatricula(medico.matricula);
     }
 
     return this.medicoRepository.buscarPorId(id)
-      .then(existente => this.validarExistencia(id, existente))
-      .then(() => Promise.all([
-        medico.especialidades !== undefined
-          ? Promise.all(medico.especialidades.map(idEsp => this.especialidadService.obtenerEspecialidadPorId(idEsp)))
-          : Promise.resolve(undefined),
-        medico.practicas !== undefined
-          ? Promise.all(medico.practicas.map(idPr => this.practicaService.obtenerPracticaPorId(idPr)))
-          : Promise.resolve(undefined),
-        medico.sedes !== undefined
-          ? Promise.all(medico.sedes.map(idSe => this.sedeService.obtenerSedePorId(idSe)))
-          : Promise.resolve(undefined)
-      ]))
-      .then(([especialidades, practicas, sedes]) => {
-        const datos = { ...medico };
-        if (especialidades !== undefined) datos.especialidades = especialidades;
-        if (practicas !== undefined) datos.practicas = practicas;
-        if (sedes !== undefined) datos.sedes = sedes;
-        return this.medicoRepository.actualizarPorId(id, datos);
-      })
-      .then(medicoActualizado => this.validarExistencia(id, medicoActualizado));
-  }
+        .then(existente => {
+            this.validarExistencia(id, existente);
+
+            if (usuarioSolicitante.rol !== 'admin' &&
+                String(existente.usuario.id) !== String(usuarioSolicitante.id)) {
+                throw new ErrorMedicoSinPermiso();
+            }
+
+            return Promise.all([
+                medico.especialidades !== undefined
+                    ? Promise.all(medico.especialidades.map(idEsp => this.especialidadService.obtenerEspecialidadPorId(idEsp)))
+                    : Promise.resolve(undefined),
+                medico.practicas !== undefined
+                    ? Promise.all(medico.practicas.map(idPr => this.practicaService.obtenerPracticaPorId(idPr)))
+                    : Promise.resolve(undefined),
+                medico.sedes !== undefined
+                    ? Promise.all(medico.sedes.map(idSe => this.sedeService.obtenerSedePorId(idSe)))
+                    : Promise.resolve(undefined)
+            ]);
+        })
+        .then(([especialidades, practicas, sedes]) => {
+            const datos = { ...medico };
+            if (especialidades !== undefined) datos.especialidades = especialidades;
+            if (practicas !== undefined) datos.practicas = practicas;
+            if (sedes !== undefined) datos.sedes = sedes;
+            return this.medicoRepository.actualizarPorId(id, datos);
+        })
+        .then(medicoActualizado => this.validarExistencia(id, medicoActualizado));
+}
 
   eliminarMedicoPorId(id) {
     return this.medicoRepository.buscarPorId(id).then((medico) => {
@@ -140,27 +148,27 @@ class MedicoService {
 
   _construirDisponibilidades(medico, disponibilidades) {
     return disponibilidades.map(d => {
-      if (!d || !d.diaSemana || !d.horaDesde || !d.horaHasta || !d.sedeId) {
+      if (!d || !d.diaSemana || !d.horaDesde || !d.horaHasta || !d.sede) {
         throw new ErrorDisponibilidadCamposFaltantes();
       }
-      if (!d.especialidadId && !d.practicaId) {
+      if (!d.especialidad && !d.practica) {
         throw new ErrorDisponibilidadCamposFaltantes();
       }
-      if (d.especialidadId && d.practicaId) {
+      if (d.especialidad && d.practica) {
         throw new ErrorDisponibilidadServiciosAmbiguos();
       }
 
-      const sede = (medico.sedes ?? []).find(s => String(s.id) === String(d.sedeId));
-      if (!sede) throw new ErrorDisponibilidadSedeInvalida(d.sedeId);
+      const sede = (medico.sedes ?? []).find(s => String(s.id) === String(d.sede));
+      if (!sede) throw new ErrorDisponibilidadSedeInvalida(d.sede);
 
       let especialidad = null;
       let practica = null;
-      if (d.especialidadId) {
-        especialidad = (medico.especialidades ?? []).find(e => String(e.id) === String(d.especialidadId));
-        if (!especialidad) throw new ErrorDisponibilidadServicioInvalido('especialidad', d.especialidadId);
+      if (d.especialidad) {
+        especialidad = (medico.especialidades ?? []).find(e => String(e.id) === String(d.especialidad));
+        if (!especialidad) throw new ErrorDisponibilidadServicioInvalido('especialidad', d.especialidad);
       } else {
-        practica = (medico.practicas ?? []).find(p => String(p.id) === String(d.practicaId));
-        if (!practica) throw new ErrorDisponibilidadServicioInvalido('práctica', d.practicaId);
+        practica = (medico.practicas ?? []).find(p => String(p.id) === String(d.practica));
+        if (!practica) throw new ErrorDisponibilidadServicioInvalido('práctica', d.practica);
       }
 
       const dia = typeof d.diaSemana === 'number' ? d.diaSemana : DiaSemana[d.diaSemana];
@@ -176,7 +184,7 @@ class MedicoService {
     }
   }
 
-  agregarDisponibilidadesPorMedicoId(id, body) {
+  agregarDisponibilidadesPorMedicoId(id, body, usuarioSolicitante) {
     if (!body || !Array.isArray(body.disponibilidades) || body.disponibilidades.length === 0) {
       return Promise.reject(new ErrorDisponibilidadesVacias());
     }
@@ -184,13 +192,16 @@ class MedicoService {
     return this.medicoRepository.buscarPorId(id)
       .then(medico => {
         this.validarExistencia(id, medico);
+        if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario._id) !== String(usuarioSolicitante.id)) {
+          throw new ErrorMedicoSinPermiso();
+        }
         const instancias = this._construirDisponibilidades(medico, body.disponibilidades);
         return this.medicoRepository.actualizarDisponibilidadesPorId(id, { disponibilidades: instancias });
       })
       .then(medico => this.validarExistencia(id, medico));
   }
 
-  actualizarDisponibilidadesPorMedicoId(id, body) {
+  actualizarDisponibilidadesPorMedicoId(id, body, usuarioSolicitante) {
     if (!body || !Array.isArray(body.disponibilidades) || body.disponibilidades.length === 0) {
       return Promise.reject(new ErrorDisponibilidadesVacias());
     }
@@ -198,19 +209,29 @@ class MedicoService {
     return this.medicoRepository.buscarPorId(id)
       .then(medico => {
         this.validarExistencia(id, medico);
+        if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario._id) !== String(usuarioSolicitante.id)) {
+          throw new ErrorMedicoSinPermiso();
+        }
         const instancias = this._construirDisponibilidades(medico, body.disponibilidades);
         return this.medicoRepository.reemplazarDisponibilidadesPorId(id, { disponibilidades: instancias });
       })
       .then(medico => this.validarExistencia(id, medico));
   }
 
-  eliminarDisponibilidadPorMedicoId(id, idDisponibilidad) {
+  eliminarDisponibilidadPorMedicoId(id, idDisponibilidad, usuarioSolicitante) {
     if (!idDisponibilidad) {
       return Promise.reject(new ErrorDisponibilidadCamposFaltantes());
     }
-    return this.medicoRepository.eliminarDisponibilidadPorMedicoId(id, idDisponibilidad)
+    return this.medicoRepository.buscarPorId(id)
+      .then(medico => {
+        this.validarExistencia(id, medico);
+        if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario.id) !== String(usuarioSolicitante.id)) {
+          throw new ErrorMedicoSinPermiso();
+        }
+        return this.medicoRepository.eliminarDisponibilidadPorMedicoId(id, idDisponibilidad);
+      })
       .then(medico => this.validarExistencia(id, medico));
-  }
+  } 
 
   obtenerEspecialidadesPorMedicoId(id) {
     return this.medicoRepository.buscarPorId(id)
@@ -220,7 +241,7 @@ class MedicoService {
       });
   }
 
-  agregarEspecialidadPorMedicoId(idMedico, body) {
+  agregarEspecialidadPorMedicoId(idMedico, body, usuarioSolicitante) {
     if (!body || !body.nombre) {
       return Promise.reject(new ErrorCamposFaltantesEspecialidades(body));
     }
@@ -231,26 +252,24 @@ class MedicoService {
     ])
     .then(([medico, especialidad]) => {
       this.validarExistencia(idMedico, medico);
-
-      const yaExiste = medico.especialidades.some(e => String(e._id ?? e.id) === String(especialidad._id ?? especialidad.id));
-      if (yaExiste) {
-        throw new ErrorEspecialidadYaAsignada();
+      if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario.id) !== String(usuarioSolicitante.id)) {
+        throw new ErrorMedicoSinPermiso();
       }
-
+      const yaExiste = medico.especialidades.some(e => String(e._id ?? e.id) === String(especialidad._id ?? especialidad.id));
+      if (yaExiste) throw new ErrorEspecialidadYaAsignada();
       return this.medicoRepository.agregarEspecialidadPorMedicoId(idMedico, especialidad);
     });
-  }
+}
 
-  eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad) {
+  eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad, usuarioSolicitante) {
     return this.medicoRepository.buscarPorId(idMedico)
       .then(medico => {
         this.validarExistencia(idMedico, medico);
-
-        const existe = medico.especialidades.some(e => String(e._id ?? e.id) === String(idEspecialidad));
-        if (!existe) {
-          throw new ErrorEspecialidadNoAsignadaAlMedico();
+        if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario.id) !== String(usuarioSolicitante.id)) {
+          throw new ErrorMedicoSinPermiso();
         }
-
+        const existe = medico.especialidades.some(e => String(e._id ?? e.id) === String(idEspecialidad));
+        if (!existe) throw new ErrorEspecialidadNoAsignadaAlMedico();
         return this.medicoRepository.eliminarEspecialidadPorMedicoId(idMedico, idEspecialidad);
       });
   }
@@ -263,7 +282,7 @@ class MedicoService {
       });
   }
 
-  agregarPracticaPorMedicoId(idMedico, body) {
+  agregarPracticaPorMedicoId(idMedico, body, usuarioSolicitante) {
     if (!body || !body.codigo) {
       return Promise.reject(new ErrorCamposFaltantesPractica(body));
     }
@@ -274,26 +293,24 @@ class MedicoService {
     ])
     .then(([medico, practica]) => {
       this.validarExistencia(idMedico, medico);
-
-      const yaExiste = medico.practicas.some(p => String(p._id ?? p.id) === String(practica._id ?? practica.id));
-      if (yaExiste) {
-        throw new ErrorPracticaYaAsignada();
+      if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario.id) !== String(usuarioSolicitante.id)) {
+        throw new ErrorMedicoSinPermiso();
       }
-
+      const yaExiste = medico.practicas.some(p => String(p._id ?? p.id) === String(practica._id ?? practica.id));
+      if (yaExiste) throw new ErrorPracticaYaAsignada();
       return this.medicoRepository.agregarPracticaPorMedicoId(idMedico, practica);
     });
   }
 
-  eliminarPracticaPorMedicoId(idMedico, idPractica) {
+  eliminarPracticaPorMedicoId(idMedico, idPractica, usuarioSolicitante) {
     return this.medicoRepository.buscarPorId(idMedico)
       .then(medico => {
         this.validarExistencia(idMedico, medico);
-
-        const existe = medico.practicas.some(p => String(p._id ?? p.id) === String(idPractica));
-        if (!existe) {
-          throw new ErrorPracticaNoAsignadaAlMedico();
+        if (usuarioSolicitante.rol !== 'admin' && String(medico.usuario.id) !== String(usuarioSolicitante.id)) {
+          throw new ErrorMedicoSinPermiso();
         }
-
+        const existe = medico.practicas.some(p => String(p._id ?? p.id) === String(idPractica));
+        if (!existe) throw new ErrorPracticaNoAsignadaAlMedico();
         return this.medicoRepository.eliminarPracticaPorMedicoId(idMedico, idPractica);
       });
   }

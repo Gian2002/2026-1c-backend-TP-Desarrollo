@@ -7,7 +7,7 @@ const disponibilidadHorariaSchema = new mongoose.Schema({
   sede: { type: mongoose.Schema.Types.ObjectId, ref: 'Sede', required: true },
   especialidad: { type: mongoose.Schema.Types.ObjectId, ref: 'Especialidad', default: null },
   practica: { type: mongoose.Schema.Types.ObjectId, ref: 'Practica', default: null },
-}, { _id: false });
+});
 
 const medicoSchema = new mongoose.Schema({
   usuario: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', default: null },

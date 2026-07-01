@@ -9,7 +9,9 @@ import {
     ErrorUsuarioCamposFaltantes,
     ErrorUsuarioYaExiste,
     ErrorUsuarioNoEncontrado,
-    ErrorPasswordInvalida
+    ErrorPasswordInvalida,
+    ErrorLoginCamposFaltantes,
+    ErrorUsuarioSinPermiso
 } from '../errors/usuarioErrors.js';
 
 class UsuarioService {
@@ -30,10 +32,19 @@ class UsuarioService {
         return this.usuarioRepository.obtenerTodos();
     }
 
-    obtenerUsuarioPorId(id) {
-        return this.usuarioRepository.buscarPorId(id)
-            .then(usuario => this.validarExistencia(id, usuario));
-    }
+    obtenerUsuarioPorId(id, usuarioSolicitante) {
+    return this.usuarioRepository.buscarPorId(id)
+        .then(usuario => {
+            this.validarExistencia(id, usuario);
+
+            if (usuarioSolicitante.rol !== 'admin' &&
+                String(usuario.id) !== String(usuarioSolicitante.id)) {
+                throw new ErrorUsuarioSinPermiso();
+            }
+
+            return usuario;
+        });
+}
 
 
     validarPassword(password) {
@@ -65,9 +76,18 @@ class UsuarioService {
             });
     }
 
-    actualizarUsuarioPorId(id, usuario) {
-    return this.usuarioRepository
-        .actualizarPorId(id, usuario)
+    actualizarUsuarioPorId(id, usuario, usuarioSolicitante) {
+    return this.usuarioRepository.buscarPorId(id)
+        .then(existente => {
+            this.validarExistencia(id, existente);
+
+            if (usuarioSolicitante.rol !== 'admin' &&
+                String(existente.id) !== String(usuarioSolicitante.id)) {
+                throw new ErrorUsuarioSinPermiso();
+            }
+
+            return this.usuarioRepository.actualizarPorId(id, usuario);
+        })
         .then(usuarioActualizado =>
             this.validarExistencia(id, usuarioActualizado)
         )
@@ -131,7 +151,7 @@ class UsuarioService {
 
     login(email, password) {
     if (!email || !password) {
-        return Promise.reject(new ErrorUsuarioCamposFaltantes({ email, password }));
+        return Promise.reject(new ErrorLoginCamposFaltantes({ email, password }));
     }
 
     return this.usuarioRepository.buscarPorEmail(email)

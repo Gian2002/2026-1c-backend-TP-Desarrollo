@@ -17,7 +17,7 @@ class UsuarioController {
     }
 
     obtenerUsuarioPorId(req, res) {
-        return this.usuarioService.obtenerUsuarioPorId(req.params.id)
+        return this.usuarioService.obtenerUsuarioPorId(req.params.id, req.user)
             .then(usuario => res.status(200).json(usuarioDTO(usuario)));
     }
 
@@ -36,7 +36,7 @@ class UsuarioController {
 
     actualizarUsuarioPorId(req, res) {
         return this.usuarioService
-            .actualizarUsuarioPorId(req.params.id, req.body)
+            .actualizarUsuarioPorId(req.params.id, req.body, req.user)
             .then(usuario => res.status(200).json({
                 message: `Usuario con id ${usuario.id} actualizado correctamente`,
                 data: usuarioDTO(usuario)

@@ -94,7 +94,7 @@ describe('PacienteService (unitario)', () => {
         planRepository.buscarPorId.mockResolvedValue({ id: 'plan-2', nombre: 'Plan 2' });
         pacienteRepository.actualizarPorId.mockResolvedValue(pacienteActualizado);
 
-        const resultado = await service.actualizarPacientePorId('pac-1', { planId: 'plan-2' });
+        const resultado = await service.actualizarPacientePorId('pac-1', { planId: 'plan-2' }, { rol: 'admin' });
 
         expect(turnoService.recalcularCostosPorPaciente).toHaveBeenCalledWith(pacienteActualizado);
         expect(resultado).toBe(pacienteActualizado);
@@ -170,13 +170,13 @@ describe('PacienteService (simulado', () => {
     });
 
     test('obtiene paciente por ID correctamente', async () => {
-        const p = await service.obtenerPacientePorId('pac-1');
+        const p = await service.obtenerPacientePorId('pac-1', { rol: 'admin' });
         expect(p).toBeDefined();
         expect(p.nombre).toBe('Leo Messi');
     });
 
     test('rechaza obtención si paciente no existe', async () => {
-        await expect(service.obtenerPacientePorId('no-existe')).rejects.toThrow(ErrorPacienteNoEncontrado);
+        await expect(service.obtenerPacientePorId('no-existe', { rol: 'admin' })).rejects.toThrow(ErrorPacienteNoEncontrado);
     });
 
     test('crea paciente con datos válidos', async () => {
@@ -196,20 +196,20 @@ describe('PacienteService (simulado', () => {
 
     test('actualiza paciente por ID', async () => {
         const nuevo = await service.crearPaciente({ nombre: 'Upd Pac', dni: '60123456', fechaNacimiento: '1991-02-02T00:00:00.000Z' });
-        const res = await service.actualizarPacientePorId(nuevo._id, { nombre: 'Upd Pac Updated' });
+        const res = await service.actualizarPacientePorId(nuevo._id, { nombre: 'Upd Pac Updated' }, { rol: 'admin' });
         expect(res.nombre).toBe('Upd Pac Updated');
     });
 
     test('rechaza actualización si paciente no existe', async () => {
-        await expect(service.actualizarPacientePorId('no-existe', { nombre: 'Test' })).rejects.toThrow(ErrorPacienteNoEncontrado);
+        await expect(service.actualizarPacientePorId('no-existe', { nombre: 'Test' }, { rol: 'admin' })).rejects.toThrow(ErrorPacienteNoEncontrado);
     });
 
     test('elimina paciente por ID', async () => {
         const nuevo = await service.crearPaciente({ nombre: 'Eliminar Pac', dni: '70123456', fechaNacimiento: '1993-03-03T00:00:00.000Z' });
         const id = nuevo._id;
-        const res = await service.eliminarPacientePorId(id);
+        const res = await service.eliminarPacientePorId(id, { rol: 'admin' });
         expect(res).toBeDefined();
-        await expect(service.obtenerPacientePorId(id)).rejects.toThrow(ErrorPacienteNoEncontrado);
+        await expect(service.obtenerPacientePorId(id, { rol: 'admin' })).rejects.toThrow(ErrorPacienteNoEncontrado);
     });
 
     test('rechaza eliminación si paciente no existe', async () => {

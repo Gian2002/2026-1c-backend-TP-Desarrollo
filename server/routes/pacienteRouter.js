@@ -7,7 +7,7 @@ import verificarToken, { verificarRol } from '../middlewares/authMiddleware.js';
 const router = express.Router();
 
 router.route("/")
-    .get(verificarToken, verificarRol('medico', 'paciente'), asyncHandler((req, res, next) => pacienteController.obtenerPacientes(req, res, next)))
+    .get(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => pacienteController.obtenerPacientes(req, res, next)))
     .post(verificarToken, asyncHandler((req, res, next) => pacienteController.crearPaciente(req, res, next)));
 
 router.route("/:id")

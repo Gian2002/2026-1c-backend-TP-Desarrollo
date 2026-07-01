@@ -32,7 +32,8 @@
   "homepage": "https://github.com/ddsw-mn/2026-1c-backend-mn-grupo-14#readme",
   "devDependencies": {
     "babel-jest": "^30.1.2",
-    "jest": "^30.1.3"
+    "jest": "^30.1.3",
+    "supertest": "^7.2.2"
   },
   "jest": {
     "testEnvironment": "node"

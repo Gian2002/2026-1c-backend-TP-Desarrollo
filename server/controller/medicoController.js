@@ -32,7 +32,7 @@ class MedicoController {
   }
 
   actualizarMedicoPorId(req, res) {
-    return this.medicoService.actualizarMedicoPorId(req.params.id, req.body)
+    return this.medicoService.actualizarMedicoPorId(req.params.id, req.body, req.user)
       .then(medico => res.status(200).json({
         message: `Medico con matricula ${medico.matricula} actualizado correctamente`,
         data: medicoDTO(medico)
@@ -53,7 +53,7 @@ class MedicoController {
   }
 
   agregarDisponibilidadesPorMedicoId(req, res) {
-    return this.medicoService.agregarDisponibilidadesPorMedicoId(req.params.id, req.body)
+    return this.medicoService.agregarDisponibilidadesPorMedicoId(req.params.id, req.body, req.user)
       .then(medico => res.status(201).json({
         message: `Disponibilidad horaria agregada correctamente`,
         data: medicoDTO(medico)
@@ -61,7 +61,7 @@ class MedicoController {
   }
 
   actualizarDisponibilidadesPorMedicoId(req, res) {
-    return this.medicoService.actualizarDisponibilidadesPorMedicoId(req.params.id, req.body)
+    return this.medicoService.actualizarDisponibilidadesPorMedicoId(req.params.id, req.body, req.user)
       .then(medico => res.status(200).json({
           message: `Disponibilidades actualizadas correctamente`,
           data: medicoDTO(medico)
@@ -69,12 +69,15 @@ class MedicoController {
   }
 
   eliminarDisponibilidadPorMedicoId(req, res) {
-    return this.medicoService.eliminarDisponibilidadPorMedicoId(req.params.id, req.body)
-      .then(medico => res.status(200).json({
-        message: `Disponibilidad eliminada correctamente`,
-        data: medicoDTO(medico)
-      }));
-}
+  return this.medicoService.eliminarDisponibilidadPorMedicoId(
+    req.params.id,
+    req.params.idDisponibilidad,
+    req.user)
+    .then(medico => res.status(200).json({
+      message: 'Disponibilidad eliminada correctamente',
+      data: medicoDTO(medico)
+    }));
+  }
 
   obtenerEspecialidadesPorMedicoId(req, res) {
     return this.medicoService
@@ -82,13 +85,14 @@ class MedicoController {
         .then(especialidades =>
             res.status(200).json(especialidades.map(especialidadEmbebidaDTO))
         );
-}
+  }
 
 agregarEspecialidadPorMedicoId(req, res) {
     return this.medicoService
         .agregarEspecialidadPorMedicoId(
             req.params.id,
-            req.body
+            req.body,
+            req.user
         )
         .then(medico =>
             res.status(201).json({
@@ -103,7 +107,8 @@ eliminarEspecialidadPorMedicoId(req, res) {
     return this.medicoService
         .eliminarEspecialidadPorMedicoId(
             req.params.id,
-            req.params.idEspecialidad
+            req.params.idEspecialidad,
+            req.user
         )
         .then(medico =>
             res.status(200).json({
@@ -125,7 +130,8 @@ agregarPracticaPorMedicoId(req, res) {
     return this.medicoService
         .agregarPracticaPorMedicoId(
             req.params.id,
-            req.body
+            req.body,
+            req.user
         )
         .then(medico =>
             res.status(201).json({
@@ -140,7 +146,8 @@ eliminarPracticaPorMedicoId(req, res) {
     return this.medicoService
         .eliminarPracticaPorMedicoId(
             req.params.id,
-            req.params.idPractica
+            req.params.idPractica,
+            req.user
         )
         .then(medico =>
             res.status(200).json({

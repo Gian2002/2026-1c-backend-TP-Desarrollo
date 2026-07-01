@@ -18,6 +18,21 @@ class ErrorUsuarioYaExiste extends UsuarioError {
     }
 }
 
+class ErrorLoginCamposFaltantes extends UsuarioError {
+    constructor(payload = {}) {
+
+        const fields = [
+            'email',
+            'password'
+        ].filter(field => !payload[field]);
+
+        super(
+            400,
+            `Faltan campos requeridos: ${fields.join(', ')}.`
+        );
+    }
+}
+
 class ErrorUsuarioCamposFaltantes extends UsuarioError {
     constructor(payload = {}) {
 
@@ -40,10 +55,18 @@ class ErrorPasswordInvalida extends UsuarioError {
     }
 }
 
+class ErrorUsuarioSinPermiso extends UsuarioError {
+    constructor() {
+        super(403, 'No tenés permiso para realizar esta acción sobre este usuario');
+    }
+}
+
 export {
     UsuarioError,
     ErrorUsuarioNoEncontrado,
     ErrorUsuarioYaExiste,
     ErrorUsuarioCamposFaltantes,
-    ErrorPasswordInvalida
+    ErrorPasswordInvalida,
+    ErrorLoginCamposFaltantes,
+    ErrorUsuarioSinPermiso
 };

@@ -4,7 +4,8 @@ import PlanRepository from '../repositories/planRepository.js';
 import {
     ErrorPacienteCamposFaltantes,
     ErrorPacienteYaExiste,
-    ErrorPacienteNoEncontrado
+    ErrorPacienteNoEncontrado,
+    ErrorPacienteSinPermiso
 } from '../errors/pacienteErrors.js';
 import { nombreSchema, dniSchema, fechaNacimientoSchema } from '../validators/pacienteValidator.js';
 import { ErrorPacienteInvalido } from '../errors/pacienteErrors.js';
@@ -29,9 +30,19 @@ class PacienteService {
         return this.pacienteRepository.obtenerTodos();
     }
 
-    obtenerPacientePorId(id) {
+    obtenerPacientePorId(id, usuarioSolicitante) {
         return this.pacienteRepository.buscarPorId(id)
-            .then(paciente => this.validarExistencia(id, paciente));
+        .then(paciente => {
+            this.validarExistencia(id, paciente);
+
+            // Si es paciente, solo puede verse a sí mismo
+            if (usuarioSolicitante.rol === 'paciente' && 
+                String(paciente.usuario._id) !== String(usuarioSolicitante.id)) {
+                throw new ErrorPacienteSinPermiso();
+            }
+            
+            return paciente;
+        });
     }
 
     validarNombre(paciente) {
@@ -114,7 +125,7 @@ class PacienteService {
         });
     }
 
-   actualizarPacientePorId(id, paciente) {
+   actualizarPacientePorId(id, paciente, usuarioSolicitante) {
 
     //variables
     let obraSocial = null;
@@ -127,6 +138,13 @@ class PacienteService {
     return this.pacienteRepository.buscarPorId(id)
         .then(existente => {
             this.validarExistencia(id, existente);
+            // Solo el propio paciente puede actualizarse
+            if (usuarioSolicitante.rol === 'paciente' &&
+                String(existente.usuario._id) !== String(usuarioSolicitante.id)) {
+                throw new ErrorPacienteSinPermiso();
+            }
+
+            return existente;
         })
 
         //obra social

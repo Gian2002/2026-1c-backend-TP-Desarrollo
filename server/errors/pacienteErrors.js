@@ -32,10 +32,17 @@ class ErrorPacienteInvalido extends PacienteError {
     }
 }
 
+class ErrorPacienteSinPermiso extends PacienteError {
+    constructor() {
+        super(403, 'No tenés permiso para realizar esta acción sobre este paciente');
+    }
+}
+
 export {
   PacienteError,
   ErrorPacienteNoEncontrado,
   ErrorPacienteYaExiste,
   ErrorPacienteCamposFaltantes,
-  ErrorPacienteInvalido
+  ErrorPacienteInvalido,
+  ErrorPacienteSinPermiso
 };

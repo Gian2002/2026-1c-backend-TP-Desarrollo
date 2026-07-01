@@ -13,7 +13,7 @@ router.route('/')
 router.route('/:id')
   .get(verificarToken, asyncHandler((req, res, next) => medicoController.obtenerMedicoPorId(req, res, next)))
   .put(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.actualizarMedicoPorId(req, res, next)))
-  .delete(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => medicoController.eliminarMedicoPorId(req, res, next)));
+  .delete(verificarToken, verificarRol('admin'), asyncHandler((req, res, next) => medicoController.eliminarMedicoPorId(req, res, next)));
 
 router.route('/:id/disponibilidades')
   .get(verificarToken, asyncHandler((req, res, next) => medicoController.obtenerDisponibilidadesPorMedicoId(req, res, next)))

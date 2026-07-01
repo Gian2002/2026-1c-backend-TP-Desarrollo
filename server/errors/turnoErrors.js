@@ -147,6 +147,12 @@ class ErrorTurnoFiltroEstadoInvalido extends TurnoError {
     }
 }
 
+class ErrorSinPermiso extends TurnoError {
+    constructor() {
+        super(403, 'No tenés permiso para realizar esta acción sobre este turno');
+    }
+}
+
 export {
   TurnoError,
   ErrorTurnoNoEncontrado,
@@ -170,5 +176,6 @@ export {
   ErrorTurnoActorNoEsMedico,
   ErrorTurnoEstadoNoMutableDirectamente,
   ErrorTurnoFiltroEstadoInvalido,
-  ErrorFechaHoraInvalida
+  ErrorFechaHoraInvalida,
+  ErrorSinPermiso
 };

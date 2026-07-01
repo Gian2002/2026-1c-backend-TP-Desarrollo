@@ -30,7 +30,8 @@ import {
     ErrorTurnoActorNoEsMedico,
     ErrorTurnoEstadoNoMutableDirectamente,
     ErrorTurnoFiltroEstadoInvalido,
-    ErrorTurnoEstadoInvalido
+    ErrorTurnoEstadoInvalido,
+    ErrorSinPermiso
 } from '../errors/turnoErrors.js';
 
 class TurnoService {
@@ -56,16 +57,42 @@ class TurnoService {
         this.notificacionesManager = notificacionesManager;
     }
 
-    obtenerTurnos() {
-        return this.turnoRepository.obtenerTodos();
+    validarPertenencia(turno, usuarioSolicitante) {
+    if (usuarioSolicitante.rol === 'admin') return;
+    
+    const esMedico = String(turno.medico?.usuario ?? turno.medico) === String(usuarioSolicitante.id);
+    const esPaciente = String(turno.paciente?.usuario ?? turno.paciente) === String(usuarioSolicitante.id);
+    
+    if (!esMedico && !esPaciente) {
+        throw new ErrorSinPermiso();
+    }
+    }   
+
+    obtenerTurnos(usuarioSolicitante) {
+        return this.turnoRepository.obtenerTodos()
+        .then(turnos => {
+            // admin ve todos, médico y paciente solo los suyos
+            if (usuarioSolicitante.rol === 'admin') return turnos;
+
+            return turnos.filter(turno => {
+                const esMedico = String(turno.medico?.usuario ?? turno.medico) === String(usuarioSolicitante.id);
+                const esPaciente = String(turno.paciente?.usuario ?? turno.paciente) === String(usuarioSolicitante.id);
+                return esMedico || esPaciente;
+            });
+        });
+}
+
+    obtenerTurnoPorId(id, usuarioSolicitante) {
+    return this.turnoRepository.buscarPorId(id)
+        .then(turno => {
+            this.validarExistencia(id, turno);
+            this.validarPertenencia(turno, usuarioSolicitante);
+            return turno;
+        });
     }
 
-    obtenerTurnoPorId(id) {
-        return this.turnoRepository.buscarPorId(id)
-            .then(turno => this.validarExistencia(id, turno));
-    }
-
-    crearTurno(body) {
+    crearTurno(body, user) {
+                        console.log("user:", user);
         if (!body || !body.pacienteId || !body.medicoId || !body.fechaHora || !body.sedeId) {
             return Promise.reject(new ErrorTurnoCamposFaltantes({
                 paciente: body?.pacienteId,
@@ -89,7 +116,7 @@ class TurnoService {
         return Promise.all([
             this.medicoService.obtenerMedicoPorId(medicoId),
             this.sedeService.obtenerSedePorId(sedeId),
-            this.pacienteService.obtenerPacientePorId(pacienteId),
+            this.pacienteService.obtenerPacientePorId(pacienteId, user),
             especialidadId ? this.especialidadService.obtenerEspecialidadPorId(especialidadId) : Promise.resolve(null),
             practicaId ? this.practicaService.obtenerPracticaPorId(practicaId) : Promise.resolve(null)
         ]).then(([medico, sede, paciente, especialidad, practica]) => {
@@ -139,7 +166,7 @@ class TurnoService {
         }
     }
 
-    actualizarTurnoPorId(id, datos) {
+    actualizarTurnoPorId(id, datos, usuarioSolicitante) {
 
         if (datos.estado !== undefined) {
             return Promise.reject(new ErrorTurnoEstadoNoMutableDirectamente());
@@ -165,7 +192,7 @@ class TurnoService {
                         ? this.sedeService.obtenerSedePorId(datos.sede)
                         : Promise.resolve(undefined),
                     datos.paciente !== undefined
-                        ? this.pacienteService.obtenerPacientePorId(datos.paciente)
+                        ? this.pacienteService.obtenerPacientePorId(datos.paciente, usuarioSolicitante)
                         : Promise.resolve(undefined),
                     datos.practica !== undefined
                         ? this.practicaService.obtenerPracticaPorId(datos.practica)
@@ -201,7 +228,7 @@ class TurnoService {
             });
     }
 
-    aceptarTurnoPorId(id, { usuarioId } = {}) {
+    aceptarTurnoPorId(id, { usuarioId } = {}, usuarioSolicitante) {
         if (!usuarioId) {
             return Promise.reject(new ErrorTurnoAutorRequerido());
         }
@@ -209,6 +236,7 @@ class TurnoService {
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
+                this.validarPertenencia(turno, usuarioSolicitante);
 
                 const autor = this._resolverAutor(turno, usuarioId);
                 if (!autor.esMedico) {
@@ -227,14 +255,15 @@ class TurnoService {
             });
     }
 
-    eliminarTurnoPorId(id) {
+    eliminarTurnoPorId(id, usuarioSolicitante) {
         return this.turnoRepository.buscarPorId(id).then((turno) => {
             this.validarExistencia(id, turno);
+            this.validarPertenencia(turno, usuarioSolicitante);
             return this.turnoRepository.eliminarPorId(turno.id);
         });
     }
 
-    cancelarTurnoPorId(id, { usuarioId, motivo = 'Cancelación de turno' } = {}) {
+    cancelarTurnoPorId(id, { usuarioId, motivo = 'Cancelación de turno' } = {}, usuarioSolicitante) {
         if (!usuarioId) {
             return Promise.reject(new ErrorTurnoAutorRequerido());
         }
@@ -242,6 +271,7 @@ class TurnoService {
         return this.turnoRepository.buscarPorId(id)
             .then((turno) => {
                 this.validarExistencia(id, turno);
+                this.validarPertenencia(turno, usuarioSolicitante);
 
                 const { usuario } = this._resolverAutor(turno, usuarioId);
 
@@ -284,7 +314,7 @@ class TurnoService {
         throw new ErrorTurnoAutorNoAutorizado();
     }
 
-    reprogramarTurnoPorId(id, { nuevaFechaHora, motivo, usuarioId } = {}) {
+    reprogramarTurnoPorId(id, { nuevaFechaHora, motivo, usuarioId } = {}, usuarioSolicitante) {
         if (!nuevaFechaHora || !motivo) {
             return Promise.reject(new ErrorTurnoCamposFaltantes({ nuevaFechaHora, motivo }));
         }
@@ -295,6 +325,7 @@ class TurnoService {
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
+                this.validarPertenencia(turno, usuarioSolicitante);
 
                 const { usuario, esMedico } = this._resolverAutor(turno, usuarioId);
 
@@ -428,7 +459,7 @@ class TurnoService {
             .then(turnos => this.filtrarTurnosPorEstado(turnos, estado));
     }
 
-    realizarTurnoPorId(id, { usuarioId } = {}) {
+    realizarTurnoPorId(id, { usuarioId } = {}, usuarioSolicitante) {
         if (!usuarioId) {
             return Promise.reject(new ErrorTurnoAutorRequerido());
         }
@@ -436,6 +467,7 @@ class TurnoService {
         return this.turnoRepository.buscarPorId(id)
             .then(turno => {
                 this.validarExistencia(id, turno);
+                this.validarPertenencia(turno, usuarioSolicitante);
 
                 const autor = this._resolverAutor(turno, usuarioId);
                 if (!autor.esMedico) {
@@ -505,7 +537,7 @@ class TurnoService {
         direccion = 'asc',
         page = 1,
         pageSize = 20
-    } = {}) {
+    } = {}, usuarioSolicitante) {
         if (!pacienteId) {
             return Promise.reject(new ErrorTurnoBusquedaPacienteRequerido());
         }
@@ -530,7 +562,7 @@ class TurnoService {
             return Promise.reject(new ErrorTurnoBusquedaRangoFechasInvalido(fechaDesde, fechaHasta));
         }
 
-        return this.pacienteService.obtenerPacientePorId(pacienteId)
+        return this.pacienteService.obtenerPacientePorId(pacienteId, usuarioSolicitante)
             .then(paciente => {
                 const plan = paciente?.plan ?? null;
 

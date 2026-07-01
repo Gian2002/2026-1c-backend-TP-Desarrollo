@@ -60,9 +60,14 @@ class TurnoService {
     validarPertenencia(turno, usuarioSolicitante) {
     if (!usuarioSolicitante || usuarioSolicitante.rol === 'admin') return;
     
-    const esMedico = String(turno.medico?.usuario ?? turno.medico) === String(usuarioSolicitante.id);
-    const esPaciente = String(turno.paciente?.usuario ?? turno.paciente) === String(usuarioSolicitante.id);
-    
+const esPaciente =
+    String(turno.paciente?.usuario?._id ?? turno.paciente?.usuario?.id ?? turno.paciente?.usuario ?? turno.paciente)
+    === String(usuarioSolicitante.id);
+
+const esMedico =
+    String(turno.medico?.usuario?._id ?? turno.medico?.usuario?.id ?? turno.medico?.usuario ?? turno.medico)
+    === String(usuarioSolicitante.id);
+
     if (!esMedico && !esPaciente) {
         throw new ErrorSinPermiso();
     }

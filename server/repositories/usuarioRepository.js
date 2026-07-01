@@ -11,7 +11,8 @@ class UsuarioRepository {
     return UsuarioModel.create({
       nombreUsuario: usuario.nombreUsuario,
       password: usuario.password,
-      email: usuario.email
+      email: usuario.email,
+      rol: usuario.rol
     });
   }
 

@@ -12,7 +12,7 @@ export const dniSchema = z
 
 export const fechaNacimientoSchema = z
     .string({ required_error: 'La fecha de nacimiento es requerida' })
-    .datetime({ message: 'La fecha de nacimiento debe tener formato ISO 8601 (ej: 1995-04-12T00:00:00.000Z)' })
+    .date('La fecha de nacimiento debe tener formato YYYY-MM-DD (ej: 1995-04-12)')
     .refine(fecha => new Date(fecha) < new Date(), {
         message: 'La fecha de nacimiento no puede ser futura'
     });

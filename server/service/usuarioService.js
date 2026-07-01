@@ -11,8 +11,13 @@ import {
     ErrorUsuarioNoEncontrado,
     ErrorPasswordInvalida,
     ErrorLoginCamposFaltantes,
-    ErrorUsuarioSinPermiso
+    ErrorUsuarioSinPermiso,
+    ErrorRolInvalido
 } from '../errors/usuarioErrors.js';
+
+// Roles que un usuario puede auto-asignarse al registrarse. `admin` queda
+// deliberadamente fuera: solo se crea por seed o por un proceso privilegiado.
+const ROLES_REGISTRABLES = ['paciente', 'medico'];
 
 class UsuarioService {
 
@@ -62,6 +67,11 @@ class UsuarioService {
             return Promise.reject(new ErrorUsuarioCamposFaltantes(usuario));
         }
 
+        const rol = usuario.rol ?? 'paciente';
+        if (!ROLES_REGISTRABLES.includes(rol)) {
+            return Promise.reject(new ErrorRolInvalido(rol));
+        }
+
          this.validarPassword(usuario.password);
 
         return this.usuarioRepository
@@ -72,7 +82,7 @@ class UsuarioService {
                     throw new ErrorUsuarioYaExiste(usuario.nombreUsuario);
                 }
 
-                return this.usuarioRepository.crear(usuario);
+                return this.usuarioRepository.crear({ ...usuario, rol });
             });
     }
 

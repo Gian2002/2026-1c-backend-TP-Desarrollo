@@ -1,9 +1,10 @@
 const UsuarioSchema = {
   type: "object",
+  description: "Forma de respuesta (usuarioDTO). Nunca incluye el password.",
   properties: {
     id: { type: "string", example: "507f1f77bcf86cd799439011" },
     nombreUsuario: { type: "string", example: "juan.perez" },
-    password: { type: "string", example: "******", description: "Hash o credencial almacenada" }
+    email: { type: "string", example: "juan.perez@sweetmedical.com" }
   }
 };
 
@@ -110,6 +111,8 @@ export default {
     post: {
       tags: ["Usuarios"],
       summary: "Crea un usuario",
+      description: "Registra una cuenta. **Endpoint público** (no requiere token): es el primer paso del alta de un médico o paciente. El `rol` es opcional; solo se admite `paciente` o `medico` (por defecto `paciente`). Intentar registrarse como `admin` u otro valor devuelve `403`.",
+      security: [],
       requestBody: {
         required: true,
         content: {
@@ -118,13 +121,17 @@ export default {
               type: "object",
               properties: {
                 nombreUsuario: { type: "string" },
-                password: { type: "string" }
+                password: { type: "string", description: "Se valida con passwordSchema." },
+                email: { type: "string" },
+                rol: { type: "string", enum: ["paciente", "medico"], default: "paciente", description: "Rol auto-asignable. `admin` NO se permite por esta vía." }
               },
-              required: ["nombreUsuario", "password"]
+              required: ["nombreUsuario", "password", "email"]
             },
             example: {
               nombreUsuario: "juan.perez",
-              password: "Secret123"
+              password: "Secret123",
+              email: "juan.perez@sweetmedical.com",
+              rol: "paciente"
             }
           }
         }
@@ -141,8 +148,9 @@ export default {
             }
           }
         },
-        400: { description: "Datos inválidos" },
-        409: { description: "Ya existe un usuario con ese nombreUsuario" }
+        400: { description: "Datos inválidos (faltan campos o password no cumple el formato)" },
+        403: { description: "Rol no permitido para auto-registro (p. ej. admin)" },
+        409: { description: "Ya existe un usuario con ese nombreUsuario o email" }
       }
     }
   },
@@ -220,6 +228,43 @@ export default {
           }
         },
         404: { description: "Usuario no encontrado" }
+      }
+    }
+  },
+
+  "/usuarios/{id}/perfil": {
+    get: {
+      tags: ["Usuarios"],
+      summary: "Obtiene el perfil (médico o paciente) asociado a un usuario",
+      description: "Devuelve el perfil de dominio vinculado a la cuenta. Se debe indicar el `rol` por query para saber en qué colección buscar.",
+      parameters: [
+        { name: "id", in: "path", required: true, description: "ID del usuario", schema: { type: "string" } },
+        { name: "rol", in: "query", required: true, description: "Tipo de perfil a resolver", schema: { type: "string", enum: ["medico", "paciente"] } }
+      ],
+      responses: {
+        200: {
+          description: "Perfil encontrado",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  usuarioId: { type: "string", example: "507f1f77bcf86cd799439011" },
+                  perfilId: { type: "string", example: "507f1f77bcf86cd799439022" },
+                  perfil: {
+                    type: "object",
+                    properties: {
+                      id: { type: "string", example: "507f1f77bcf86cd799439022" },
+                      nombre: { type: "string", example: "Juan Pérez" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        400: { description: "El rol debe ser medico o paciente" },
+        404: { description: "Usuario no encontrado o sin perfil asociado" }
       }
     }
   },

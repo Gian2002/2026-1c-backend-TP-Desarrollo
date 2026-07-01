@@ -4,6 +4,7 @@ export default {
       tags: ["Healthcheck"],
       summary: "Verifica el estado del servicio",
       description: "Endpoint utilizado para comprobar que la API se encuentra operativa.",
+      security: [],
 
       responses: {
         200: {

@@ -5,9 +5,11 @@ import EspecialidadService from '../service/especialidadService.js';
 import SedeService from '../service/sedeService.js';
 import PracticaService from '../service/practicaService.js';
 import { ErrorMedicoCamposFaltantes, ErrorMedicoYaExiste, ErrorMedicoNoEncontrado, ErrorMatriculaInvalida, ErrorNombreInvalido } from '../errors/medicoErrors.js';
+import { ErrorUsuarioNoEncontrado } from '../errors/usuarioErrors.js';
 
 describe('MedicoService (unitario)', () => {
     let medicoRepository;
+    let usuarioRepository;
     let especialidadService;
     let sedeService;
     let practicaService;
@@ -22,12 +24,14 @@ describe('MedicoService (unitario)', () => {
             actualizarPorId: jest.fn(),
             eliminarPorId: jest.fn()
         };
+        usuarioRepository = { buscarPorId: jest.fn() };
         especialidadService = { obtenerEspecialidadPorId: jest.fn() };
         sedeService = { obtenerSedePorId: jest.fn() };
         practicaService = { obtenerPracticaPorId: jest.fn() };
 
         service = new MedicoService({
             medicoRepository,
+            usuarioRepository,
             especialidadService,
             sedeService,
             practicaService
@@ -36,6 +40,7 @@ describe('MedicoService (unitario)', () => {
 
     test('crea médico con dependencias', async () => {
         const payload = {
+            usuario: 'user-1',
             matricula: '99999',
             nombre: 'Dr Unit',
             especialidades: ['esp-1'],
@@ -43,6 +48,7 @@ describe('MedicoService (unitario)', () => {
             sedes: ['sede-1']
         };
 
+        usuarioRepository.buscarPorId.mockResolvedValue({ id: 'user-1' });
         medicoRepository.buscarPorMatricula.mockResolvedValue(null);
         especialidadService.obtenerEspecialidadPorId.mockResolvedValue({ id: 'esp-1', nombre: 'Clínica' });
         practicaService.obtenerPracticaPorId.mockResolvedValue({ id: 'pra-1', nombre: 'Control' });
@@ -54,6 +60,19 @@ describe('MedicoService (unitario)', () => {
         expect(medicoRepository.crear).toHaveBeenCalled();
         expect(resultado).toBeDefined();
         expect(resultado.nombre).toBe(payload.nombre);
+    });
+
+    test('rechaza creación si falta el usuario', async () => {
+        await expect(service.crearMedico({ matricula: '99999', nombre: 'Dr Unit' }))
+            .rejects.toThrow(ErrorMedicoCamposFaltantes);
+    });
+
+    test('rechaza creación si el usuario no existe en la BD', async () => {
+        usuarioRepository.buscarPorId.mockResolvedValue(null);
+
+        await expect(service.crearMedico({ usuario: 'inexistente', matricula: '99999', nombre: 'Dr Unit' }))
+            .rejects.toThrow(ErrorUsuarioNoEncontrado);
+        expect(medicoRepository.crear).not.toHaveBeenCalled();
     });
 
     test('validarNombre rechaza nombres inválidos', async () => {
@@ -68,6 +87,7 @@ describe('MedicoService (unitario)', () => {
 describe('MedicoService (simulado)', () => {
     let repo;
     let service;
+    let usuarioRepository;
     let especialidadService;
     let sedeService;
     let practicaService;
@@ -92,12 +112,14 @@ describe('MedicoService (simulado)', () => {
             eliminarPorId: jest.fn()
         };
 
+        usuarioRepository = { buscarPorId: jest.fn().mockResolvedValue({ id: 'u1' }) };
         especialidadService = { obtenerEspecialidadPorId: jest.fn() };
         sedeService = { obtenerSedePorId: jest.fn() };
         practicaService = { obtenerPracticaPorId: jest.fn() };
 
         service = new MedicoService({
             medicoRepository: repo,
+            usuarioRepository,
             especialidadService,
             sedeService,
             practicaService

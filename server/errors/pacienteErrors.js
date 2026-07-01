@@ -20,7 +20,7 @@ class ErrorPacienteYaExiste extends PacienteError {
 
 class ErrorPacienteCamposFaltantes extends PacienteError {
   constructor(payload) {
-    const fields = ['nombre', 'dni', 'fechaNacimiento'].filter(field => !payload[field]);
+    const fields = ['nombre', 'dni', 'fechaNacimiento', 'usuario'].filter(field => !payload?.[field]);
     super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
   }
 }

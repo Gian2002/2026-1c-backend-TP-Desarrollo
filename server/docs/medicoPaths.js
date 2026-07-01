@@ -130,17 +130,17 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string" },
+                usuario: { type: "string", description: "ID de un Usuario existente (creado previamente vía POST /usuarios)." },
                 matricula: { type: "string" },
                 nombre: { type: "string" },
                 especialidades: { type: "array", items: { type: "string", description: "ID de Especialidad" } },
                 practicas: { type: "array", items: { type: "string", description: "ID de Práctica" } },
                 sedes: { type: "array", items: { type: "string", description: "ID de Sede" } }
               },
-              required: ["usuarioId", "matricula", "nombre"]
+              required: ["usuario", "matricula", "nombre"]
             },
             example: {
-              usuarioId: "507f1f77bcf86cd799439011",
+              usuario: "507f1f77bcf86cd799439011",
               matricula: "MN-12345",
               nombre: "Dr. House",
               especialidades: ["507f1f77bcf86cd799439011"],
@@ -195,7 +195,7 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string" },
+                usuario: { type: "string", description: "ID de un Usuario existente." },
                 matricula: { type: "string" },
                 nombre: { type: "string" },
                 especialidades: { type: "array", items: { type: "string" } },

@@ -1,12 +1,14 @@
 import PacienteRepository from '../repositories/pacienteRepository.js';
 import ObraSocialRepository from '../repositories/obraSocialRepository.js';
 import PlanRepository from '../repositories/planRepository.js';
+import UsuarioRepository from '../repositories/usuarioRepository.js';
 import {
     ErrorPacienteCamposFaltantes,
     ErrorPacienteYaExiste,
     ErrorPacienteNoEncontrado,
     ErrorPacienteSinPermiso
 } from '../errors/pacienteErrors.js';
+import { ErrorUsuarioNoEncontrado } from '../errors/usuarioErrors.js';
 import { nombreSchema, dniSchema, fechaNacimientoSchema } from '../validators/pacienteValidator.js';
 import { ErrorPacienteInvalido } from '../errors/pacienteErrors.js';
 
@@ -18,11 +20,13 @@ class PacienteService {
         pacienteRepository = PacienteRepository.instance(),
         planRepository = PlanRepository.instance(),
         obraSocialRepository = ObraSocialRepository.instance(),
+        usuarioRepository = UsuarioRepository.instance(),
         turnoService = null
     } = {}) {
         this.pacienteRepository = pacienteRepository;
         this.obraSocialRepository = obraSocialRepository;
         this.planRepository = planRepository;
+        this.usuarioRepository = usuarioRepository;
         this.turnoService = turnoService;
     }
 
@@ -68,7 +72,7 @@ class PacienteService {
 
     crearPaciente(paciente) {
 
-    if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento) {
+    if (!paciente || !paciente.nombre || !paciente.dni || !paciente.fechaNacimiento || !paciente.usuario) {
         return Promise.reject(new ErrorPacienteCamposFaltantes(paciente));
     }
 
@@ -76,7 +80,17 @@ class PacienteService {
     this.validarDni(paciente);
     this.validarFechaNacimiento(paciente);
 
-    return this.pacienteRepository.buscarPorDni(paciente.dni)
+    const usuarioId = paciente.usuario?.id ?? paciente.usuario;
+
+    return this.usuarioRepository.buscarPorId(usuarioId)
+
+    .then(usuario => {
+        if (!usuario) {
+            throw new ErrorUsuarioNoEncontrado(usuarioId);
+        }
+
+        return this.pacienteRepository.buscarPorDni(paciente.dni);
+    })
 
     .then(existente => {
         if (existente) {

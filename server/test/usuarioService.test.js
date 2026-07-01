@@ -6,7 +6,8 @@ import {
     ErrorUsuarioCamposFaltantes,
     ErrorUsuarioYaExiste,
     ErrorUsuarioNoEncontrado,
-    ErrorPasswordInvalida
+    ErrorPasswordInvalida,
+    ErrorRolInvalido
 } from '../errors/usuarioErrors.js';
 
 import { createRepoMock } from './mocks.js';
@@ -41,8 +42,40 @@ describe('UsuarioService (unitario)', () => {
         const creado = await usuarioService.crearUsuario(payload);
 
         expect(usuarioRepo.buscarPorNombreUsuario).toHaveBeenCalledWith(payload.nombreUsuario);
-        expect(usuarioRepo.crear).toHaveBeenCalledWith(payload);
+        expect(usuarioRepo.crear).toHaveBeenCalledWith({ ...payload, rol: 'paciente' });
         expect(creado).toMatchObject(payload);
+    });
+
+    test('asigna rol paciente por defecto si no se envía', async () => {
+        usuarioRepo.buscarPorNombreUsuario.mockResolvedValue(null);
+        usuarioRepo.crear.mockResolvedValue({ id: '1' });
+
+        await usuarioService.crearUsuario({ nombreUsuario: 'sinrol', password: 'Abc12345', email: 'sinrol@test.com' });
+
+        expect(usuarioRepo.crear).toHaveBeenCalledWith(expect.objectContaining({ rol: 'paciente' }));
+    });
+
+    test('persiste el rol medico cuando el registro lo pide', async () => {
+        usuarioRepo.buscarPorNombreUsuario.mockResolvedValue(null);
+        usuarioRepo.crear.mockResolvedValue({ id: '1' });
+
+        await usuarioService.crearUsuario({ nombreUsuario: 'dr', password: 'Abc12345', email: 'dr@test.com', rol: 'medico' });
+
+        expect(usuarioRepo.crear).toHaveBeenCalledWith(expect.objectContaining({ rol: 'medico' }));
+    });
+
+    test('rechaza registro con rol admin', async () => {
+        await expect(usuarioService.crearUsuario({
+            nombreUsuario: 'hacker', password: 'Abc12345', email: 'hacker@test.com', rol: 'admin'
+        })).rejects.toThrow(ErrorRolInvalido);
+        expect(usuarioRepo.crear).not.toHaveBeenCalled();
+    });
+
+    test('rechaza registro con rol inexistente', async () => {
+        await expect(usuarioService.crearUsuario({
+            nombreUsuario: 'raro', password: 'Abc12345', email: 'raro@test.com', rol: 'superuser'
+        })).rejects.toThrow(ErrorRolInvalido);
+        expect(usuarioRepo.crear).not.toHaveBeenCalled();
     });
 
     test('rechaza creación si faltan campos obligatorios', async () => {

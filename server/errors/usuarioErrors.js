@@ -61,6 +61,12 @@ class ErrorUsuarioSinPermiso extends UsuarioError {
     }
 }
 
+class ErrorRolInvalido extends UsuarioError {
+    constructor(rol) {
+        super(403, `No podés registrarte con el rol "${rol}". Roles permitidos: paciente, medico.`);
+    }
+}
+
 export {
     UsuarioError,
     ErrorUsuarioNoEncontrado,
@@ -68,5 +74,6 @@ export {
     ErrorUsuarioCamposFaltantes,
     ErrorPasswordInvalida,
     ErrorLoginCamposFaltantes,
-    ErrorUsuarioSinPermiso
+    ErrorUsuarioSinPermiso,
+    ErrorRolInvalido
 };

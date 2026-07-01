@@ -37,7 +37,7 @@ const PacienteSchema = {
     usuario: UsuarioRefSchema,
     nombre: { type: "string", example: "Juan Pérez" },
     dni: { type: "string", example: "30123456" },
-    fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z). Se acepta la medianoche UTC del día correspondiente.", example: "1990-04-15T00:00:00.000Z" },
+    fechaNacimiento: { type: "string", format: "date", description: "Fecha de nacimiento en formato YYYY-MM-DD (sin hora).", example: "1990-04-15" },
     obraSocial: { ...ObraSocialRefSchema, nullable: true },
     plan: { ...PlanRefSchema, nullable: true }
   }
@@ -104,20 +104,20 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string" },
+                usuario: { type: "string", description: "ID de un Usuario existente (creado previamente vía POST /usuarios)." },
                 nombre: { type: "string" },
                 dni: { type: "string" },
-                fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z)." },
+                fechaNacimiento: { type: "string", format: "date", description: "Fecha de nacimiento en formato YYYY-MM-DD (sin hora)." },
                 obraSocialId: { type: "string", nullable: true },
                 planId: { type: "string", nullable: true }
               },
-              required: ["usuarioId", "nombre", "dni", "fechaNacimiento"]
+              required: ["usuario", "nombre", "dni", "fechaNacimiento"]
             },
             example: {
-              usuarioId: "507f1f77bcf86cd799439011",
+              usuario: "507f1f77bcf86cd799439011",
               nombre: "Juan Pérez",
               dni: "30123456",
-              fechaNacimiento: "1990-04-15T00:00:00.000Z",
+              fechaNacimiento: "1990-04-15",
               obraSocialId: "507f1f77bcf86cd799439011",
               planId: "507f1f77bcf86cd799439011"
             }
@@ -168,10 +168,10 @@ export default {
             schema: {
               type: "object",
               properties: {
-                usuarioId: { type: "string" },
+                usuario: { type: "string", description: "ID de un Usuario existente." },
                 nombre: { type: "string" },
                 dni: { type: "string" },
-                fechaNacimiento: { type: "string", format: "date-time", description: "Fecha de nacimiento en UTC (ISO 8601 con sufijo Z)." },
+                fechaNacimiento: { type: "string", format: "date", description: "Fecha de nacimiento en formato YYYY-MM-DD (sin hora)." },
                 obraSocialId: { type: "string", nullable: true },
                 planId: { type: "string", nullable: true }
               }

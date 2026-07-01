@@ -3,9 +3,11 @@ import {  matriculaSchema,
           disponibilidadesSchema,
           disponibilidadSchema  } from '../validators/medicoValidator.js';
 import MedicoRepository from '../repositories/medicoRepository.js';
+import UsuarioRepository from '../repositories/usuarioRepository.js';
 import EspecialidadService from './especialidadService.js';
 import PracticaService from './practicaService.js';
 import SedeService from './sedeService.js';
+import { ErrorUsuarioNoEncontrado } from '../errors/usuarioErrors.js';
 import DisponibilidadHoraria from '../domain/models/DisponibilidadHoraria.js';
 import { DiaSemana } from '../domain/enums/Enums.js';
 import {
@@ -34,11 +36,13 @@ class MedicoService {
 
   constructor({
     medicoRepository = MedicoRepository.instance(),
+    usuarioRepository = UsuarioRepository.instance(),
     especialidadService = EspecialidadService.instance(),
     practicaService = PracticaService.instance(),
     sedeService = SedeService.instance()
   } = {}) {
     this.medicoRepository = medicoRepository;
+    this.usuarioRepository = usuarioRepository;
     this.especialidadService = especialidadService;
     this.practicaService = practicaService;
     this.sedeService = sedeService;
@@ -68,7 +72,7 @@ class MedicoService {
   }
 
   crearMedico(medico) {
-    if (!medico || !medico.matricula || !medico.nombre) {
+    if (!medico || !medico.matricula || !medico.nombre || !medico.usuario) {
       return Promise.reject(new ErrorMedicoCamposFaltantes(medico));
     }
 
@@ -79,7 +83,16 @@ class MedicoService {
       this.validarDisponibilidades(medico.disponibilidades);
     }
 
-    return this.medicoRepository.buscarPorMatricula(medico.matricula)
+    const usuarioId = medico.usuario?.id ?? medico.usuario;
+
+    return this.usuarioRepository.buscarPorId(usuarioId)
+      .then(usuario => {
+        if (!usuario) {
+          throw new ErrorUsuarioNoEncontrado(usuarioId);
+        }
+
+        return this.medicoRepository.buscarPorMatricula(medico.matricula);
+      })
       .then(medicoExistente => {
         if (medicoExistente) {
           throw new ErrorMedicoYaExiste(medico.matricula);

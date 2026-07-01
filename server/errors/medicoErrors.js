@@ -32,7 +32,7 @@ class ErrorNombreInvalido extends MedicoError {
 }
 class ErrorMedicoCamposFaltantes extends MedicoError {
   constructor(payload) {
-    const fields = ['nombre', 'matricula'].filter(field => !payload[field]);
+    const fields = ['nombre', 'matricula', 'usuario'].filter(field => !payload?.[field]);
     super(400, `Faltan campos requeridos: ${fields.join(', ')}.`);
   }
 }

@@ -10,5 +10,15 @@ services:
     volumes:
       - sweet_medical_data:/data/db
 
+  backend:
+    build: .
+    container_name: sweet_medical_backend
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongo
+
 volumes:
   sweet_medical_data:

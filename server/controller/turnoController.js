@@ -11,17 +11,17 @@ class TurnoController {
     }
 
     obtenerTurnos(req, res) {
-        return this.turnoService.obtenerTurnos()
+        return this.turnoService.obtenerTurnos(req.user)
             .then(turnos => res.status(200).json(turnos.map(turnoResumenDTO)));
     }
 
     obtenerTurnoPorId(req, res) {
-        return this.turnoService.obtenerTurnoPorId(req.params.id)
+        return this.turnoService.obtenerTurnoPorId(req.params.id, req.user)
             .then(turno => res.status(200).json(turnoDTO(turno)));
     }
 
     crearTurno(req, res) {
-        return this.turnoService.crearTurno(req.body)
+        return this.turnoService.crearTurno(req.body, req.user)
             .then(turno => res.status(201).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} creado correctamente`,
                 data: turnoDTO(turno)
@@ -29,7 +29,7 @@ class TurnoController {
     }
 
     actualizarTurnoPorId(req, res) {
-        return this.turnoService.actualizarTurnoPorId(req.params.id, req.body)
+        return this.turnoService.actualizarTurnoPorId(req.params.id, req.body, req.user)
             .then(turno => {
                 res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} actualizado correctamente`,
@@ -39,7 +39,7 @@ class TurnoController {
     }
 
     eliminarTurnoPorId(req, res) {
-        return this.turnoService.eliminarTurnoPorId(req.params.id)
+        return this.turnoService.eliminarTurnoPorId(req.params.id, req.user)
             .then(turno => res.status(200).json({
                 message: `Turno con fecha ${new Date(turno.fechaHora).toISOString()} eliminado correctamente`,
                 data: turnoResumenDTO(turno)
@@ -51,7 +51,7 @@ class TurnoController {
         const { motivo, usuarioId } = req.body;
 
         return this.turnoService
-            .cancelarTurnoPorId(req.params.id, { usuarioId, motivo })
+            .cancelarTurnoPorId(req.params.id, { usuarioId, motivo }, req.user)
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} cancelado correctamente`,
@@ -64,7 +64,7 @@ class TurnoController {
         const { nuevaFechaHora, motivo, usuarioId } = req.body;
 
         return this.turnoService
-            .reprogramarTurnoPorId(req.params.id, { nuevaFechaHora, motivo, usuarioId })
+            .reprogramarTurnoPorId(req.params.id, { nuevaFechaHora, motivo, usuarioId }, req.user)
             .then(turno => res.status(200).json({
                 message:
                     `Turno reprogramado a ${new Date(turno.fechaHora).toISOString()}`,
@@ -105,7 +105,7 @@ class TurnoController {
         const { usuarioId } = req.body ?? {};
 
         return this.turnoService
-            .realizarTurnoPorId(req.params.id, { usuarioId })
+            .realizarTurnoPorId(req.params.id, { usuarioId }, req.user)
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} marcado como realizado`,
@@ -118,7 +118,7 @@ class TurnoController {
         const { usuarioId } = req.body ?? {};
 
         return this.turnoService
-            .aceptarTurnoPorId(req.params.id, { usuarioId })
+            .aceptarTurnoPorId(req.params.id, { usuarioId }, req.user)
             .then(turno => res.status(200).json({
                 message:
                     `Turno con fecha ${new Date(turno.fechaHora).toISOString()} aceptado correctamente`,
@@ -153,7 +153,8 @@ class TurnoController {
             direccion,
             page,
             pageSize
-        }).then(resultado => res.status(200).json(resultado));
+        }, req.user)
+        .then(resultado => res.status(200).json(resultado));
     }
 
     static instance() {

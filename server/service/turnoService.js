@@ -58,7 +58,7 @@ class TurnoService {
     }
 
     validarPertenencia(turno, usuarioSolicitante) {
-    if (usuarioSolicitante.rol === 'admin') return;
+    if (!usuarioSolicitante || usuarioSolicitante.rol === 'admin') return;
     
     const esMedico = String(turno.medico?.usuario ?? turno.medico) === String(usuarioSolicitante.id);
     const esPaciente = String(turno.paciente?.usuario ?? turno.paciente) === String(usuarioSolicitante.id);
@@ -72,7 +72,7 @@ class TurnoService {
         return this.turnoRepository.obtenerTodos()
         .then(turnos => {
             // admin ve todos, médico y paciente solo los suyos
-            if (usuarioSolicitante.rol === 'admin') return turnos;
+            if (!usuarioSolicitante || usuarioSolicitante.rol === 'admin') return turnos;
 
             return turnos.filter(turno => {
                 const esMedico = String(turno.medico?.usuario ?? turno.medico) === String(usuarioSolicitante.id);

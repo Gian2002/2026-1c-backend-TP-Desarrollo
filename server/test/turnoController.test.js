@@ -48,7 +48,7 @@ describe('Turno Controller - Obtener turno', () => {
         expect(response.status).toBe(200);
         expect(response.body.id).toBe('turno123');
         expect(response.body.estado).toBe('RESERVADO');
-        expect(turnoService.obtenerTurnoPorId).toHaveBeenCalledWith('turno123');
+        expect(turnoService.obtenerTurnoPorId).toHaveBeenCalledWith('turno123', expect.any(Object));
     });
 
     it('Debe devolver 401 si no se envía un token', async () => {

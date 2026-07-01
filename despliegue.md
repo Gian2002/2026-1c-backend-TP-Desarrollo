@@ -102,17 +102,3 @@ docker compose up --build
 8. Probar el flujo principal de la aplicacion desde la URL publica del frontend.
 9. Confirmar que el frontend este consumiendo correctamente la API del backend desplegado.
 
-## Consideraciones importantes
-
-- El archivo `.env` no debe subirse al repositorio.
-- Se recomienda mantener un archivo `.env.example` con los nombres de las variables requeridas.
-- Para produccion, el backend debe usar la URI de MongoDB Atlas.
-- Para desarrollo local con Docker, el backend debe usar:
-
-```env
-MONGO_URI=mongodb://mongo:27017/sweet_medical
-```
-
-- En Railway, el frontend debe exponer el puerto `80`, ya que Nginx escucha en ese puerto dentro del contenedor.
-- Si se modifica `REACT_APP_API_URL`, es necesario reconstruir y redeployar el frontend.
-- En Render, si se utiliza un plan gratuito, el backend puede entrar en reposo tras un periodo de inactividad, por lo que la primera request puede demorar algunos segundos.

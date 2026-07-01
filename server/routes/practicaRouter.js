@@ -7,12 +7,12 @@ const router = express.Router();
 
 router.route("/")
     .get(verificarToken, asyncHandler((req, res, next) => practicaController.obtenerPracticas(req, res, next)))
-    .post(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => practicaController.crearPractica(req, res, next)));
+    .post(verificarToken, verificarRol('admin'), asyncHandler((req, res, next) => practicaController.crearPractica(req, res, next)));
 
 router.route("/:id")
     .get(verificarToken, asyncHandler((req, res, next) => practicaController.obtenerPracticaPorId(req, res, next)))
-    .put(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => practicaController.actualizarPracticaPorId(req, res, next)))
-    .delete(verificarToken, verificarRol('medico'), asyncHandler((req, res, next) => practicaController.eliminarPracticaPorId(req, res, next)));
+    .put(verificarToken, verificarRol('admin'), asyncHandler((req, res, next) => practicaController.actualizarPracticaPorId(req, res, next)))
+    .delete(verificarToken, verificarRol('admin'), asyncHandler((req, res, next) => practicaController.eliminarPracticaPorId(req, res, next)));
 
 // router.route("/codigo/:codigo")
 //     .get(asyncHandler((req, res, next) => practicaController.obtenerPracticaPorCodigo(req, res, next)))

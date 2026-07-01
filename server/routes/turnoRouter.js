@@ -10,7 +10,7 @@ router.route('/')
   .post(verificarToken, verificarRol('paciente'), asyncHandler((req, res, next) => turnoController.crearTurno(req, res, next)))
 
 router.route('/disponibles')
-  .get( verificarToken, verificarRol('paciente'), asyncHandler((req, res, next) => turnoController.buscarTurnosDisponibles(req, res, next)))
+  .get( verificarToken, verificarRol('paciente', 'medico'), asyncHandler((req, res, next) => turnoController.buscarTurnosDisponibles(req, res, next)))
 
 router.route('/:id')
   .get(verificarToken, asyncHandler((req, res, next) => turnoController.obtenerTurnoPorId(req, res, next)))
